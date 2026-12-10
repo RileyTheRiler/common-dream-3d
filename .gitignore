@@ -1,0 +1,16 @@
+# Godot
+godot/.godot/
+godot/export/
+*.translation
+
+# Secrets
+.env
+*.key
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Blender backups
+*.blend1
