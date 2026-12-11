@@ -1,0 +1,1064 @@
+{
+  "meta": {
+    "title": "The Common Dream · Night Eleven",
+    "version": "0.1",
+    "source": "reference/night_eleven_v0.1.html, first <script> block (story and rules core)",
+    "source_sha256": "e86e99f7119a6a67090df459b2eb0cf58d3c24d1e72d29c99c83075c0bb99630",
+    "note": "Single source of story truth for the Godot build. Change story text and rules here only. Format: docs/night_eleven_format.md."
+  },
+  "stats": ["Brains", "Brawn", "Fight", "Flight", "Charm", "Grit"],
+  "stat_covers": {
+    "Brains": "noticing, reasoning, remembering",
+    "Brawn": "hands, lifting, enduring",
+    "Fight": "confronting, refusing, holding on",
+    "Flight": "slipping away, going unseen",
+    "Charm": "asking, comforting, reaching people",
+    "Grit": "keeping going, staying awake"
+  },
+  "sizes": [20, 12, 10, 8, 6, 4],
+  "mirror": {"20": 4, "12": 6, "10": 8, "8": 10, "6": 12, "4": 20},
+  "difficulty": {"Easy": 6, "Standard": 8, "Hard": 10, "Dire": 12},
+  "difficulty_order": ["Easy", "Standard", "Hard", "Dire"],
+  "strengths": {
+    "Weather Eye": {"text": "+1 on Brains checks while awake.", "add": 1, "stat": "Brains", "awake_only": true},
+    "Steady Hands": {"text": "+2 on checks where your hands do the work.", "add": 2, "hands": true},
+    "Night Watch": {"text": "Once per night, add +2 after you see a roll.", "bonus": 2},
+    "Soft Voice": {"text": "A miss on Charm with a sleeper or a child becomes a weak hit.", "stat": "Charm", "sleeper": true}
+  },
+  "default_dice": {"Grit": 20, "Flight": 12, "Brawn": 10, "Brains": 8, "Fight": 6, "Charm": 4},
+  "default_settings": {"ties": "challenge", "explode": "chain", "cap": 5},
+  "rules": {
+    "start_node": "fire",
+    "start": {"spirit": 5, "momentum": 2, "tokens": 0, "bennies": 0, "vow": 0, "tea": 6, "hasTea": false, "hour": 6},
+    "start_secrets": {"castoff": true, "june": false, "tea": false},
+    "spirit_max": 5,
+    "spirit_floor_awake": 0,
+    "spirit_floor_dreaming": 1,
+    "bond_min": 0,
+    "bond_max": 10,
+    "momentum_min": 0,
+    "momentum_max": 10,
+    "vow_boxes_per_mark": 2,
+    "vow_max": 10,
+    "bennies_max": 3,
+    "adds_max": 3,
+    "follow_bonus": 1,
+    "explode_max_blows": {"chain": 20, "other": 1},
+    "burn_resets_momentum_to": 2,
+    "lend_min_bond": 3,
+    "progress_challenge_die": 10,
+    "gain": {"strong_vow_marks": 1, "strong_momentum": 2, "weak_momentum": 1},
+    "collapse": {"at_or_below": 0, "exempt": ["dawn", "morning"], "dreaming": "sleeper", "awake": "drift"},
+    "dream_entry_note": {"if": "held('castoff')", "t": "[In the dream, secrets speak with their own names. The voice you heard as {{loudest().to_upper()}} was CAST OFF EARLY.]"}
+  },
+  "result_words": {"strong": "Strong hit", "weak": "Weak hit", "miss": "Miss"},
+  "ending_names": ["Said Aloud", "What Did He Say?", "She Asked You", "Turning Hours", "The Fourth Sleeper"],
+  "secrets": {
+    "castoff": {"name": "Cast Off Early", "short": "You cast off with people still running for the gangway. You have told no one.", "disguise": "loudest"},
+    "june": {"name": "June's Nights", "short": "June goes into the dream every night. You promised not to tell her mother.", "disguise": "Charm"},
+    "tea": {"name": "The Missing Dose", "short": "You took a dose of tea from Delphine's tin without asking.", "disguise": "Flight"}
+  },
+  "people": {
+    "Delphine": {"role": "baker, Tomas's wife", "start": 2, "lend": {"stat": "Grit", "die": 10}},
+    "June": {"role": "fifteen, Tomas's daughter", "start": 2},
+    "Oskar": {"role": "mechanic, Ilse's husband", "start": 3, "lend": {"stat": "Brawn", "die": 12}},
+    "Rafa": {"role": "harbor clerk, keeper of the list", "start": 1},
+    "Bram": {"role": "choir director", "start": 3}
+  },
+  "places": {"shed": "The net shed", "linnet": "The Linnet", "leanto": "Rafa's lean-to"},
+  "dream_places": {"bakery": "The bakery", "quay": "The quay", "gangway": "The gangway"},
+  "frags": {
+    "list": {"title": "Page 3", "t": "Page 3, line 9: Matti Varga, crossed out in Rafa's hand. In the margin, in his: gave place, 2:30. Two lines down: Lena Lind, turned back for her mother."},
+    "bread": {"title": "The second loaf", "t": "Matti bought two loaves at closing. He paid for both and left the second on Tomas's counter. \"For the boat,\" he said. \"I won't need it.\""},
+    "gangway": {"title": "The gangway", "t": "At the foot of the gangway, Matti talks to the clerk with the list. \"Put them on in my place. Don't tell the girl.\" Grace's children climb past him."},
+    "wheelhouse": {"title": "The stern line", "t": "From the quay you watch yourself in the wheelhouse. A man at the bollard lifts the stern line off and throws it aboard. Matti. He cast you off."}
+  },
+  "tables": {
+    "seven_place": {
+      "shed": "The net shed, where the sleepers lie. Delphine is there.",
+      "linnet": "The Linnet, at the inlet. Oskar is bleeding the fuel line.",
+      "leanto": "Rafa's lean-to. She's drying the boarding list by her fire."
+    },
+    "dream_pick": {
+      "bakery": "The bakery, where Tomas makes bread with his father.",
+      "quay": "The quay, where Ilse searches the faces.",
+      "gangway": "The gangway, where Grace stands holding her children's hands."
+    },
+    "caller_suffix": {
+      "Oskar": ", for Thursday",
+      "Rafa": ", for leaving page 3 alone",
+      "Bram": ", who offers it free",
+      "Delphine": ", who trusts you now"
+    },
+    "bedside_words": {
+      "Tomas": "Tomas's hands work at nothing on the sailcloth. Up close he smells of flour, after eleven days on an island with none.",
+      "Ilse": "Ilse's eyes move under the lids, left and right, the way eyes move searching a crowd.",
+      "Grace": "Grace's hands are closed, as if she's holding two smaller hands."
+    },
+    "who_boards": {
+      "Tomas": "Call Tomas. Delphine is waiting.",
+      "Ilse": "Call Ilse. Oskar and Teddy are waiting.",
+      "Grace": "Call Grace. Femi and the children are waiting."
+    }
+  },
+  "macros": {
+    "unvisited": {"expr": "without_all(keys('places'), visited)"},
+    "after_place": {"if": "hour >= 9", "then": "night", "else": {"if": "hour >= 8", "then": "nine", "else": "eight"}},
+    "tea_ok": {"expr": "bond('Delphine') >= 4 or (has('promisedMsg') and bond('Delphine') >= 3)"},
+    "caller_offers": {"expr": "compact([pick(has('thursday'), 'Oskar', null), pick(has('rafaDeal') and not has('rafaBroke'), 'Rafa', null), pick(bond('Delphine') >= 6, 'Delphine', null), 'Bram'])"},
+    "reliable": {"params": ["a"], "expr": "a != 'Bram' or bond('Bram') >= 4"},
+    "return_diff": {"expr": "difficulty_name(min(3, held_count() + int(not m('reliable', caller)) + int(spirit <= 1)))"},
+    "tomas_willing": {"expr": "not has('tomasStays') and pick(has_flag('tomasWill'), flag('tomasWill') == true, (has('codeHeard') or has('truthTomas')) and not has('comfortTomas'))"},
+    "willing": {"expr": "compact([pick(m('tomas_willing'), 'Tomas', null), pick(has('ilseReady') and not has('rescueShip'), 'Ilse', null), pick(has('graceReady'), 'Grace', null)])"},
+    "dream_next": {"if": "dreamVisits.size() >= 2", "then": "twothirtyfive", "else": "dreamPick"},
+    "woke_names": {"expr": "concat(without(woke, 'IlseShip'), pick('IlseShip' in woke, ['Ilse'], []))"}
+  },
+  "effect_macros": {
+    "give_tea": [["if", "not hasTea and tea > 0", [["add", "tea", -1], ["set", "hasTea", true]]]]
+  },
+  "nodes": {
+    "fire": {
+      "scene": "Day 11 · 6:00 p.m. · The fire on the beach",
+      "with": ["Delphine", "Oskar", "Rafa"],
+      "text": [
+        "Fourteen people left Merrow on the Linnet. Eleven of you sit around the fire tonight. Tomas Arce lay down after supper on day 9 and didn't wake. Ilse Lind went on day 10. This morning it was Grace Okonjo.",
+        "Delphine hands out flatbread from the hot stones and calls out who earned it. \"Bread, me. Fish, Oskar and Femi, six. Water, June, who says four trips and made two.\"",
+        "\"Three,\" says June.",
+        "Oskar wipes engine grease off his hands with sand. \"She runs. Not far, but she runs. There's fuel for one crossing. We could be on the coast by Thursday.\" He looks at you, because you're the one who can steer her.",
+        "Femi Okonjo, whose wife fell asleep this morning, puts his bread down. Rafa keeps her eyes on the radio. \"The radio says the harbor's open. It said that the night before they took the harbor.\""
+      ],
+      "voices": [
+        {"stat": "Grit", "min": 12, "t": "Eleven days. You can steer for eleven more if somebody tells you where."},
+        {"stat": "Brains", "min": 8, "t": "Three sleepers in three days. Something chooses the order."},
+        {"stat": "Brawn", "min": 10, "t": "Your hands want the wheel. They've wanted it since the reef."},
+        {"stat": "Flight", "min": 10, "t": "Say Thursday. Thursday ends this conversation."},
+        {"stat": "Charm", "min": 12, "t": "Femi needs someone to say his wife's name out loud."},
+        {"secret": "castoff", "t": "Keep your eyes on the fire. Nobody here saw the gangway but you."}
+      ],
+      "quiet": {
+        "Brains": "Rafa hasn't looked at you once. People don't avoid a face by accident.",
+        "Brawn": "You haven't slept since the boat. Your body knows it before you do.",
+        "Fight": "You could tell Oskar no. The boat answers to you.",
+        "Flight": "You left a crowd once, fast. Your feet remember how.",
+        "Charm": "Femi's children are watching you. They know your face from the wheelhouse.",
+        "Grit": "You can't keep going on no sleep. Somebody has to tell you that."
+      },
+      "choices": [
+        {"t": "\"I'll take her out Thursday.\"", "fx": [["flag", "thursday"], ["promise", "Oskar", "sail Thursday"], ["bond", "Oskar", 1], ["bond", "Delphine", -1]], "reply": ["Oskar nods once. Delphine stops serving for a breath, then goes on. Everyone heard you say it."], "next": "juneAsk"},
+        {"t": "\"Not with three people asleep.\"", "fx": [["bond", "Delphine", 1], ["bond", "Oskar", -1]], "reply": ["Delphine's shoulders drop half an inch. Oskar looks at the sea. Femi looks up at you and holds your eyes."], "next": "juneAsk"},
+        {"t": "\"Ask me after I've been in.\"", "fx": [["flag", "announced"], ["bond", "Bram", 1]], "reply": ["Everyone hears that you mean to enter the dream. Bram says \"Good\" into his cup. Across the fire, Pim looks at June, and June looks at her bread."], "next": "juneAsk"},
+        {"secret": "castoff", "t": "Say nothing. Feed the fire.", "fx": [["spirit", -1]], "reply": ["You put driftwood on the fire and watch it catch. The talk moves on without you. It always does, if you wait."], "next": "juneAsk"}
+      ]
+    },
+    "juneAsk": {
+      "scene": "Day 11 · 6:40 p.m. · The path from the fire",
+      "with": ["June"],
+      "text": [
+        "As people stand, June falls into step beside you. She's fifteen and walks like she's late for something.",
+        "\"Pim calls me back. Every morning. Did you know that?\" She doesn't wait. \"He's burning up tonight and he won't wake for anything. Will you sit with me and say my name at first light?\"",
+        "\"I sit in Dad's bakery. He's making bread with Grandad. He's happy.\" Her jaw sets. \"Don't tell my mum.\""
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 8, "t": "She asked you because you're the only adult she thinks might say yes."},
+        {"stat": "Brains", "min": 10, "t": "She's been going in for nights. She knows rules the rest of the camp only guesses."},
+        {"stat": "Fight", "min": 10, "t": "Her mother sleeps a hand's width from that bakery every night. She deserves to know."},
+        {"secret": "castoff", "t": "You know how to keep a thing quiet. Help her keep hers."}
+      ],
+      "quiet": {
+        "Brains": "June said \"say my name.\" She knows exactly how the waking works.",
+        "Brawn": "June is shivering, and the night is warm.",
+        "Fight": "Someone should have told Delphine three nights ago.",
+        "Flight": "You could say maybe and be gone before she argues.",
+        "Charm": "She asked you to be there. That's all she asked.",
+        "Grit": "Sitting up till dawn is the one thing you can always do."
+      },
+      "choices": [
+        {"secret": "june", "t": "\"I'll call you. I won't tell her.\"", "fx": [["take", "june"], ["flag", "junePromised"], ["promise", "June", "call her at first light"], ["bond", "June", 2]], "reply": ["June lets out a breath she's been holding since supper. \"Okay. Okay. Thank you.\" She goes off toward the spring without the water jug.", "Now you carry her secret too."], "next": "seven"},
+        {"t": "\"I can't promise you that.\"", "fx": [["bond", "June", -1]], "reply": ["\"Fine,\" June says. \"Pim's not that sick.\" She walks faster, and you let her."], "next": "seven"},
+        {"t": "\"Tell your mum, and I'll sit with you.\"", "fx": [["bond", "June", -1], ["flag", "juneTold"]], "reply": ["\"She'd stop me.\" June looks at you as if you'd changed sides. \"Forget I asked.\""], "next": "seven"}
+      ]
+    },
+    "seven": {
+      "scene": "Day 11 · 7:00 p.m. · Where do you go?",
+      "text": ["Four hours until the night. Each hour, you can be in one place. Bram's bedside evening starts at eight in the net shed."],
+      "voices": [
+        {"stat": "Brawn", "min": 10, "t": "The engine needs hands. So do the sleepers."},
+        {"stat": "Brains", "min": 10, "t": "Rafa has the list. The list has the gangway on it."},
+        {"stat": "Flight", "min": 12, "t": "The lean-to is at the far end of the beach. Nobody will follow you there."}
+      ],
+      "choices": [
+        {"foreach": "m('unvisited')", "t": "{{table('seven_place', it)}}", "fx": [["set", "hour", 7]], "next": {"expr": "it"}}
+      ]
+    },
+    "shed": {
+      "scene": "Day 11 · {{hour}}:00 p.m. · The net shed",
+      "with": ["Delphine"],
+      "enter": [["push", "visited", "shed"]],
+      "text": [
+        "Three bodies lie on sailcloth under the nets. Tomas, Ilse, Grace. They breathe, swallow water from a cloth and turn toward voices, and nothing wakes them. Somebody has to turn each of them every two hours.",
+        "Delphine sits a hand's width from Tomas. She sleeps there too, close enough to hear him and far enough to never touch his hand by accident.",
+        {"if": "has('junePromised')", "t": "June's blanket lies folded at her father's feet. Folded very neatly, for a girl who never folds anything."}
+      ],
+      "voices": [
+        {"stat": "Brawn", "min": 8, "t": "Grace has been on her back too long. You can see it in her hands."},
+        {"stat": "Brains", "min": 10, "t": "The turning log skips an hour at two each night. Somebody sleeps through it."},
+        {"stat": "Charm", "min": 10, "t": "Delphine wants help and hates asking for it."},
+        {"stat": "Grit", "min": 12, "t": "Turn all three. Then sit. Then turn them again."}
+      ],
+      "quiet": {
+        "Brains": "Tomas's hands move in his sleep. Kneading.",
+        "Brawn": "Lying down here would feel so good. That's how it starts.",
+        "Fight": "Delphine guards that tea tin like a weapon. She has reasons.",
+        "Flight": "You've avoided this shed for two days. You never asked yourself why.",
+        "Charm": "Delphine hasn't said Tomas's name all day. Say it for her.",
+        "Grit": "This is the work nobody thanks. You can do it anyway."
+      },
+      "check": {
+        "name": "Turn the sleepers",
+        "vow": [],
+        "options": [
+          {"stat": "Brawn", "diff": "Standard", "label": "Turn Grace onto her side, gently", "hands": true, "sleeper": true},
+          {"stat": "Brains", "diff": "Standard", "label": "Fix the turning log so no hour gets skipped"},
+          {"if": "bond('Delphine') >= 3", "who": "Delphine", "stat": "Grit", "diff": "Standard", "label": "Work through all three with Delphine"}
+        ],
+        "results": {
+          "Brawn": {
+            "strong": {"t": ["You slide your arm under Grace's shoulders and roll her the way you'd bring a boat about, slow, letting her weight do the work. Her breathing deepens. Delphine watches your hands and says nothing, which from Delphine is a compliment."], "fx": [["bond", "Delphine", 2]]},
+            "weak": {"t": ["Grace turns, and her hand falls open across yours. For a second the shed tilts and you smell diesel and fish and the quay. You pull your hand back fast. Delphine saw."], "fx": [["bond", "Delphine", 1], ["spirit", -1]]},
+            "miss": {"t": ["Your arms shake. Grace slides back the way she was. Delphine has to take her other shoulder. \"Your hands are done,\" she says. \"Eleven days. Sit down before you fall down.\""], "fx": [["spirit", -1]]}
+          },
+          "Brains": {
+            "strong": {"t": ["You redraw the log in charcoal on a plank: every two hours, a name beside each hour, nobody twice in a row. Delphine reads it and taps her own name at two. \"That's the one I sleep through.\" She doesn't argue with it."], "fx": [["bond", "Delphine", 2]]},
+            "weak": {"t": ["The new log works, and it takes you the whole hour. Delphine nods at it and goes back to her place by Tomas."], "fx": [["bond", "Delphine", 1]]},
+            "miss": {"t": ["You put your own name down at two, four and six. Delphine scratches out two of them. \"You're no use to anyone asleep on your feet.\""], "fx": [["spirit", -1]]}
+          },
+          "Grit": {
+            "strong": {"t": ["You and Delphine turn all three without a word between you. Tomas, Ilse, Grace. Delphine counts under her breath the way she counts loaves. When you finish, she pours you water before she pours her own."], "fx": [["bond", "Delphine", 2]]},
+            "weak": {"t": ["You turn all three together. It goes slowly. She tells you about the bakery's oven while you work, and then stops, as if she'd said too much."], "fx": [["bond", "Delphine", 1]]},
+            "miss": {"t": ["Halfway through Ilse, Delphine sits back on her heels and puts her face in her hands. You finish alone. She says thank you to the floor."], "fx": [["spirit", -1]]}
+          }
+        },
+        "next": "shedTalk"
+      }
+    },
+    "shedTalk": {
+      "with": ["Delphine"],
+      "text": [
+        "Delphine takes a small tin from her apron and weighs it in her palm. Valerian tea. She brewed it in Merrow for her own nerves, and now it's the only thing that lets you sleep.",
+        "\"If you go in tonight,\" she says, \"tell him the bread's burning. He'll know what it means.\" She doesn't explain it.",
+        "\"Six left. I'm not giving one to a person who'll come out and lie to me.\"",
+        {"if": "held('june')", "t": "Then, too casually: \"June's been sleeping like a stone. Down here by her father. Is she sneaking off somewhere?\""}
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 6, "t": "The bread's burning. Their private code. She just handed you something precious."},
+        {"stat": "Fight", "min": 12, "t": "Promise only what you can carry."},
+        {"secret": "june", "t": "June trusted you. Shrug."}
+      ],
+      "choices": [
+        {"t": "\"I'll tell him. I promise.\"", "fx": [["flag", "promisedMsg"], ["flag", "knowsCode"], ["promise", "Delphine", "tell Tomas the bread's burning"], ["bond", "Delphine", 1], ["if", "m('tea_ok')", [["do", "give_tea"]]]], "reply": [{"if": "hasTea", "t": "Delphine opens the tin and counts one dose into a twist of paper. \"Five left,\" she says, and puts it in your hand like a coin.", "else": "\"Good,\" Delphine says. The tin goes back in her apron. \"Come back at nine if you still want it.\""}], "next": {"macro": "after_place"}},
+        {"t": "\"I can't promise what he'll hear.\"", "fx": [["flag", "knowsCode"], ["if", "m('tea_ok')", [["do", "give_tea"]]]], "reply": [{"if": "hasTea", "t": "\"Honest,\" Delphine says. \"Fine.\" She counts one dose into a twist of paper and closes the tin.", "else": "\"Honest,\" Delphine says, and the tin goes back in her apron."}], "next": {"macro": "after_place"}},
+        {"if": "held('june')", "secret": "june", "t": "\"She's fifteen. She's tired.\"", "fx": [["flag", "knowsCode"]], "reply": ["\"Hm,\" Delphine says. She looks at the neatly folded blanket for a long moment."], "next": {"macro": "after_place"}},
+        {"if": "held('june')", "t": "\"Delphine. June goes in. Every night.\"", "fx": [["flag", "knowsCode"], ["tell", "june"], ["flag", "juneTold"], ["settle", "June", false], ["bond", "June", -3], ["bond", "Delphine", 2], ["if", "m('tea_ok')", [["do", "give_tea"]]]], "reply": ["Delphine goes very still. \"Into the bakery,\" she says flatly. \"Of course she does.\"", "She looks at you differently now: as someone who will tell her the truth even when it costs.", {"if": "hasTea", "t": "She counts one dose into a twist of paper. \"Then you go in with her. You bring her back.\""}], "next": {"macro": "after_place"}}
+      ]
+    },
+    "linnet": {
+      "scene": "Day 11 · {{hour}}:00 p.m. · The Linnet, at the inlet",
+      "with": ["Oskar"],
+      "enter": [["push", "visited", "linnet"]],
+      "text": [
+        "The Linnet sits in the inlet with her bow on the sand and a scar along her keel from the reef. Oskar has the engine cover off and a torch in his teeth.",
+        "You hold the torch for him. Your hands remember the boat before you do: the throttle's stiffness, the wheel's quarter turn of play.",
+        "\"Air in the fuel line,\" Oskar says. \"Every time I bleed it, it comes back.\""
+      ],
+      "voices": [
+        {"stat": "Brawn", "min": 8, "t": "You know this engine's noises better than your own voice."},
+        {"stat": "Brains", "min": 10, "t": "Air that comes back has a way in. Listen for the hiss."},
+        {"stat": "Flight", "min": 12, "t": "One crossing. You could be the one at the wheel, leaving."},
+        {"secret": "castoff", "t": "Don't look at the wheelhouse. Look at the engine."}
+      ],
+      "quiet": {
+        "Brains": "The throttle is still pushed to full. Nobody has touched it since the night you left.",
+        "Brawn": "Your palms are already sweating. You haven't touched the wheel.",
+        "Fight": "Oskar wants your hands. He hasn't asked what they did.",
+        "Flight": "The last time you stood here, you were leaving people behind.",
+        "Charm": "Oskar talks about fuel so he doesn't have to talk about Ilse.",
+        "Grit": "You got fourteen people across a black sea on this boat. That counts."
+      },
+      "check": {
+        "name": "Bleed the fuel line",
+        "vow": [],
+        "options": [
+          {"stat": "Brawn", "diff": "Standard", "label": "Crack the bleed screw and work the hand pump", "hands": true},
+          {"stat": "Brains", "diff": "Standard", "label": "Find where the air gets in, by ear"},
+          {"if": "bond('Oskar') >= 3", "who": "Oskar", "stat": "Brawn", "diff": "Standard", "label": "Hold the torch and let Oskar take the wrench"}
+        ],
+        "results": {
+          "Brawn": {
+            "strong": {"t": ["You pump until the bubbles stop and clean diesel runs out of the screw. Oskar turns the key. The engine catches on the first try and settles into the same low knock it had the night you left. Oskar grins at you for the first time in eleven days."], "fx": [["bond", "Oskar", 2], ["flag", "fuelGood"]]},
+            "weak": {"t": ["The line clears, and the engine catches. The sound goes straight up your spine. Your hands are shaking when you let go of the pump, and Oskar pretends not to see."], "fx": [["bond", "Oskar", 1], ["spirit", -1]]},
+            "miss": {"t": ["The screw strips. Diesel runs over your wrist and into the sand. Oskar swears and kneels to scoop it with a cup. \"That's a mile of crossing,\" he says quietly. \"A mile.\""], "fx": [["bond", "Oskar", -1], ["flag", "fuelLost"]]}
+          },
+          "Brains": {
+            "strong": {"t": ["There. A hiss at the filter housing, under the engine noise. The gasket has cracked. Oskar cuts a new one from an inner tube while you hold the torch, and the air stays out."], "fx": [["bond", "Oskar", 2], ["flag", "fuelGood"]]},
+            "weak": {"t": ["You find the filter gasket, and it takes you the whole hour of listening with your head inside the engine. Oskar fixes it. Your ears ring with the old knock."], "fx": [["bond", "Oskar", 1], ["spirit", -1]]},
+            "miss": {"t": ["You listen until every sound becomes the quay: sirens, the gangway chain, somebody calling. You sit back on your heels. Oskar finds the leak himself."], "fx": [["spirit", -1]]}
+          },
+          "any": {
+            "strong": {"t": ["Oskar works the wrench and the hand pump while you hold the light steady. \"There,\" he says, and the engine catches. He doesn't thank you for the light. He hands you the wrench to put away, which is better."], "fx": [["bond", "Oskar", 1], ["flag", "fuelGood"]]},
+            "weak": {"t": ["Oskar clears the line. It takes the full hour and both your patience. When it runs, he turns it off fast. \"Fuel,\" he says."], "fx": [["bond", "Oskar", 1]]},
+            "miss": {"t": ["The torch slips. Oskar cracks his knuckles on the block and the screw drops into the bilge. You both lie on the deck fishing for it until dark."], "fx": [["spirit", -1]]}
+          }
+        },
+        "next": "linnetTalk"
+      }
+    },
+    "linnetTalk": {
+      "with": ["Oskar"],
+      "text": [
+        "\"Fourteen sitting up,\" Oskar says, wiping his hands, \"or eleven lying down. Do the sums.\"",
+        "\"They're people,\" you say. \"Count them that way.\"",
+        "\"Then they're people who need a doctor. Teddy needs a school.\" He doesn't say Ilse.",
+        {"if": "has('thursday')", "t": "\"You said Thursday at the fire. So I'll sit up and call you tonight, if you go in. That's fair.\"", "else": "\"Here's a deal. If you go in, I'll sit up and say your name at first light. And you take her out Thursday. That's fair.\""}
+      ],
+      "voices": [
+        {"stat": "Grit", "min": 10, "t": "He'll keep his end. He's the kind who returns every borrowed tool."},
+        {"stat": "Fight", "min": 10, "t": "Thursday is his deadline. You can set your own."},
+        {"stat": "Charm", "min": 12, "t": "He's been carrying the whole camp's sums alone. Let him set them down for a minute."},
+        {"secret": "castoff", "t": "He thinks you're the best pilot on the island. Let him."}
+      ],
+      "choices": [
+        {"if": "has('thursday')", "t": "\"I'll hold you to it.\"", "fx": [["bond", "Oskar", 1]], "reply": ["\"Good.\" He puts the cover back on the engine."], "next": {"macro": "after_place"}},
+        {"if": "not has('thursday')", "t": "\"Deal. Thursday.\"", "fx": [["flag", "thursday"], ["promise", "Oskar", "sail Thursday"], ["bond", "Oskar", 1]], "reply": ["Oskar holds out his hand. It's black with diesel. You shake it anyway."], "next": {"macro": "after_place"}},
+        {"if": "not has('thursday')", "t": "\"I won't trade the sleepers for a caller.\"", "fx": [["bond", "Oskar", -1]], "reply": ["\"Then you'll find another caller,\" Oskar says, kindly enough, and goes back to the engine."], "next": {"macro": "after_place"}},
+        {"if": "held('castoff')", "t": "\"Oskar. When the sirens started, I cast off early. People were still running.\"", "fx": [["tell", "castoff"], ["bond", "Oskar", 2], ["spirit", 1]], "reply": ["Oskar is quiet for a long time. The tide moves the boat a little in the sand.", "\"Fourteen made it,\" he says finally. \"I was on the gangway with Teddy on my shoulders. If you'd waited another minute, nobody makes it.\" He puts the cover back on the engine. \"Tell the others, when you can. It isn't only yours.\""], "next": {"macro": "after_place"}},
+        {"secret": "castoff", "t": "\"Let's just get her running.\"", "reply": ["\"That's the spirit,\" Oskar says, and means it."], "next": {"macro": "after_place"}}
+      ]
+    },
+    "leanto": {
+      "scene": "Day 11 · {{hour}}:00 p.m. · Rafa's lean-to",
+      "with": ["Rafa"],
+      "enter": [["push", "visited", "leanto"]],
+      "text": [
+        "Rafa Moss kept the harbor's boarding list at the foot of the gangway. She still keeps it, in an oilskin, and tonight she's drying it by her fire one page at a time, pegged to a string like washing.",
+        "Wildflowers lie pressed between the blank pages at the back. Page 3 stays folded in her lap.",
+        "\"Your uncle was on page 3,\" she says without looking up. \"Ask me what happened, or don't. I'll sit up and call you tonight either way, if you leave that page alone.\""
+      ],
+      "voices": [
+        {"stat": "Brains", "min": 8, "t": "Page 3 is folded once. Through the fold you can see the ink bleeding through."},
+        {"stat": "Charm", "min": 8, "t": "She wants to tell someone. She wants it to be their idea."},
+        {"stat": "Fight", "min": 10, "t": "That list decided who lived. You have a right to read it."},
+        {"stat": "Flight", "min": 10, "t": "Take her deal. Some pages should stay folded."},
+        {"secret": "castoff", "t": "If you ask about the gangway, she'll ask what you saw from the wheelhouse."}
+      ],
+      "quiet": {
+        "Brains": "She pressed flowers between the empty pages. Somebody who presses flowers doesn't cross out names for no reason.",
+        "Brawn": "Your shoulders are up around your ears. They've been there since the quay.",
+        "Fight": "You've hated Rafa for eleven days. You never said why to her face.",
+        "Flight": "Matti stayed. You left. Maybe you don't want to know which of you chose.",
+        "Charm": "Rafa admires you. She keeps calling you \"the pilot\" like it's a title.",
+        "Grit": "Whatever is on that page, it's already happened. You can stand to know it."
+      },
+      "check": {
+        "name": "Learn what page 3 says",
+        "vow": ["Brains", "Charm", "Fight"],
+        "options": [
+          {"stat": "Brains", "diff": "Hard", "label": "Peg pages beside her and read page 3 through the fold"},
+          {"stat": "Charm", "diff": "Standard", "label": "Ask her about Merrow, and let her come to Matti herself"},
+          {"stat": "Fight", "diff": "Hard", "label": "Ask her straight out what she did"}
+        ],
+        "results": {
+          "Brains": {
+            "strong": {"t": ["You peg a page beside her and the firelight comes through page 3 in her lap. Backwards, you read your uncle's name, and a line through it, and two words in the margin in his own square hand.", "Rafa never notices. Her deal still stands."], "fx": [["frag", "list"]]},
+            "weak": {"t": ["You read it through the fold. Rafa notices your eyes. \"You read it,\" she says flatly. \"Then we're done with deals.\" She doesn't throw you out."], "fx": [["frag", "list"], ["flag", "rafaBroke"], ["bond", "Rafa", -1]]},
+            "miss": {"t": ["The ink is just ink. Rafa folds the page tighter and tucks it inside her coat. \"Careful,\" she says."], "fx": [["bond", "Rafa", -1]]}
+          },
+          "Charm": {
+            "strong": {"t": ["You ask about the fishmarket, and the flowers, and the smell of the quay at closing. She talks for a long time. Then, without your asking, she unfolds page 3 and turns it toward you.", "\"He came to my table at half past two and asked me to cross him off. I asked why. He said there were children further down.\""], "fx": [["frag", "list"], ["bond", "Rafa", 2]]},
+            "weak": {"t": ["She talks about Merrow until the fire burns low. When she gets to the night itself she stops. \"He asked me for something,\" she says. \"Ask me again when you've slept.\""], "fx": [["bond", "Rafa", 1], ["flag", "rafaHalf"]]},
+            "miss": {"t": ["You ask one question too many about the gangway. Rafa's face closes like a door. \"It's late, pilot.\""], "fx": [["bond", "Rafa", -1]]}
+          },
+          "Fight": {
+            "strong": {"t": ["\"What did you do to him?\" Rafa looks up, and for once she doesn't look away.", "\"Nothing he didn't ask for.\" She hands you page 3. \"Read it. Then you can hate me for the right reasons.\""], "fx": [["frag", "list"], ["flag", "rafaBroke"], ["bond", "Rafa", 1]]},
+            "weak": {"t": ["She shows you the page, and the deal is over, and she's angry with you for making her. \"Some of those names I crossed off for good reasons. Ask me which ones, someday.\""], "fx": [["frag", "list"], ["flag", "rafaBroke"], ["bond", "Rafa", -2]]},
+            "miss": {"t": ["Rafa stands up with the list against her chest. \"Get out of my light.\" You go."], "fx": [["flag", "rafaBroke"], ["bond", "Rafa", -2]]}
+          }
+        },
+        "next": "leantoTalk"
+      }
+    },
+    "leantoTalk": {
+      "with": ["Rafa"],
+      "enter": [["if", "frag('list')", [["flag", "rafaIlse"]]]],
+      "text": [
+        {"if": "frag('list')", "t": "Two lines below your uncle you see another name: Lena Lind, turned back for her mother. Ilse's sister. Ilse is asleep in the net shed, looking for her."},
+        {"if": "not has('rafaBroke')", "t": "Rafa folds the page away. \"My offer stands. Leave it alone tonight and I'll sit up for you till dawn.\"", "else": "Rafa pegs the last page to the string. \"Go on, pilot.\""}
+      ],
+      "choices": {"cases": [
+        {"if": "has('rafaBroke')", "choices": [
+          {"t": "Go.", "next": {"macro": "after_place"}}
+        ]},
+        {"choices": [
+          {"t": "\"Deal. I'll leave it alone.\"", "fx": [["flag", "rafaDeal"], ["promise", "Rafa", "leave page 3 alone tonight"], ["bond", "Rafa", 1]], "reply": ["\"Good,\" Rafa says. \"I'll be at the shed at ten.\""], "next": {"macro": "after_place"}},
+          {"t": "\"I don't need a caller from you.\"", "reply": ["Rafa shrugs and pegs up another page."], "next": {"macro": "after_place"}}
+        ]}
+      ]}
+    },
+    "eight": {
+      "scene": "Day 11 · 8:00 p.m. · The bedside evening",
+      "text": ["In the net shed, Bram Kessel gathers his choir: four voices that can't agree on a key. After the singing, anyone can speak at a sleeper's side. Bram believes the sleepers hear every word."],
+      "voices": [
+        {"stat": "Charm", "min": 8, "t": "Bram is right. You've seen Tomas turn his head toward the singing."},
+        {"stat": "Brains", "min": 12, "t": "If they hear us, then what we say in here travels somewhere."},
+        {"stat": "Flight", "min": 10, "t": "Everyone will be in the shed. The rest of the beach will be empty."}
+      ],
+      "choices": [
+        {"t": "Stay for the bedside evening.", "fx": [["set", "hour", 8], ["bond", "Bram", 1]], "next": "bedside"},
+        {"foreach": "m('unvisited')", "t": "Skip it. Go to {{table('places', it).replace('The ', 'the ')}}.", "fx": [["set", "hour", 8], ["flag", "skippedBedside"], ["flag", "comfortTomas"]], "next": {"expr": "it"}}
+      ]
+    },
+    "bedside": {
+      "with": ["Bram", "Delphine"],
+      "text": [
+        "The choir sings something about a harbor. Bram conducts with a spoon. Delphine sits by Tomas and mouths every word.",
+        "Then people speak at the bedsides, one at a time. Femi kneels by Grace and tells her what the children ate. Oskar stands by Ilse for a long time and says nothing, then goes outside.",
+        "Bram nods at you. You may speak at one bedside."
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 10, "t": "Whatever you say, say it to the person. They can tell."},
+        {"stat": "Brains", "min": 10, "t": "Grace was at the foot of the gangway when you cast off. She saw what you didn't."},
+        {"secret": "castoff", "t": "Say something kind and short. Don't go near Grace."}
+      ],
+      "choices": [
+        {"t": "Kneel by Tomas.", "fx": [["flag", "bedsideAt", "Tomas"]], "next": "bedsideWords"},
+        {"t": "Kneel by Ilse.", "fx": [["flag", "bedsideAt", "Ilse"]], "next": "bedsideWords"},
+        {"t": "Kneel by Grace.", "fx": [["flag", "bedsideAt", "Grace"]], "next": "bedsideWords"}
+      ]
+    },
+    "bedsideWords": {
+      "with": ["Bram", "Delphine"],
+      "text": [{"expr": "table('bedside_words', flag('bedsideAt'))"}],
+      "choices": {"cases": [
+        {"if": "flag('bedsideAt') == 'Tomas'", "choices": [
+          {"t": "The truth: \"Grace fell asleep this morning. The boat runs. We don't know what to do.\"", "fx": [["flag", "truthTomas"]], "next": "bedsideEnd"},
+          {"if": "has('knowsCode')", "t": "The message: \"Delphine says the bread's burning.\"", "fx": [["flag", "codeHeard"], ["settle", "Delphine", true], ["bond", "Delphine", 1]], "next": "bedsideEnd"},
+          {"t": "Comfort: \"We're all right here. Rest.\"", "fx": [["flag", "comfortTomas"]], "next": "bedsideEnd"}
+        ]},
+        {"if": "flag('bedsideAt') == 'Ilse'", "choices": [
+          {"t": "The truth: \"Oskar got the engine running. Teddy asks for you every night.\"", "fx": [["flag", "truthIlse"]], "next": "bedsideEnd"},
+          {"t": "Comfort: \"A rescue ship is coming. Rest.\"", "fx": [["flag", "rescueShip"]], "next": "bedsideEnd"}
+        ]},
+        {"choices": [
+          {"t": "A question: \"Grace. Did Matti choose to stay?\"", "fx": [["flag", "askedGrace"]], "next": "bedsideEnd"},
+          {"t": "The truth: \"Femi and the children are well. They're waiting for you.\"", "fx": [["flag", "truthGrace"]], "next": "bedsideEnd"},
+          {"secret": "castoff", "t": "Comfort: \"You're safe. Rest.\"", "next": "bedsideEnd"}
+        ]}
+      ]}
+    },
+    "bedsideEnd": {
+      "with": ["Bram"],
+      "enter": [["if", "flag('bedsideAt') != 'Tomas'", [["flag", "comfortTomas"]]]],
+      "text": [
+        {"if": "flag('bedsideAt') != 'Tomas'", "t": "Bram kneels by Tomas last, as he does every evening, and pats his hand. \"We're all well here, old friend. The bread's good. Rest easy.\" Delphine closes her eyes.", "else": "Bram kneels by Ilse and Grace in turn and tells them both that the weather is fine."},
+        "The choir sings one more verse, badly. People drift out toward their beds."
+      ],
+      "voices": [
+        {"stat": "Brains", "min": 12, "t": "Bram has said \"rest easy\" to Tomas for three nights. Tomas has stayed asleep for three nights."},
+        {"stat": "Fight", "min": 12, "t": "Somebody should tell Bram to stop saying that."}
+      ],
+      "choices": [
+        {"t": "Go.", "next": "nine"}
+      ]
+    },
+    "nine": {
+      "scene": "Day 11 · 9:00 p.m. · Last arrangements",
+      "text": [
+        "The fire is down to coals. One more hour before the night.",
+        {"if": "hasTea", "t": "The twist of tea is in your pocket. You keep touching it.", "else": "You have no tea. Without it you won't sleep, and without sleep you can't enter the dream."}
+      ],
+      "voices": [
+        {"stat": "Grit", "min": 12, "t": "One more thing. Then the night."},
+        {"stat": "Flight", "min": 8, "t": "Delphine's tin sits in her apron, and her apron hangs on a nail when she turns the sleepers."},
+        {"stat": "Charm", "min": 10, "t": "Pim is alone with his fever. He's your brother."}
+      ],
+      "choices": [
+        {"foreach": "m('unvisited')", "t": "Go to {{table('places', it).replace('The ', 'the ')}}.", "fx": [["set", "hour", 9]], "next": {"expr": "it"}},
+        {"if": "not hasTea", "t": "Ask Delphine for the tea.", "fx": [["set", "hour", 9]], "next": "teaAsk"},
+        {"if": "not hasTea", "t": "Take a dose from the tin while she turns the sleepers.", "fx": [["set", "hour", 9]], "next": "teaSteal"},
+        {"t": "Sit with Pim.", "fx": [["set", "hour", 9]], "next": "pim"}
+      ]
+    },
+    "teaAsk": {
+      "scene": "Day 11 · 9:00 p.m. · The net shed",
+      "with": ["Delphine"],
+      "enter": [["if", "m('tea_ok')", [["do", "give_tea"]]]],
+      "text": [
+        {"if": "hasTea", "t": "Delphine looks at you for a long moment, then opens the tin and counts out one dose. \"{{tea}} left. Come back and tell me the truth.\"", "else": "Delphine keeps her hand flat on the tin. \"I don't know you well enough yet, Isa. Six doses. Eleven days. I can't spend one on a stranger.\" She says it gently."}
+      ],
+      "choices": [
+        {"t": "Go.", "next": "night"}
+      ]
+    },
+    "teaSteal": {
+      "scene": "Day 11 · 9:00 p.m. · The net shed",
+      "text": ["Delphine hangs her apron on a nail and kneels to turn Ilse. The tin makes a small square shape in the pocket."],
+      "voices": [
+        {"stat": "Flight", "min": 6, "t": "Three steps. She has her back to you."},
+        {"stat": "Fight", "min": 10, "t": "This is stealing from a woman whose husband is asleep."},
+        {"stat": "Charm", "min": 12, "t": "Ask her one more time. Please."}
+      ],
+      "check": {
+        "name": "Take a dose of tea",
+        "vow": [],
+        "options": [
+          {"stat": "Flight", "diff": "Standard", "label": "Lift the tin, take one dose, put it back"},
+          {"stat": "Brawn", "diff": "Hard", "label": "Do it while helping her lift Ilse", "hands": true}
+        ],
+        "results": {
+          "any": {
+            "strong": {"t": ["The tin opens without a sound. One dose. The lid. The apron. Delphine finishes turning Ilse and never looks round.", "Now you carry something else nobody knows."], "fx": [["add", "tea", -1], ["set", "hasTea", true], ["take", "tea"]]},
+            "weak": {"t": ["You get the dose. When you turn, Pim is watching from the doorway, flushed with fever. He doesn't say anything. He will remember it."], "fx": [["add", "tea", -1], ["set", "hasTea", true], ["take", "tea"], ["spirit", -1]]},
+            "miss": {"t": ["The lid scrapes. Delphine turns. She takes the tin out of your hand without a word, and puts it inside her shirt."], "fx": [["bond", "Delphine", -2]]}
+          }
+        },
+        "next": "night"
+      }
+    },
+    "pim": {
+      "scene": "Day 11 · 9:00 p.m. · Pim's bedroll",
+      "text": [
+        "Pim is twelve and hot to the touch. He has a shell in each fist. \"They sound like Merrow,\" he tells you, eyes closed. \"Listen.\"",
+        "You listen. It sounds like the sea, which is what Merrow sounded like too.",
+        "\"June goes every night,\" he whispers. \"I call her back. I'm good at it. I say her name like this.\" He says it. \"Somebody has to do it tomorrow.\""
+      ],
+      "choices": [
+        {"t": "Hold the shell to your ear until he sleeps.", "fx": [["spirit", 1]], "reply": ["He falls asleep holding your wrist. For a few minutes nobody needs anything from you."], "next": "night"},
+        {"if": "held('castoff')", "t": "\"Pim. I left early. On the quay. I left people.\"", "fx": [["tell", "castoff"], ["spirit", 1]], "reply": ["Pim opens his eyes. \"I know,\" he says. \"I was on the deck. I saw them running.\" He closes his eyes again. \"You were crying the whole way out. I saw that too.\"", "You said it to someone awake. The words leave something lighter behind."], "next": "night"}
+      ]
+    },
+    "night": {
+      "scene": "Day 11 · 10:00 p.m. · The night",
+      "with": [],
+      "text": [
+        "The camp goes to its bedrolls. In the net shed, three people breathe slowly under the nets.",
+        {"if": "hasTea", "t": {"if": "m('caller_offers').size() > 1", "t": "You have a dose of tea. Callers who've offered to sit up for you: {{join(m('caller_offers'), ', ')}}.", "else": "You have a dose of tea. Bram has said he'll sit up for anyone who asks. Bram is sixty-seven."}, "else": "You have no tea. Tonight you can watch, and that's all."},
+        {"if": "has('juneTold')", "t": "June lies down by her father's feet. Delphine sits close beside her tonight, and will call her at dawn.", "else": {"if": "has('junePromised')", "t": "June is already in the shed, lying down by her father's feet with her eyes open, waiting for you.", "else": "June slips into the shed after the others and lies down by her father's feet. She doesn't look at you. Pim, burning with fever, is supposed to call her."}}
+      ],
+      "voices": [
+        {"stat": "Grit", "min": 10, "t": "You could sit up all night. You've done it ten nights running."},
+        {"stat": "Brawn", "min": 10, "t": "Your body wants sleep more than it has ever wanted anything."},
+        {"stat": "Brains", "min": 10, "t": "Whoever sleeps tonight carries the answers. Whoever stays up decides who wakes."},
+        {"secret": "castoff", "t": "The dream wants you more than anyone. You know why."}
+      ],
+      "quiet": {
+        "Brains": "The dream takes people in an order. You keep almost seeing the rule.",
+        "Brawn": "Once you lie down you won't get up on your own. Your body knows.",
+        "Fight": "Make the dream answer you, for once.",
+        "Flight": "Going into the dream is going back to the quay. You swore you'd never go back.",
+        "Charm": "Every person in that dream is waiting for someone to come.",
+        "Grit": "You can't carry this night alone. Choose someone to carry it with."
+      },
+      "choices": [
+        {"if": "hasTea", "t": "Enter the dream.", "next": "caller"},
+        {"t": "Keep watch in the shed. Turn the sleepers, and call June at first light.", "fx": [["flag", "path", "watch"], ["if", "has('junePromised')", [["settle", "June", true]]]], "next": "watch"}
+      ]
+    },
+    "caller": {
+      "text": [
+        "Who sits up beside you and says your name when the sun clears the water?",
+        {"if": "bond('Bram') < 4 and 'Bram' in m('caller_offers')", "t": "(Bram dozes. He might call late.)"}
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 10, "t": "Pick the voice you'd most want to hear first thing."},
+        {"stat": "Brains", "min": 10, "t": "Pick the one who keeps promises. You know who that is."}
+      ],
+      "choices": [
+        {"foreach": "m('caller_offers')", "t": "{{it}}{{table('caller_suffix', it)}}.", "fx": [["set", "caller", {"expr": "it"}]], "next": {"if": "has('junePromised') and held('june')", "then": "side", "else": "hand"}}
+      ]
+    },
+    "side": {
+      "text": ["June is waiting by her father. You promised to call her back. If you lie beside her, {{caller}} can call you both. But then {{caller}} has to know where June goes every night."],
+      "voices": [
+        {"stat": "Charm", "min": 8, "t": "June would rather be found out than left asleep."},
+        {"secret": "june", "t": "Don't tell anyone. Pim might be well enough. He might."}
+      ],
+      "choices": [
+        {"t": "Lie down beside June. Tell {{caller}} the truth.", "fx": [["tell", "june"], ["flag", "sideBySide"], ["settle", "June", true], ["bond", "June", -1], ["bond", {"expr": "caller"}, 1]], "reply": ["{{caller}} listens and nods. June glares at you, and then holds your sleeve."], "next": "hand"},
+        {"secret": "june", "t": "Keep her secret. Trust Pim to wake.", "fx": [["flag", "juneAlone"], ["settle", "June", false]], "next": "hand"}
+      ]
+    },
+    "hand": {
+      "enter": [["set", "hasTea", false], ["if", "not has('junePromised') and not has('juneTold')", [["flag", "juneAlone"]]]],
+      "text": [
+        "You drink the tea. It tastes of Delphine's kitchen. {{caller}} settles on the sailcloth beside you.",
+        "Fall asleep holding a sleeper's hand, and you arrive wherever they are. Whose hand do you hold?"
+      ],
+      "choices": [
+        {"t": "Tomas's. He's in his bakery.", "fx": [["flag", "first", "bakery"]], "next": "dream"},
+        {"t": "Ilse's. She's searching the quay.", "fx": [["flag", "first", "quay"]], "next": "dream"},
+        {"t": "Grace's. She's at the foot of the gangway.", "fx": [["flag", "first", "gangway"]], "next": "dream"}
+      ]
+    },
+    "dream": {
+      "scene": "Night 11 · 2:10 a.m. · Fishmarket Quay, Merrow",
+      "enter": [["set", "dreaming", true], ["set", "revealed", true], ["set", "with", []]],
+      "flip": true,
+      "text": [
+        "The sirens have begun and never finish beginning. Lamps on black water, fish scales on the stones, a hundred people moving at once. Merrow, eleven nights ago, a few minutes before the boat left.",
+        "The Linnet idles at the quay with her engine knocking. In the wheelhouse you can see yourself, from the outside, for the first time.",
+        {"prefix": "Over the harbor loudspeakers, between sirens, come voices from the net shed: ", "sep": " ", "suffix": " The people on the quay stop and listen.", "parts": [
+          {"if": "has('codeHeard')", "t": "\"Delphine says the bread's burning.\""},
+          {"if": "has('truthTomas')", "t": "\"Grace fell asleep this morning. The boat runs. We don't know what to do.\""},
+          {"if": "has('comfortTomas')", "t": "\"We're all well here, old friend. Rest easy.\""},
+          {"if": "has('truthIlse')", "t": "\"Teddy asks for you every night.\""},
+          {"if": "has('rescueShip')", "t": "\"A rescue ship is coming. Rest.\""},
+          {"if": "has('askedGrace')", "t": "\"Grace. Did Matti choose to stay?\""},
+          {"if": "has('truthGrace')", "t": "\"They're waiting for you.\""}
+        ]},
+        {"if": "has('rescueShip')", "t": "At the next berth a white ship with no name waits with its gangway down."},
+        {"if": "has('sideBySide')", "t": "June stands beside you, holding your sleeve. \"The bakery's this way,\" she says, and lets go."}
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 12, "t": "Everyone here is waiting for someone. You can feel all of it at once."},
+        {"stat": "Fight", "min": 12, "t": "This is the night you lost. Take something back from it."},
+        {"stat": "Brains", "min": 10, "t": "Anyone here who isn't sleeping or visiting is made from memory. They know only what someone present remembers."},
+        {"secret": "castoff", "t": "You're looking at the minute you cast off. Look away from the wheelhouse."}
+      ],
+      "quiet": {
+        "Brains": "The clock on the harbor master's hut says 2:10, and it will say 2:40 soon, whatever you do.",
+        "Brawn": "Your body is asleep on an island. Here you weigh nothing.",
+        "Fight": "You want to shout at the girl in the wheelhouse. You don't know what you'd say.",
+        "Flight": "There's nowhere to run here. You tried that the first time.",
+        "Charm": "For once you know exactly what everyone needs. It's almost too much.",
+        "Grit": "The voice that kept you going for eleven days has gone small. Here, you can't just keep going."
+      },
+      "choices": [
+        {"t": "Follow the hand you held to {{table('dream_places', flag('first')).replace('The ', 'the ')}}.", "next": {"expr": "flag('first')"}}
+      ]
+    },
+    "dreamPick": {
+      "scene": "Night 11 · 2:25 a.m. · The quay",
+      "text": ["The harbor clock jumps. Fifteen minutes until the Linnet casts off. You have time for one more place."],
+      "voices": [
+        {"stat": "Brains", "min": 8, "t": "Each place is somebody's memory. Each one holds a piece of the gangway."}
+      ],
+      "choices": [
+        {"foreach": "without_all(keys('dream_places'), dreamVisits)", "t": "{{table('dream_pick', it)}}", "next": {"expr": "it"}}
+      ]
+    },
+    "bakery": {
+      "scene": "Night 11 · The bakery on the quay",
+      "enter": [["push", "dreamVisits", "bakery"]],
+      "text": [
+        "The bakery is warm and lit and smells exactly right. Tomas shapes loaves beside an old man with floury forearms: his father, who died years before the war and is made from Tomas's memory. The old man tells a joke about a baker and a duck. Tomas laughs as if he's never heard it.",
+        "\"Isa,\" Tomas says. \"You're the one who left early.\" He says it mildly, the way he'd say the weather.",
+        {"if": "has('comfortTomas')", "t": "\"Bram says everyone's well. He says the bread's good. So I'm not needed, am I.\" He smiles at his father."},
+        {"if": "has('codeHeard')", "t": "His hands slow on the dough. \"Somebody said the bread was burning. On the loudspeakers. I keep thinking about it.\""},
+        "June sits on a flour sack in the corner, swinging her feet, watching her father the way you'd watch a fire."
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 8, "t": "He's happy. He also keeps looking at the door."},
+        {"stat": "Brains", "min": 10, "t": "There are two loaves on the counter set apart from the rest, already paid for."},
+        {"stat": "Fight", "min": 12, "t": "His wife sleeps a hand's width from him every night. He should know what that costs."},
+        {"secret": "castoff", "t": "He said it: you left early. Agree, and move on."}
+      ],
+      "quiet": {
+        "Brains": "The old man's joke ends the same way every time. Tomas only remembers one.",
+        "Brawn": "The oven heat on your face feels real. You've been cold for eleven days.",
+        "Fight": "You want to take the dough out of his hands. That's not your choice to make.",
+        "Flight": "You could stay here too. It's warm. Nobody is running.",
+        "Charm": "Ask him what he wants. Nobody has.",
+        "Grit": "He kept going for years after his father died. He's tired of keeping going."
+      },
+      "check": {
+        "name": "Reach Tomas",
+        "vow": ["Brains"],
+        "options": [
+          {"if": "has('knowsCode')", "stat": "Charm", "diff": "Standard", "label": "Tell him: \"Delphine says the bread's burning.\"", "sleeper": true},
+          {"if": "not has('knowsCode')", "stat": "Charm", "diff": "Standard", "label": "Tell him Delphine sleeps a hand's width from him every night", "sleeper": true},
+          {"stat": "Brains", "diff": "Standard", "label": "Ask about the two loaves set apart on the counter"},
+          {"stat": "Fight", "diff": "Hard", "label": "Take the dough out of his hands"}
+        ],
+        "results": {
+          "Charm": {
+            "strong": {"t": [{"if": "has('knowsCode')", "t": "His hands stop. \"She said that?\" He looks at the oven, then at his father, then at the door. \"That was ours. That meant come now.\" He wipes his hands on his apron, slowly.", "else": "\"A hand's width,\" Tomas repeats. \"So she won't touch me and fall in.\" He sits down on a flour sack. \"She was always the brave one.\""}], "fx": [["flag", "tomasWill", true], ["if", "has('promisedMsg')", [["settle", "Delphine", true]]]]},
+            "weak": {"t": ["He hears you. \"I know,\" he says. \"I know she does.\" He goes back to the dough, slower. \"Let me finish this batch.\""], "fx": [["flag", "tomasWill", {"expr": "not has('comfortTomas')"}], ["if", "has('promisedMsg')", [["settle", "Delphine", true]]]]},
+            "miss": {"t": ["The old man laughs at his own joke, loud, and Tomas laughs with him and doesn't hear you. When you try again, the oven door bangs."], "fx": [["flag", "tomasWill", false]]}
+          },
+          "Brains": {
+            "strong": {"t": ["\"Those?\" Tomas wipes his hands. \"Your uncle bought them at closing. Paid for both, left one. Said he wouldn't need it.\" He looks at you properly now. \"You didn't know.\""], "fx": [["frag", "bread"], ["flag", "tomasWill", {"expr": "not has('comfortTomas')"}]]},
+            "weak": {"t": ["Tomas tells you about the loaves, and your uncle, and while he talks the old man ruffles your hair as if you were a child who came in for crusts. It undoes you more than it should."], "fx": [["frag", "bread"], ["spirit", -1], ["flag", "tomasWill", false]]},
+            "miss": {"t": ["\"Somebody's order,\" Tomas says, and slides them out of reach."], "fx": [["flag", "tomasWill", false]]}
+          },
+          "Fight": {
+            "strong": {"t": ["You take the dough out of his hands and hold it. Tomas stares at you. For a moment he looks like a man woken in the night.", "\"Delphine,\" he says. \"Where's Delphine?\""], "fx": [["flag", "tomasWill", true]]},
+            "weak": {"t": ["You take the dough. He takes it back, gently, and you let him. \"I'll think about it,\" he says. He means it, and it costs you both."], "fx": [["flag", "tomasWill", false], ["spirit", -1]]},
+            "miss": {"t": ["Your hands pass through the dough as if it were steam. In this memory, you were never here."], "fx": [["flag", "tomasWill", false], ["spirit", -1]]}
+          }
+        },
+        "next": "tomasChoice"
+      }
+    },
+    "tomasChoice": {
+      "text": [
+        {"if": "m('tomas_willing')", "t": "\"At 2:40,\" Tomas says. \"When the Linnet goes. I'll be on her.\" His father nods as if he expected that, and goes on with his joke.", "else": "Tomas looks around the bakery. \"I could stay here,\" he says. \"Couldn't I. He's here. It's warm. Nobody's running.\" He waits for you to say something."}
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 6, "t": "He's asking permission. Either answer is a gift."},
+        {"stat": "Fight", "min": 12, "t": "Tell him what his staying costs. He deserves the whole truth."}
+      ],
+      "choices": {"cases": [
+        {"if": "m('tomas_willing')", "choices": [
+          {"t": "\"I'll hold the boat for you.\"", "next": {"macro": "dream_next"}}
+        ]},
+        {"choices": [
+          {"t": "\"You can stay. I'll tell them you chose it.\"", "fx": [["flag", "tomasStays"]], "reply": ["Tomas closes his eyes. \"Tell Delphine the bread was always for her,\" he says. \"Every loaf.\" His father puts a hand on his shoulder.", "You will carry that sentence back. It's his to give, and he gave it."], "next": {"macro": "dream_next"}},
+          {"t": "\"June comes here every night instead of sleeping. She sits on that sack.\"", "fx": [["flag", "tomasWill", true]], "reply": ["Tomas turns to the flour sack in the corner. He looks at it for a long time. \"Every night,\" he says. \"Instead of sleeping.\" He takes off his apron. \"At 2:40, then.\""], "next": {"macro": "dream_next"}}
+        ]}
+      ]}
+    },
+    "quay": {
+      "scene": "Night 11 · The quay",
+      "enter": [["push", "dreamVisits", "quay"]],
+      "text": [
+        "Ilse Lind walks the length of the quay, searching faces. She's a nurse; she looks at each person the way she'd look at a patient. Every face she checks turns briefly into nobody, a coat and a blur, because nobody present remembers them.",
+        "\"Lena,\" she says to you. \"My sister. She was right behind me on the ramp. She was right behind me.\"",
+        {"if": "has('truthIlse')", "t": "\"Teddy asks for me,\" she adds. \"I heard it. On the loudspeaker. Every night?\""},
+        {"if": "has('rescueShip')", "t": "She glances at the white ship at the next berth. \"That's for us, they said. But I can't go without Lena.\""}
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 8, "t": "She needs permission to stop searching."},
+        {"stat": "Brains", "min": 10, "t": "Every face she checks blurs. Nobody here remembers Lena's face after the ramp."},
+        {"secret": "castoff", "t": "You saw people on that ramp when you cast off. Don't think about who."}
+      ],
+      "quiet": {
+        "Brains": "The coat on the bollard. Ilse keeps walking past it.",
+        "Brawn": "Ilse's feet are bleeding in her shoes. She's walked this quay for two nights.",
+        "Fight": "Ilse saw her sister turn back and didn't call out. She's searching so she doesn't have to remember that.",
+        "Flight": "Ilse is running in a circle. You know the shape of that.",
+        "Charm": "Say Teddy's name. Watch what it does.",
+        "Grit": "She'll walk this quay forever if somebody doesn't stop her."
+      },
+      "check": {
+        "name": "Help Ilse stop searching",
+        "vow": ["Brains"],
+        "options": [
+          {"if": "has('rafaIlse')", "stat": "Charm", "diff": "Easy", "label": "Tell her what page 3 says: Lena turned back for their mother", "sleeper": true},
+          {"stat": "Charm", "diff": "Hard", "label": "Tell her to go home to Oskar and Teddy", "sleeper": true},
+          {"stat": "Brains", "diff": "Standard", "label": "Search with her, and watch the ramp while she watches the faces"}
+        ],
+        "results": {
+          "Charm": {
+            "strong": {"t": [{"if": "lastLabel.contains('page 3')", "t": "\"For Mum,\" Ilse says. \"She went back for Mum.\" She sits down on the bollard. \"Of course she did. She always went back.\" Then: \"I have to go home and tell Oskar.\" She stands up and looks at the Linnet.", "else": "\"Teddy,\" Ilse says, and stops walking for the first time in two nights. \"He can't do his buttons.\" She looks at the Linnet. \"When does it go?\""}], "fx": [["flag", "ilseReady"]]},
+            "weak": {"t": ["Ilse stops. She looks at the Linnet, then back at the crowd. \"One more look,\" she says. \"Then I'll go.\" She means it, mostly."], "fx": [["flag", "ilseReady"], ["spirit", -1]]},
+            "miss": {"t": ["\"You don't understand,\" Ilse says, and walks away into the crowd, searching."], "fx": [["spirit", -1]]}
+          },
+          "Brains": {
+            "strong": {"t": ["You watch the ramp. Your uncle stands at the foot of it, handing bags up, lifting children by the armpits. Ilse follows your eyes. \"He took my bag,\" she says. \"He was so kind. I never got his name.\"", "\"Matti,\" you say. It's the first time you've said it in eleven days."], "fx": [["mark", 1], ["flag", "sawMatti"]]},
+            "weak": {"t": ["You see Matti at the ramp, lifting children aboard, and Ilse sees him too. She tells you how kind he was. Every kind thing she says makes it harder to stand there."], "fx": [["mark", 1], ["flag", "sawMatti"], ["spirit", -1]]},
+            "miss": {"t": ["The crowd shifts and you lose Ilse in it. When you find her again she's at the far end, searching."]}
+          }
+        },
+        "next": {"macro": "dream_next"}
+      }
+    },
+    "gangway": {
+      "scene": "Night 11 · The foot of the gangway",
+      "enter": [["push", "dreamVisits", "gangway"]],
+      "text": [
+        "Grace Okonjo stands at the foot of the gangway, holding her children's hands. She doesn't move. Behind her, at the clerk's table with the list, a man in a dark wool coat leans down to talk to Rafa.",
+        "You know the coat. You know the back of his neck. Matti, made from Grace's memory, so he can only do and say what Grace saw and heard.",
+        {"if": "has('askedGrace')", "t": "Grace turns her head toward you. \"Somebody asked me if he chose,\" she says. \"On the loudspeaker. Nobody ever asked me.\""},
+        {"if": "told('castoff')", "t": "You said it aloud on the island. Here, at the foot of the gangway, you can look straight at the wheelhouse without flinching."}
+      ],
+      "voices": [
+        {"stat": "Fight", "min": 10, "t": "Walk up to him. You never got to."},
+        {"stat": "Charm", "min": 10, "t": "Grace is the one who remembers. Ask her."},
+        {"stat": "Brains", "min": 8, "t": "Rafa's pen is moving. He's asking her to write something."},
+        {"secret": "castoff", "t": "If you go any closer, Grace will see who cast off."}
+      ],
+      "quiet": {
+        "Brains": "His mouth makes two words over and over. You almost know them.",
+        "Brawn": "Your feet stopped at exactly the place you stood on the night. You never came closer.",
+        "Fight": "You've been angry at him for eleven days for staying. Look at him.",
+        "Flight": "You left before he finished talking. That's the whole secret.",
+        "Charm": "Grace is holding those hands because someone gave them to her.",
+        "Grit": "Stand here till you hear it. You can stand anything for one minute."
+      },
+      "check": {
+        "name": "Hear what Matti said",
+        "vow": ["Brains", "Charm", "Fight"],
+        "options": [
+          {"stat": "Charm", "diff": "Standard", "label": "Kneel by Grace and ask her what she heard", "sleeper": true, "extra": {"if": "has('askedGrace')", "n": 2, "why": "your bedside question +2"}},
+          {"stat": "Brains", "diff": "Hard", "label": "Read his lips through the sirens"},
+          {"stat": "Fight", "diff": "Hard", "label": "Walk up between them"}
+        ],
+        "results": {
+          "any": {
+            "strong": {"t": ["\"Put them on in my place,\" Matti says to Rafa. \"Don't tell the girl.\" He looks up toward the wheelhouse, at you, a younger you, and lifts his hand.", "Grace turns to you. \"You're the girl,\" she says. \"I never told you. I'm sorry. I couldn't say it.\""], "fx": [["frag", "gangway"], ["flag", "graceReady"]]},
+            "weak": {"t": ["You hear it: \"Put them on in my place. Don't tell the girl.\" He can't see you. Grace's memory doesn't have you in it, standing here. You're a ghost at your own uncle's side.", "Grace squeezes her children's hands. \"He gave them to me,\" she says."], "fx": [["frag", "gangway"], ["flag", "graceReady"], ["spirit", -1]]},
+            "miss": {"t": ["The sirens swell and swallow everything. Matti straightens up and walks off down the quay before you can get close. Grace doesn't move."], "fx": [["spirit", -1]]}
+          }
+        },
+        "next": {"macro": "dream_next"}
+      }
+    },
+    "twothirtyfive": {
+      "scene": "Night 11 · 2:38 a.m. · The Linnet's berth",
+      "text": [
+        "The harbor clock jumps again. Two minutes. You run back to the Linnet's berth, and there you are in the wheelhouse, white-knuckled on the throttle, watching the sirens.",
+        "You remember this. You remember the moment your hand moved. The gangway is still full. People are still running down the quay.",
+        {"if": "m('willing').size() > 0", "t": "Somewhere in the crowd, {{join(m('willing'), ' and ')}}{{pick(m('willing').size() > 1, ' are', ' is')}} coming toward the boat."}
+      ],
+      "voices": [
+        {"stat": "Fight", "min": 6, "t": "Get in that wheelhouse and take your hand off the throttle."},
+        {"stat": "Charm", "min": 6, "t": "Call them. Call every one of them by name. They'll come."}
+      ],
+      "argue": "Fight and Charm want different things. Whoever you listen to gets +1 on the next check.",
+      "choices": [
+        {"t": "Listen to Fight.", "fx": [["set", "follow", "Fight"]], "next": "castoff"},
+        {"t": "Listen to Charm.", "fx": [["set", "follow", "Charm"]], "next": "castoff"}
+      ]
+    },
+    "castoff": {
+      "scene": "Night 11 · 2:40 a.m. · Cast off",
+      "enter": [["if", "has('rescueShip') and not ('IlseShip' in woke)", [["push", "woke", "IlseShip"]]]],
+      "text": ["Your own hand moves on the throttle. A man at the bollard lifts the stern line."],
+      "voices": [
+        {"secret": "castoff", "t": "Let it go the way it went. It already happened. You can't change it."}
+      ],
+      "check": {
+        "name": "Hold the Linnet",
+        "closed": true,
+        "vow": ["Fight", "Grit", "Charm"],
+        "options": [
+          {"stat": "Fight", "diff": "Dire", "label": "Climb into the wheelhouse and take your own hand off the throttle"},
+          {"stat": "Grit", "diff": "Dire", "label": "Hold the stern line on the bollard with both hands"},
+          {"stat": "Charm", "diff": "Dire", "label": "Stand on the gangway and call the last ones aboard by name"}
+        ],
+        "secret_opt": {"secret": "castoff", "t": "Let the line go. Watch it happen.", "fx": [["frag", "wheelhouse"], ["spirit", -1], ["flag", "held", "none"]], "reply": ["You stand on the quay and watch the man at the bollard lift the stern line and throw it aboard. It's Matti. He cast you off. The Linnet goes, exactly as it went."]},
+        "results": {
+          "any": {
+            "strong": {"t": ["The Linnet waits. For one long breath the whole quay waits with her, sirens and all. Everyone who means to come aboard comes aboard.", "Then the man at the bollard lifts the stern line off and throws it to the deck. It's Matti. He looks straight at you, the you on the quay, and nods. You let him cast you off."], "fx": [["frag", "wheelhouse"], ["flag", "held", "all"]]},
+            "weak": {"t": ["You hold her, and it costs everything you have. The line burns. The engine screams. There's time for one more person to cross before Matti throws the stern line aboard and the gap opens."], "fx": [["frag", "wheelhouse"], ["flag", "held", "one"], ["spirit", -1]]},
+            "miss": {"t": ["Your hands close on nothing. The Linnet goes exactly as it went. On the bollard, Matti coils the line he just threw, and doesn't watch her leave."], "fx": [["frag", "wheelhouse"], ["flag", "held", "none"]]}
+          }
+        },
+        "next": {"if": "flag('held') == 'one' and m('willing').size() > 1", "then": "whoBoards", "else": "boarding"}
+      }
+    },
+    "whoBoards": {
+      "text": ["Room for one. {{join(m('willing'), ' and ')}} are both running for it."],
+      "choices": [
+        {"foreach": "m('willing')", "t": "{{table('who_boards', it)}}", "fx": [["flag", "chosen", {"expr": "it"}]], "next": "boarding"}
+      ]
+    },
+    "boarding": {
+      "enter": [["if", "flag('held') == 'all'", [["push_all", "woke", {"expr": "m('willing')"}]], [["if", "flag('held') == 'one' and m('willing').size() > 0", [["push", "woke", {"expr": "pick(has('chosen'), flag('chosen'), m('willing')[0])"}]]]]]],
+      "text": [
+        {"if": "'Tomas' in woke", "t": "Tomas runs the last few steps with flour still on his arms and jumps the gap. His father waves from the bakery door.", "else": {"if": "has('tomasStays')", "t": "In the bakery door, Tomas lifts a floured hand. He chose this, and he looks at peace with it."}},
+        {"if": "'Ilse' in woke", "t": "Ilse climbs aboard and sits down on the deck with her face in her hands."},
+        {"if": "'Grace' in woke", "t": "Grace lifts her children up the gangway, and then, for the first time in her memory of this night, climbs after them."},
+        {"if": "has('rescueShip') and 'IlseShip' in woke", "t": "At the next berth, Ilse walks up the white ship's gangway without looking back."},
+        {"if": "not ('Tomas' in woke or has('tomasStays') or 'Ilse' in woke or 'Grace' in woke or (has('rescueShip') and 'IlseShip' in woke))", "t": "Nobody new comes aboard."},
+        "The Linnet pulls away from the quay, and the quay begins, very gently, to fade."
+      ],
+      "choices": [
+        {"t": "Stand on the empty quay and wait for your name.", "next": "dawn"}
+      ]
+    },
+    "dawn": {
+      "scene": "Night 11 · First light · The empty quay",
+      "enter": [["set", "with", {"expr": "pick(caller != null, [caller], [])"}]],
+      "text": [
+        "The quay is grey and almost empty. The sun is a line on the water. You stand and listen for your name.",
+        {"if": "held_count() > 0", "t": "Something holds your ankles here. {{pick(held_count() == 1, 'One thing you never said aloud', str(held_count()) + ' things you never said aloud')}}, and the dream knows each of them by weight.", "else": "Nothing holds you. Everything you carried here, you've already said aloud."},
+        {"if": "m('reliable', caller)", "t": "Far away, {{caller}}'s voice: \"Isa.\" Then again, closer.", "else": "Far away, nothing. Then a snore. Bram has dozed off."}
+      ],
+      "voices": [
+        {"stat": "Charm", "min": 8, "t": "Answer. Say \"I'm here\" out loud."},
+        {"stat": "Fight", "min": 8, "t": "This quay belongs to the night you left. Refuse it."},
+        {"stat": "Grit", "min": 8, "t": "Hold on to your name. Just the sound of it."},
+        {"secret": "castoff", "t": "You could stay. Nobody would have to know."}
+      ],
+      "check": {
+        "name": "Hear your name",
+        "vow": [],
+        "options": [
+          {"stat": "Charm", "diff": {"macro": "return_diff"}, "label": "Answer the voice: \"I'm here.\"", "extra": {"if": "bond(caller) >= 5", "n": 1, "why": "{{caller}}'s voice carries +1"}},
+          {"stat": "Grit", "diff": {"macro": "return_diff"}, "label": "Hold on to the sound of your own name", "extra": {"if": "bond(caller) >= 5", "n": 1, "why": "{{caller}}'s voice carries +1"}},
+          {"stat": "Fight", "diff": {"macro": "return_diff"}, "label": "Turn your back on the quay and refuse it", "extra": {"if": "bond(caller) >= 5", "n": 1, "why": "{{caller}}'s voice carries +1"}}
+        ],
+        "results": {
+          "any": {
+            "strong": {"t": ["\"Isa.\" You open your eyes on sailcloth and grey light. {{caller}} is bent over you. You remember everything."], "fx": [["flag", "woke", "clean"]]},
+            "weak": {"t": ["\"Isa.\" You wake, and part of you stays behind on the quay for a while. Your hands are cold for an hour. {{caller}} wraps a blanket round you without asking."], "fx": [["flag", "woke", "cold"], ["spirit", -1]]},
+            "miss": {"t": [{"if": "m('reliable', caller)", "t": "{{caller}} says your name at first light, and at eight, and at ten. You wake at noon with the whole camp standing round you and the sun high. Delphine's face says she counted every hour.", "else": "Nobody says your name before the sun clears the water. When Bram wakes with a start and says it, it's too late. The quay is yours now."}], "fx": [["if", "m('reliable', caller)", [["flag", "woke", "late"], ["spirit", -2], ["floor", "spirit", 1], ["bond", "Delphine", -1]], [["flag", "woke", "never"]]]]}
+          }
+        },
+        "next": {"if": "flag('woke') == 'never'", "then": "sleeper", "else": "morning"}
+      }
+    },
+    "watch": {
+      "scene": "Night 11 · The net shed · Keeping watch",
+      "text": [
+        "You sit up in the net shed with a lamp turned low. Every two hours you turn the sleepers: Tomas, Ilse, Grace, and June curled against her father's back with her eyes moving under the lids.",
+        "Nothing happens. At two the tide turns and the shed creaks. Counting breaths becomes a kind of rest.",
+        {"if": "has('juneTold')", "t": "Delphine stays up with you. Around three she says, without looking over, \"I'm glad you told me.\" Then she sleeps sitting up."}
+      ],
+      "voices": [
+        {"stat": "Grit", "min": 10, "t": "This, you can do. Sitting up is what you're good at."},
+        {"stat": "Charm", "min": 10, "t": "Talk to them. They hear you."},
+        {"secret": "castoff", "t": "Nobody is awake to hear anything. Let the night pass."}
+      ],
+      "choices": [
+        {"t": "Count breaths until dawn.", "fx": [["spirit", 1]], "next": "watchDawn"},
+        {"if": "held('castoff')", "t": "Tell the sleepers you cast off early.", "fx": [["flag", "toldSleepers"]], "reply": ["You say it to the three of them, quietly. Grace's hand tightens on the sailcloth. Somewhere, on a quay, a loudspeaker carries your voice.", "It feels exactly as heavy. Telling the asleep is telling no one."], "next": "watchDawn"},
+        {"if": "held('castoff') and has('juneTold')", "t": "Wake Delphine and tell her you cast off early.", "fx": [["tell", "castoff"], ["bond", "Delphine", 2]], "reply": ["Delphine listens with her eyes closed. \"I know who was running,\" she says. \"Tomas and I were the last ones up. Your uncle pushed us.\" She takes your hand, the one that moved the throttle, and holds it."], "next": "watchDawn"}
+      ]
+    },
+    "watchDawn": {
+      "scene": "Day 12 · First light · The net shed",
+      "text": [
+        "The sun clears the water. You kneel by June and say her name, the way Pim showed you. \"June.\"",
+        "She opens her eyes, furious and relieved. \"He made the bread with the seeds on,\" she whispers. \"Grandad told the duck joke four times.\""
+      ],
+      "choices": [
+        {"t": "Go out to the fire.", "next": "morning"}
+      ]
+    },
+    "morning": {
+      "scene": "Day 12 · Morning · The fire",
+      "enter": [["set", "dreaming", false], ["set", "with", ["Delphine", "Oskar"]], ["set", "hour", 12]],
+      "text": [
+        {"if": "flag('path') != 'watch'", "t": "You're awake. Your dice settle back the way they were."},
+        {"if": "'Tomas' in woke", "t": "In the net shed, Tomas Arce sits up and asks for water in a cracked voice. Delphine drops the bread stones. She doesn't pick them up."},
+        {"if": "'Ilse' in woke or 'IlseShip' in woke", "t": "Ilse Lind wakes and says \"Teddy\" before she opens her eyes. Oskar holds her and won't let go, and by breakfast he wants to sail at once."},
+        {"if": "'Grace' in woke", "t": "Grace Okonjo wakes holding Femi's hands. The first thing she does, before water, before anything, is find you. \"Your uncle,\" she says. \"He gave my children his place. He told me not to tell you. I'm telling you.\""},
+        {"if": "woke.size() == 0 and flag('path') != 'watch'", "t": "The sleepers sleep on."},
+        {"if": "has('juneAlone')", "t": "Delphine kneels by June, who lies curled against her father's back. She shakes her. She says her name. June doesn't wake. Pim, still flushed, tells her that June asked Isa last night."}
+      ],
+      "choices": {"cases": [
+        {"if": "has('juneAlone')", "choices": [
+          {"t": {"if": "has('junePromised')", "t": "\"She asked me. I said yes, then I left her. I'll go in tonight and bring her to the boat.\"", "else": "\"She asked me to call her. I said no. I'll go in tonight and bring her to the boat.\""}, "fx": [["bond", "Delphine", -1], ["tell", "june"]], "reply": ["\"She asked you,\" Delphine says. Not loud. She looks at you as if she's memorizing your face. \"Then you go in tonight. And I'll call you. Me.\""], "next": "vowroll"},
+          {"t": "Say nothing.", "fx": [["bond", "Delphine", -3]], "reply": ["Delphine looks from Pim to you and reads the rest off your face. She turns back to her daughter."], "next": "vowroll"}
+        ]},
+        {"if": "flag('path') == 'watch'", "choices": [
+          {"t": "Sit down by the fire.", "next": {"if": "vow > 0", "then": "vowroll", "else": "turning"}}
+        ]},
+        {"choices": [
+          {"if": "'Tomas' in woke", "t": "Tell Delphine the truth: he heard the bread, and came.", "fx": [["bond", "Delphine", 3]], "reply": ["Delphine laughs once, a terrible wet laugh, and turns the bread before it burns."], "next": "vowroll"},
+          {"if": "not ('Tomas' in woke) and 'bakery' in dreamVisits", "t": {"if": "has('tomasStays')", "t": "Tell her the truth: he chose to stay. \"He said the bread was always for you.\"", "else": "Tell her the truth: he heard you, and he stayed."}, "fx": [["bond", "Delphine", 2], ["flag", "delphineGoes"]], "reply": [{"if": "has('tomasStays')", "t": "Delphine turns the bread before it burns. \"Every loaf,\" she says. \"He used to say that.\" She stands up. \"Then I'll go in and hear him say it.\"", "else": "Delphine turns the bread before it burns. \"Then I'll tell him myself,\" she says. She has been afraid to go in for three days, until this morning."}, {"if": "has('tomasStays')", "t": "For the first time in three days, Delphine is going to sleep holding her husband's hand."}], "next": "vowroll"},
+          {"if": "not ('Tomas' in woke) and 'bakery' in dreamVisits", "t": "Soften it: \"He's thinking about it.\"", "fx": [["flag", "softened"]], "reply": ["She nods, and believes you. You'll find out later whether that was a kindness."], "next": "vowroll"},
+          {"if": "not ('Tomas' in woke) and 'bakery' in dreamVisits", "t": "Say what she wants: \"He's coming.\"", "fx": [["flag", "lied"], ["bond", "Delphine", 1]], "reply": ["Delphine sings while she works. You listen to her sing, and the song stays with you all morning."], "next": "vowroll"},
+          {"if": "not ('Tomas' in woke) and not ('bakery' in dreamVisits)", "t": "\"I didn't reach the bakery. I'm sorry.\"", "fx": [["if", "has('promisedMsg') and not has('codeHeard')", [["settle", "Delphine", false], ["bond", "Delphine", -1]]]], "reply": ["\"Then tonight,\" Delphine says. She turns the bread."], "next": "vowroll"},
+          {"if": "not ('Tomas' in woke) and not ('bakery' in dreamVisits)", "t": "Lie: \"I told him. He heard.\"", "fx": [["flag", "lied"]], "reply": ["Delphine believes you. Sooner or later a dreamer will ask Tomas whether anyone mentioned bread."], "next": "vowroll"}
+        ]}
+      ]}
+    },
+    "vowroll": {
+      "text": ["The vow comes due here: Find out why Matti stayed. Everything you found tonight decides how much of it you can hold."],
+      "progress": {
+        "name": "Find out why Matti stayed",
+        "results": {
+          "strong": {"t": [
+            {"prefix": "It comes together. ", "sep": "", "suffix": "", "always": true, "parts": [
+              {"if": "frag('bread')", "t": "He bought a second loaf he knew he wouldn't eat. "},
+              {"if": "frag('list')", "t": "He asked Rafa to cross him off at half past two. "},
+              {"if": "frag('gangway')", "t": "He put Grace's children aboard in his place and told the clerk not to tell you. "},
+              {"if": "frag('wheelhouse')", "t": "And then he walked to the bollard and cast you off himself."}
+            ]},
+            "He chose. He chose all of it, and he chose for you not to carry it."
+          ]},
+          "weak": {"t": [
+            "It comes together, and the shape of it hurts. He chose. He chose two children he'd never met over getting on the boat with you, and he made sure you'd never be able to argue.",
+            "You understand him. It will take longer to forgive him."
+          ]},
+          "miss": {"t": ["The pieces won't fit. In the morning light it still looks like what you told yourself for eleven days: he was stubborn, and he stayed, and you left."]}
+        },
+        "next": {"if": "flag('path') == 'watch'", "then": "turning", "else": {"if": "has('juneAlone')", "then": "asked", "else": {"if": "told('castoff')", "then": "aloud", "else": "tell"}}}
+      }
+    },
+    "tell": {
+      "scene": "Day 12 · Morning · The fire",
+      "text": [
+        "Breakfast. Delphine calls out who ate. Oskar asks about Thursday with his eyes. Pim is sitting up, pale, picking at bread.",
+        "Rule 5 has been sitting in plain sight for three days: the dream takes people carrying something they have never said aloud. You're carrying one. You can put it down now, to someone awake."
+      ],
+      "voices": [
+        {"stat": "Grit", "min": 8, "t": "You've held it long enough to prove you could."},
+        {"stat": "Charm", "min": 8, "t": "Say it to the person you trust most. You know who."},
+        {"stat": "Flight", "min": 12, "t": "Tomorrow. It's kept eleven days. It'll keep one more."},
+        {"secret": "castoff", "t": "You don't need to. The dream let you go. You're fine."}
+      ],
+      "choices": [
+        {"t": "Tell Delphine.", "fx": [["tell", "castoff"], ["bond", "Delphine", 2], ["flag", "toldTo", "Delphine"]], "next": "aloud"},
+        {"t": "Tell Oskar.", "fx": [["tell", "castoff"], ["bond", "Oskar", 2], ["flag", "toldTo", "Oskar"]], "next": "aloud"},
+        {"t": "Tell Pim.", "fx": [["tell", "castoff"], ["flag", "toldTo", "Pim"]], "next": "aloud"},
+        {"secret": "castoff", "t": "Eat your bread. Say nothing.", "next": "whatsaid"}
+      ]
+    },
+    "aloud": {
+      "ending": true,
+      "name": "Said Aloud",
+      "text": [
+        {"if": "flag('toldTo') == 'Delphine'", "t": "You tell Delphine at the bread stones: the sirens, the throttle, the people still running down the quay. She keeps turning the bread while you talk, so you won't have to watch her face. When you finish she says, \"Tomas and I were the last ones up. Your uncle pushed us.\" Then: \"Eat.\"", "else": {"if": "flag('toldTo') == 'Oskar'", "t": "You tell Oskar on the way to the inlet. He stops walking. \"I was on the gangway with Teddy on my shoulders,\" he says. \"One more minute and nobody makes it.\" He picks up his wrench. \"Thursday?\" \"Ask me tomorrow,\" you say, and he laughs.", "else": {"if": "flag('toldTo') == 'Pim'", "t": "You tell Pim, holding his hot hand. \"I know,\" he says. \"I saw them running. I saw you crying the whole way out.\" He gives you one of his shells.", "else": "You said it on the island, to someone awake, before the night was over."}}},
+        "The quay stays the same size. You feel lighter against it. The dream has nothing of yours to hold now.",
+        {"if": "m('woke_names').size() > 0", "t": "Awake this morning: {{join(m('woke_names'), ', ')}}."},
+        {"if": "has('tomasStays')", "t": "Tomas stays in his bakery by choice, and his family knows it was his choice. That changes what caring for him means."},
+        {"if": "has('thursday')", "t": "Thursday is two days away. You promised. You'll decide it awake."}
+      ],
+      "growth": "You outgrew Cast Off Early. It won't pay Bennies anymore, and the dream can't pull you by it."
+    },
+    "whatsaid": {
+      "ending": true,
+      "name": "What Did He Say?",
+      "text": [
+        "You eat your bread. Nobody asks what you saw from the wheelhouse, because nobody knows to.",
+        "The secret pays, the way it always has: you're steady, you're useful, you're the pilot. You can feel the dream holding the other end of it like a stern line on a bollard.",
+        {"if": "m('woke_names').size() > 0", "t": "Awake this morning: {{join(m('woke_names'), ', ')}}."},
+        {"if": "has('lied')", "t": "Delphine thinks Tomas is coming. Sooner or later, a dreamer will ask him."},
+        {"if": "has('tomasStays')", "t": "Tomas chose the bakery. You're the only one who heard him choose."},
+        "Tonight Delphine will open the tin again, and you will need a caller."
+      ]
+    },
+    "asked": {
+      "ending": true,
+      "name": "She Asked You",
+      "text": [
+        "There are four sleepers now. June lies against her father's back with her eyes moving under the lids, in a bakery that smells exactly right.",
+        "The way back exists. She can wake by boarding a boat on the dream quay at 2:40, and someone has to go in and walk her to it.",
+        {"if": "told('june')", "t": "Delphine will sit up and call you herself tonight. She has stopped being afraid of the tin.", "else": "Delphine doesn't look at you all morning. Pim does, and that's worse."},
+        {"if": "m('woke_names').size() > 0", "t": "Awake this morning: {{join(m('woke_names'), ', ')}}."}
+      ],
+      "growth": {"if": "told('castoff')", "t": "You told your own secret. The dream can't pull you by it. You can go in for June lighter."}
+    },
+    "turning": {
+      "ending": true,
+      "name": "Turning Hours",
+      "text": [
+        "You never entered the dream. You turned the sleepers every two hours, and you said June's name at first light, and she woke.",
+        {"if": "told('castoff')", "t": "And you said the thing you carry, to someone awake, at three in the morning. You feel lighter. The dream will feel it too.", "else": {"if": "has('toldSleepers')", "t": "You told the sleepers. Somewhere a loudspeaker carried it across a quay. That made the dream louder and left you just as heavy.", "else": "The thing you carry is still yours. You carried it through a whole night, and that is all keeping watch can do."}},
+        "Tea left in Delphine's tin: {{tea}}. Tonight the choice comes round again."
+      ],
+      "growth": {"if": "told('castoff')", "t": "You outgrew Cast Off Early."}
+    },
+    "sleeper": {
+      "ending": true,
+      "name": "The Fourth Sleeper",
+      "text": [
+        {"if": "flag('woke') == 'never'", "t": "The sun clears the water. On the island, Bram wakes with a start and says your name, and you don't answer.", "else": "The sun clears the water. On the island, {{pick(caller != null, caller, 'someone')}} says your name, and says it again, and you don't answer. The dream had too much of you to give back."},
+        "There are four sleepers in the net shed now. Delphine turns you every two hours. Pim sits by your hand with a shell, and says your name the way he says June's, every morning, in case.",
+        "On the quay in Merrow, it's always just before 2:40. The Linnet idles. You can see yourself in the wheelhouse. You could still board, any night, if you ever decide to."
+      ]
+    },
+    "drift": {
+      "ending": true,
+      "name": "The Fourth Sleeper",
+      "text": [
+        "You sit down by the fire for one minute, just one, and your eyes close, and nobody is beside you to say your name.",
+        "When they find you in the morning, you're breathing slowly, and turning toward voices, and nothing wakes you.",
+        "On the quay in Merrow, the Linnet idles with you at the wheel."
+      ]
+    }
+  }
+}
