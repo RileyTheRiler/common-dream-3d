@@ -1,4 +1,4 @@
-﻿# Godot
+# Godot
 godot/.godot/
 prototypes/**/.godot/
 godot/export/
@@ -15,3 +15,6 @@ Thumbs.db
 
 # Blender backups
 *.blend1
+
+# Local build output
+tools/**/.build/
