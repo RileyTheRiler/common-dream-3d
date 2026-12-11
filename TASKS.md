@@ -23,7 +23,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [ ] Claude · todo · Dialogue box with portrait slots; playtest log saved to a file
 
 ## Phase 1: Pipeline test (Claude + ChatGPT)
-- [ ] Claude · todo · Check the GPU with nvidia-smi; install Godot 4, Blender, Modly if the GPU allows; record the mesh route in DECISION_LOG.md
+- [ ] Claude · doing · Check the GPU with nvidia-smi (done: RTX 5050 Laptop, 8 GB; route recorded); Godot 4.8 present; Blender installed by Riley; Modly not yet installed
 - [ ] ChatGPT · todo · One-page art bible from the Development Draft
 - [ ] ChatGPT · todo · Isa concept sheet (front, side, back, arms slightly out, plain background) to art/inbox
 - [ ] Claude · todo · Isa through a free local pipeline (no Meshy): mesh, rig, idle/walk/talk clips
