@@ -13,7 +13,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 
 ## Phase 0: Prototype archive (Claude)
 - [x] Claude · done · Archive the OneDrive bakery prototype in prototypes/bakery/ (frozen; mood and controls reference) and the HTML previews in reference/previews/
-- [ ] Claude · waiting (Riley's OK) · Retire the synced OneDrive copy of the prototype
+- [x] Claude · done · Retire the synced OneDrive copy of the prototype (kept untouched as a backup; the repo archive is the copy of record)
 
 ## Phase 3: Story port (Claude)
 - [x] Claude · done · Commit the Night Eleven v0.1 browser build to reference/ as the behavioral reference

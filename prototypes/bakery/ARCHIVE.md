@@ -1,6 +1,6 @@
 # Bakery prototype (archived, frozen)
 
-This is the first playable Common Dream 3D prototype, archived on 2026-12-11 from the OneDrive folder `Documents\ChatGPT\Common Dream 3D\bakery`. Keep it as a **mood and controls reference** for the Night Eleven slice. Do not edit, extend or fix it. New work goes in `godot/`.
+This is the first playable Common Dream 3D prototype, archived on 2026-12-11 from the OneDrive folder `Documents\ChatGPT\Common Dream 3D\bakery`. That OneDrive copy is **retired**: it is kept untouched as a backup, but this archive is the copy of record, so open and reference this one. Keep it as a **mood and controls reference** for the Night Eleven slice. Do not edit, extend or fix it. New work goes in `godot/`.
 
 ## What it is for
 
