@@ -4,12 +4,16 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 
 ## Setup (Riley)
 - [ ] Riley · todo · Separate Windows account for the agents
-- [ ] Riley · todo · Claude desktop app + Git for Windows; computer use on; Claude in Chrome
+- [ ] Riley · todo · Claude desktop app + Git for Windows; computer use on; Claude in Chrome (Git 2.56.1 installed by Claude with winget at Riley's request, 2026-12-11)
 - [ ] Riley · todo · ChatGPT desktop app
 - [ ] Riley · todo · Meshy Pro; API key saved as MESHY_API_KEY
 - [ ] Riley · todo · GitHub sign-in on the PC; Google Drive for desktop with a "Common Dream 3D" folder
 - [ ] Riley · todo · Windows never sleeps while plugged in
 - [ ] Riley · todo · Record a monthly Meshy credit cap in DECISION_LOG.md (or tell Claude)
+
+## Phase 0: Prototype archive (Claude)
+- [x] Claude · done · Archive the OneDrive bakery prototype in prototypes/bakery/ (frozen; mood and controls reference) and the HTML previews in reference/previews/
+- [ ] Claude · waiting (Riley's OK) · Retire the synced OneDrive copy of the prototype
 
 ## Phase 3: Story port (Claude)
 - [x] Claude · done · Commit the Night Eleven v0.1 browser build to reference/ as the behavioral reference

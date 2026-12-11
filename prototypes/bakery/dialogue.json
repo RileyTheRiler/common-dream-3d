@@ -1,0 +1,12 @@
+{
+  "script": [
+  ["Isa", "You still make two."],
+  ["Tomas", "The small one is yours. Should be ready by morning."],
+  ["Isa", "It was still on the table when I left."],
+  ["Tomas", "Then turn it over. The bottom will be damp."]
+],
+  "endings": [
+  ["Will you sit with me while it cools?", "Of course. Move your chair a little closer. The floor's cold."],
+  ["I have to go before it cools.", "Take it warm, then. Here, use my cloth."]
+]
+}
