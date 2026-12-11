@@ -12,7 +12,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [ ] Riley · todo · Record a monthly Meshy credit cap in DECISION_LOG.md (or tell Claude)
 
 ## Phase 3: Story port (Claude)
-- [ ] Claude · todo · Commit the Night Eleven v0.1 browser build to reference/ as the behavioral reference
+- [x] Claude · done · Commit the Night Eleven v0.1 browser build to reference/ as the behavioral reference
 - [ ] Claude · todo · Extract story nodes, bonds, secrets, dice rules and endings into godot/data/night_eleven.json
 - [ ] Claude · todo · GDScript rules engine matching the browser build
 - [ ] Claude · todo · Headless replay of 27,000 runs; ending rates match the browser build

@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Common Dream: Night Eleven</title>
+<meta name="claude:search" content="A narrative dice game slice for The Common Dream, an island RPG. Families who fled the city of Merrow by fishing boat are stranded on an island where sleepers share a real dream of the quay they left from. You play Isa, the pilot, through one evening, one dream night and a morning. Built on a shared dice engine blending Kids on Bikes, Ironsworn and Savage Worlds: stats as dice that flip in the dream, bond tracks with five islanders, secrets as Hindrances that pay Bennies until told. It looks like a dark island at night with a lamp-lit harbor city reflected in the water.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, uncanny, ensemble; grief handled gently.
+   IDEA: the island above the waterline, the city of Merrow below it as a reflection; waking and dreaming are the same picture flipped.
+   COLOUR: waking is sea-dark with fire amber for what you can act on; dreaming turns plum with sodium-lamp gold. Sea-glass green marks memory and the vow.
+   TYPE: Fraunces for scene stamps, Literata for story, Atkinson for rules. */
+:root{color-scheme:dark;--bg:#0b1820;--panel:#12232c;--panel2:#173039;--ink:#edf0ea;--mute:#a8b9bd;--line:#284049;--act:#f0a04b;--act-ink:#1d1004;--glass:#8fc7b8;--strong:#7fcf93;--weak:#f0c45c;--miss:#e8776a;
+--c-Brains:#8fb8ff;--c-Brawn:#e9a979;--c-Fight:#ff7d6e;--c-Flight:#b6a6ff;--c-Charm:#ffaccb;--c-Grit:#d8cd86;--c-Secret:#c9c3d6;--c-Progress:#8fc7b8;
+--c-Delphine:#f2b880;--c-June:#ff9fb5;--c-Oskar:#8fb8ff;--c-Rafa:#c2d98b;--c-Bram:#d6b3ff}
+body.dreaming{--bg:#161126;--panel:#201936;--panel2:#2a2045;--line:#3b3160;--mute:#b9b0cf;--act:#f4c06a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;transition:background .8s}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.chip{display:inline-block;font:700 12px/1 "Atkinson Hyperlegible",sans-serif;padding:4px 7px;border-radius:999px;border:1.5px solid currentColor;margin-inline-start:6px;vertical-align:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{position:relative;min-height:clamp(320px,50vh,480px);overflow:hidden;border-bottom:1px solid var(--line)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .tt{position:absolute;left:max(5vw,16px);top:clamp(22px,6vh,56px);right:16px;max-width:640px}
+.hero h1{font:600 clamp(36px,6vw,58px)/1 Fraunces,Georgia,serif;margin:0 0 8px;text-shadow:0 2px 18px #000a;letter-spacing:-.01em}
+.hero h1 i{font-weight:500;color:var(--act)}
+.hero p{margin:0;color:var(--mute);font-size:15px;text-shadow:0 1px 8px #000;max-width:52ch}
+.hero .tools{position:absolute;bottom:14px;right:max(3vw,12px);display:flex;gap:8px}
+.tbtn{background:#0b1820cc;border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px}
+.tbtn:hover{border-color:var(--act)}
+.wrap{max-width:1200px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 80px}
+.setup h2{font:600 32px/1.05 Fraunces,Georgia,serif;margin:0 0 6px;color:var(--act)}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 4px;font-size:17px}
+.small{font-size:14px;color:var(--mute);margin:0 0 12px}
+.shead,.srow{display:grid;grid-template-columns:6.5em minmax(0,1fr) 72px 56px;align-items:center;gap:10px}
+.shead{font-size:12.5px;color:var(--mute);padding-bottom:4px}
+.srow{padding:8px 0;border-top:1px solid var(--line)}
+.sname{font-weight:700;color:var(--vc)}
+.scov{font-size:14px;color:var(--mute)}
+.diebtn{min-width:64px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font-weight:700;font-size:17px}
+.diebtn[aria-pressed=true]{border-color:var(--act);background:#3a2a1c}
+.dreamdie{text-align:center;font-weight:700;color:#d6b3ff;font-size:15px}
+@media(max-width:520px){.shead,.srow{grid-template-columns:5.5em minmax(0,1fr) 64px 44px}.scov{display:none}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pbtn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.pbtn:hover{border-color:var(--act)}
+.strs{display:grid;gap:8px}
+.str{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;text-align:start;min-height:44px}
+.str[aria-pressed=true]{border-color:var(--act);background:#2b231b}
+.str b{display:block}.str span{font-size:14px;color:var(--mute)}
+.hind{border-color:#6c7a7e;margin-top:14px;border-style:dashed}
+.go{margin-top:20px;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--act);color:var(--act-ink);font-weight:700;font-size:18px}
+.go:hover{filter:brightness(1.07)}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:32px;align-items:start}
+@media(max-width:920px){.play{grid-template-columns:minmax(0,1fr)}}
+#feed{max-width:720px}
+.scene{font:600 25px/1.15 Fraunces,Georgia,serif;color:var(--act);margin:36px 0 12px}
+.narr{font:400 17.5px/1.7 Literata,Georgia,serif;margin:0 0 14px}
+.voice{display:grid;gap:2px;border-inline-start:3px solid var(--vc);padding:6px 0 6px 14px;margin:0 0 12px}
+.voice .vl{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--vc)}
+.voice .vt{font:italic 400 16.5px/1.55 Literata,Georgia,serif}
+.voice.quiet{border-inline-start-style:dashed;background:#ffffff08;border-radius:0 10px 10px 0}
+.voice.secret.named{border-inline-start-style:dotted}
+.note{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:0 0 14px}
+.echo{color:var(--act);font:600 17px/1.5 Literata,Georgia,serif;margin:6px 0 14px;padding-inline-start:16px;position:relative}
+.echo::before{content:"›";position:absolute;inset-inline-start:0}
+.tag{font:700 12px/1 "Atkinson Hyperlegible",sans-serif;color:var(--c-Secret);border:1px solid #c9c3d666;border-radius:999px;padding:3px 8px;margin-inline-start:8px;white-space:nowrap;display:inline-block}
+.mem{border:1.5px solid var(--glass);border-radius:14px;padding:12px 16px;margin:4px 0 16px;background:#8fc7b814}
+.mem b{display:block;color:var(--glass);font-size:13px;letter-spacing:.04em}
+.mem p{margin:4px 0 0;font:italic 16.5px/1.6 Literata,Georgia,serif}
+.sec{border:1.5px dashed var(--c-Secret);border-radius:14px;padding:10px 14px;margin:4px 0 16px;font-size:14.5px}
+.sec b{color:var(--c-Secret)}
+.gain{font-size:14px;color:var(--mute);margin:0 0 12px}
+.choices{display:grid;gap:10px;margin:6px 0 16px}
+.cbtn{min-height:48px;text-align:start;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font:16.5px/1.45 Literata,Georgia,serif}
+.cbtn:hover{border-color:var(--act)}
+.cbtn.secret{border-style:dashed}
+.flip{border:1.5px solid #d6b3ff;border-radius:16px;padding:14px 16px;margin:4px 0 18px;background:#d6b3ff12}
+.flip b{display:block;color:#d6b3ff;font-size:13px;letter-spacing:.05em;margin-bottom:8px}
+.flip .fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;font-size:14.5px}
+@media(max-width:520px){.flip .fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flip .fg span{color:var(--vc);font-weight:700}
+.flip .fg em{font-style:normal;color:var(--mute)}
+.check{border:1.5px solid var(--act);border-radius:16px;padding:16px;margin:8px 0 18px;background:var(--panel)}
+.check.closed{border-color:#e4dccd;background:#0a121a;box-shadow:inset 0 0 0 4px #00000055}
+body.dreaming .check.closed{background:#100c1c}
+.ck-kind{font-size:12.5px;font-weight:700;letter-spacing:.05em;color:var(--act)}
+.check.closed .ck-kind{color:#ece4d4}
+.check h3{margin:2px 0 12px;font-size:19px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;gap:6px;text-align:start;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);min-height:44px}
+.opt:hover:not([disabled]){border-color:var(--act)}
+.opt[disabled]{opacity:.45;cursor:default}.opt.picked{opacity:1;border-color:var(--act)}
+.otop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.otop .sn{font-weight:700;color:var(--vc)}.otop .vs{color:var(--mute)}.otop .add{color:var(--strong);font-weight:700}
+.olab{font:16px/1.4 Literata,Georgia,serif}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#0006}
+.bar i{display:block;height:100%}.bar .s{background:var(--strong)}.bar .w{background:var(--weak)}.bar .m{background:var(--miss)}
+.pc{font-size:13px;color:var(--mute)}
+.opt.secretopt{border-style:dashed}
+.roll{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.dice{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.die{min-width:92px;border-radius:14px;padding:8px 12px;background:#0007;border:1.5px solid var(--line);text-align:center}
+.die small{display:block;font-size:12px;color:var(--mute)}.die b{display:block;font-size:34px;line-height:1.1}.die em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}
+.die.you{border-color:var(--vc)}.vsw{color:var(--mute);font-size:14px}
+.res{margin:14px 0 6px;font:600 26px/1 Fraunces,Georgia,serif}
+.res.strong{color:var(--strong)}.res.weak{color:var(--weak)}.res.miss{color:var(--miss)}
+.why{font-size:13.5px;color:var(--mute);margin:0 0 10px}
+.spends{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.sbtn{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14.5px;text-align:start}
+.sbtn:hover{border-color:var(--act)}.sbtn .pv{color:var(--mute);font-size:13px;display:block}
+.lock{min-height:48px;padding:10px 20px;border:0;border-radius:12px;background:var(--act);color:var(--act-ink);font-weight:700;font-size:16px}
+.boxes{display:flex;gap:5px;margin:4px 0 10px}.boxes i{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--glass)}.boxes i.f{background:var(--glass)}
+.sheet{position:sticky;top:16px;display:grid;gap:14px;font-size:14.5px}
+.sh-strip{display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sh-strip span{white-space:nowrap}.sh-strip b{color:var(--ink)}
+.mode{font-weight:700;letter-spacing:.04em;font-size:12.5px;color:var(--act);width:100%}
+.pips{letter-spacing:2px}.pips .on{color:var(--act)}.pips .off{color:#ffffff30}
+.sh-more{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sh-more summary{font-weight:700;min-height:28px;cursor:pointer}
+.sh-stat{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:4px 0;border-top:1px solid var(--line)}
+.sh-stat b{color:var(--vc)}.sh-stat .other{color:var(--mute);font-size:13px}
+.track{display:flex;gap:3px;margin:4px 0 2px}.track i{flex:1;height:11px;border-radius:3px;border:1px solid var(--tc,var(--glass))}.track i.f{background:var(--tc,var(--glass))}
+.sh-h{font-weight:700;margin:12px 0 2px}.sh-sub{color:var(--mute);font-size:13px;margin:0}
+.bondrow{margin-top:6px}.bondrow .bn{display:flex;justify-content:space-between;font-size:13.5px}.bondrow .bn b{color:var(--tc)}
+.seclist{margin:4px 0 0;padding:0;list-style:none;font-size:13.5px}.seclist li{padding:2px 0}.seclist .held{color:var(--ink)}.seclist .told{color:var(--mute);text-decoration:line-through}
+@media(max-width:920px){.sheet{position:sticky;top:0;z-index:5;order:-1;margin:0 -4px;background:var(--bg);padding:8px 4px}}
+.ending{border:2px solid var(--glass);border-radius:18px;padding:20px;margin:10px 0 24px;background:#8fc7b810}
+.ending .ek{font-size:13px;font-weight:700;letter-spacing:.05em;color:var(--glass)}
+.ending h3{font:600 36px/1.05 Fraunces,Georgia,serif;margin:4px 0 10px}
+.growth{color:var(--act);font-weight:700;margin:0 0 12px}
+.sum{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+.sum th,.sum td{text-align:start;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.sum th{color:var(--mute);font-weight:400}
+.r-strong{color:var(--strong);font-weight:700}.r-weak{color:var(--weak);font-weight:700}.r-miss{color:var(--miss);font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:14px;margin:8px 0}
+.ebtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.ebtns .pbtn{min-height:48px}
+textarea.copy{width:100%;min-height:200px;margin-top:10px;background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.5 ui-monospace,monospace}
+@media(max-width:600px){.sum thead{display:none}.sum tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.sum td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em}.sum td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}}
+.overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:20}.overlay[hidden]{display:none}
+.rpanel{width:min(540px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.rpanel h2{font:600 28px/1 Fraunces,Georgia,serif;margin:0 0 8px;color:var(--act)}
+.rgroup{border:0;padding:0;margin:14px 0}.rgroup legend{font-weight:700;margin-bottom:6px}
+.ropt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;min-height:44px;cursor:pointer}
+.ropt input{width:20px;height:20px;margin-top:2px;accent-color:var(--act)}.ropt small{display:block;color:var(--mute)}
+.rpanel details p{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050d13"/><stop offset=".85" stop-color="#11252e"/><stop offset="1" stop-color="#18323a"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1430"/><stop offset=".55" stop-color="#120d22"/><stop offset="1" stop-color="#07060e"/></linearGradient>
+<radialGradient id="fire" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f0a04b" stop-opacity=".7"/><stop offset="1" stop-color="#f0a04b" stop-opacity="0"/></radialGradient>
+<radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f4c06a" stop-opacity=".55"/><stop offset="1" stop-color="#f4c06a" stop-opacity="0"/></radialGradient>
+<symbol id="pine" viewBox="0 0 40 100"><path d="M20 0 4 34h9L0 62h12L-2 92h44L28 62h12L27 34h9Z" fill="#050f13"/><rect x="17" y="90" width="6" height="10" fill="#050f13"/></symbol>
+</defs>
+<rect width="1200" height="480" fill="url(#sky)"/>
+<g fill="#eef0ea"><circle cx="80" cy="40" r="1.3"/><circle cx="240" cy="80" r="1"/><circle cx="380" cy="30" r="1.5"/><circle cx="520" cy="66" r="1"/><circle cx="660" cy="26" r="1.2"/><circle cx="760" cy="70" r="1.4"/><circle cx="900" cy="36" r="1"/><circle cx="1030" cy="60" r="1.5"/><circle cx="1140" cy="24" r="1.1"/><circle cx="600" cy="110" r=".9"/></g>
+<!-- the island, above the waterline -->
+<path d="M0 262 70 250 150 232 230 228 300 214 380 226 470 236 560 240 640 238 720 230 800 222 880 236 980 244 1080 238 1200 246V264H0Z" fill="#071318"/>
+<g><use href="#pine" x="150" y="132" width="60" height="120"/><use href="#pine" x="196" y="108" width="74" height="148"/><use href="#pine" x="256" y="128" width="58" height="118"/><use href="#pine" x="300" y="96" width="80" height="160"/><use href="#pine" x="362" y="124" width="62" height="124"/><use href="#pine" x="820" y="128" width="62" height="126"/><use href="#pine" x="868" y="102" width="78" height="156"/><use href="#pine" x="930" y="126" width="62" height="128"/><use href="#pine" x="980" y="110" width="72" height="146"/></g>
+<!-- net shed -->
+<g transform="translate(560 196)"><path d="M0 22 46 0 92 22V46H0Z" fill="#0a181d"/><rect x="38" y="26" width="16" height="20" fill="#e8b46a" opacity=".85"/></g>
+<!-- fire on the beach -->
+<circle cx="480" cy="240" r="44" fill="url(#fire)"/><path d="M474 244l6-14 6 14Z" fill="#ffc27a"/>
+<!-- the Linnet, bow on the sand -->
+<g transform="translate(700 228)"><path d="M0 18 8 30H92L108 10 96 14H20Z" fill="#0c1a20"/><rect x="40" y="0" width="26" height="16" fill="#0c1a20"/><rect x="46" y="4" width="8" height="6" fill="#e8b46a" opacity=".6"/><path d="M53 0v-18" stroke="#0c1a20" stroke-width="3"/></g>
+<!-- waterline -->
+<rect y="264" width="1200" height="216" fill="url(#sea)"/>
+<path d="M0 264H1200" stroke="#f4c06a" stroke-opacity=".25"/>
+<!-- the reflection is Merrow: quay, warehouses, cranes, lamps -->
+<g opacity=".9">
+<path d="M80 264v60h70v-40h40v70h90v-50h30v34h110v-64z" fill="#2a1f45"/>
+<path d="M600 264v40h60v54h80v-34h50v70h100v-60h40v20h120v-90z" fill="#2a1f45"/>
+<g stroke="#3d3063" stroke-width="5" fill="none"><path d="M470 264v120M470 384l90-40M470 384l-40-20"/><path d="M1070 264v104M1070 368l70-30"/></g>
+<rect x="0" y="264" width="1200" height="18" fill="#3a2d5c"/>
+<g fill="#f4c06a"><circle cx="140" cy="290" r="3"/><circle cx="330" cy="292" r="3"/><circle cx="520" cy="290" r="3"/><circle cx="700" cy="292" r="3"/><circle cx="880" cy="290" r="3"/><circle cx="1060" cy="292" r="3"/></g>
+<g><circle cx="140" cy="290" r="26" fill="url(#lamp)"/><circle cx="330" cy="292" r="26" fill="url(#lamp)"/><circle cx="520" cy="290" r="26" fill="url(#lamp)"/><circle cx="700" cy="292" r="26" fill="url(#lamp)"/><circle cx="880" cy="290" r="26" fill="url(#lamp)"/><circle cx="1060" cy="292" r="26" fill="url(#lamp)"/></g>
+<!-- the Linnet again, upside down, at the quay -->
+<g transform="translate(700 300) scale(1 -1)"><path d="M0 -18 8 -30H92L108 -10 96 -14H20Z" fill="#4a3a78"/></g>
+<g transform="translate(700 300)"><path d="M0 0 8 12H92L108 -8 96 -4H20Z" fill="#4a3a78" opacity=".9"/><rect x="40" y="12" width="26" height="16" fill="#4a3a78"/><rect x="46" y="16" width="8" height="6" fill="#f4c06a"/></g>
+<path d="M650 300l-30 22" stroke="#f4c06a" stroke-opacity=".5" stroke-width="2"/>
+<g fill="#d6b3ff" opacity=".55"><circle cx="560" cy="316" r="3"/><circle cx="574" cy="320" r="3"/><circle cx="590" cy="314" r="3"/><circle cx="606" cy="322" r="3"/></g>
+</g>
+<g stroke="#eef0ea" stroke-linecap="round" opacity=".14"><path d="M120 400h80M300 420h50M640 410h110M900 430h60M1040 404h70"/></g>
+</svg>
+<div class="tt"><h1>The Common Dream <i>· Night Eleven</i></h1><p>Fourteen people fled Merrow on a fishing boat. Three of them are asleep and sharing a dream of the quay they left from. You piloted the boat. Tonight, someone has to go in.</p></div>
+<div class="tools"><button class="tbtn" id="rulesBtn" type="button">Rules</button><button class="tbtn" id="restartBtn" type="button" hidden>Restart</button></div>
+</header>
+
+<main class="wrap">
+<section class="setup" id="setup">
+<h2>Arrange Isa</h2>
+<p class="lead">Six stats, six dice: d20, d12, d10, d8, d6 and d4. Tap one die, then another, to swap them. That is Isa awake. In the dream every die turns over: her d20 becomes her d4, her d12 becomes her d6, her d10 becomes her d8. The voice she leans on all day goes quiet there, and the voice she never listens to gets loud.</p>
+<div class="grid2">
+<div class="card"><h3>Isa's dice</h3><p class="small">Tap a waking die, then a second one to swap. The dream column follows.</p>
+<div class="shead"><span>Stat</span><span></span><span>Awake</span><span>Dream</span></div><div id="statRows"></div>
+<div class="presets"><button class="pbtn" type="button" data-preset="pilot">The pilot</button><button class="pbtn" type="button" data-preset="listener">The listener</button><button class="pbtn" type="button" data-preset="stubborn">The stubborn one</button><button class="pbtn" type="button" data-preset="shuffle">Shuffle</button></div></div>
+<div><div class="card"><h3>Strengths</h3><p class="small">Pick two.</p><div class="strs" id="strRows"></div>
+<div class="str hind"><div><b>Secret Hindrance: Cast Off Early</b><span>When the sirens started, you cast off with people still running for the gangway. You've told no one. Choosing a line that keeps it pays a Benny, up to 3. Telling it to someone awake outgrows it: its Bennies vanish, and the dream loses its grip on you. It has a voice, and the voice is disguised.</span></div></div></div>
+<button class="go" id="beginBtn" type="button">Go down to the fire</button></div>
+</div>
+</section>
+
+<section class="play" id="play" hidden>
+<div id="feed" aria-live="polite"></div>
+<aside id="sheet" class="sheet"></aside>
+</section>
+</main>
+
+<div class="overlay" id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+<div class="rpanel">
+<h2 id="rulesTitle">Rules</h2>
+<p class="small">The engine's open questions, as toggles. Changes apply from the next roll, and the playtest log records which rules you used.</p>
+<fieldset class="rgroup"><legend>Ties</legend>
+<label class="ropt"><input type="radio" name="ties" value="challenge"><span>Challenge die wins<small>Ironsworn. Harsher.</small></span></label>
+<label class="ropt"><input type="radio" name="ties" value="player"><span>You win ties<small>Kinder, more weak hits.</small></span></label></fieldset>
+<fieldset class="rgroup"><legend>Exploding dice</legend>
+<label class="ropt"><input type="radio" name="explode" value="chain"><span>Chain<small>Every maximum roll explodes again.</small></span></label>
+<label class="ropt"><input type="radio" name="explode" value="once"><span>Once<small>A die explodes at most one time.</small></span></label></fieldset>
+<fieldset class="rgroup"><legend>Adversity Token cap</legend>
+<label class="ropt"><input type="radio" name="cap" value="3"><span>3</span></label>
+<label class="ropt"><input type="radio" name="cap" value="5"><span>5<small>The engine doc's current rule.</small></span></label>
+<label class="ropt"><input type="radio" name="cap" value="99"><span>No cap</span></label></fieldset>
+<details><summary>How a check works</summary><p>Roll your stat's die (it explodes on its maximum) plus adds, capped at +3, against two challenge dice. Beat both: strong hit. Beat one: weak hit. Beat neither: miss, and you earn an Adversity Token. After you see the roll you may spend tokens (+1 each), take one token from an islander in the scene whose bond is 3 or more, burn momentum to replace your score, or spend a Benny to reroll.</p></details>
+<details><summary>How the dream works</summary><p>In the dream your dice turn over (d20 and d4 swap, d12 and d6, d10 and d8), and secrets speak with their own names. Every secret you hold adds Pull. At dawn you roll to hear your name: Pull 0 is Easy, 1 Standard, 2 Hard, 3 Dire. A caller who dozes, or Spirit at 1, makes it one step harder. A caller whose bond with you is 5 or more adds +1.</p></details>
+<details><summary>Bonds</summary><p>Each islander has a bond track from 0 to 10. At 3 they'll lend you a token once a night when they share a scene, and some will roll their own die for you. Bonds also decide who gives you tea and who will sit up and call you back. Bram dozes unless your bond is 4 or more.</p></details>
+<button class="lock" id="rulesClose" type="button" style="margin-top:12px">Done</button>
+</div></div>
+
+<script>// The Common Dream · Night Eleven. Story and rules core. No DOM here, so tests can run it headless.
+const STATS = ['Brains', 'Brawn', 'Fight', 'Flight', 'Charm', 'Grit'];
+const STAT_COVERS = {
+  Brains: 'noticing, reasoning, remembering',
+  Brawn: 'hands, lifting, enduring',
+  Fight: 'confronting, refusing, holding on',
+  Flight: 'slipping away, going unseen',
+  Charm: 'asking, comforting, reaching people',
+  Grit: 'keeping going, staying awake'
+};
+const SIZES = [20, 12, 10, 8, 6, 4];
+const MIRROR = { 20: 4, 12: 6, 10: 8, 8: 10, 6: 12, 4: 20 };
+const DIFF = { Easy: 6, Standard: 8, Hard: 10, Dire: 12 };
+const DIFF_ORDER = ['Easy', 'Standard', 'Hard', 'Dire'];
+const STRENGTHS = {
+  'Weather Eye': '+1 on Brains checks while awake.',
+  'Steady Hands': '+2 on checks where your hands do the work.',
+  'Night Watch': 'Once per night, add +2 after you see a roll.',
+  'Soft Voice': 'A miss on Charm with a sleeper or a child becomes a weak hit.'
+};
+const DEFAULT_DICE = { Grit: 20, Flight: 12, Brawn: 10, Brains: 8, Fight: 6, Charm: 4 };
+const DEFAULT_SETTINGS = { ties: 'challenge', explode: 'chain', cap: 5 };
+
+const SECRETS = {
+  castoff: { name: 'Cast Off Early', short: 'You cast off with people still running for the gangway. You have told no one.' },
+  june: { name: 'June\'s Nights', short: 'June goes into the dream every night. You promised not to tell her mother.' },
+  tea: { name: 'The Missing Dose', short: 'You took a dose of tea from Delphine\'s tin without asking.' }
+};
+const PEOPLE = {
+  Delphine: { role: 'baker, Tomas\'s wife', start: 2, lend: { stat: 'Grit', die: 10 } },
+  June: { role: 'fifteen, Tomas\'s daughter', start: 2 },
+  Oskar: { role: 'mechanic, Ilse\'s husband', start: 3, lend: { stat: 'Brawn', die: 12 } },
+  Rafa: { role: 'harbor clerk, keeper of the list', start: 1 },
+  Bram: { role: 'choir director', start: 3 }
+};
+const PLACES = { shed: 'The net shed', linnet: 'The Linnet', leanto: 'Rafa\'s lean-to' };
+const DREAM_PLACES = { bakery: 'The bakery', quay: 'The quay', gangway: 'The gangway' };
+
+const FRAGS = {
+  list: { title: 'Page 3', t: 'Page 3, line 9: Matti Varga, crossed out in Rafa\'s hand. In the margin, in his: gave place, 2:30. Two lines down: Lena Lind, turned back for her mother.' },
+  bread: { title: 'The second loaf', t: 'Matti bought two loaves at closing. He paid for both and left the second on Tomas\'s counter. "For the boat," he said. "I won\'t need it."' },
+  gangway: { title: 'The gangway', t: 'At the foot of the gangway, Matti talks to the clerk with the list. "Put them on in my place. Don\'t tell the girl." Grace\'s children climb past him.' },
+  wheelhouse: { title: 'The stern line', t: 'From the quay you watch yourself in the wheelhouse. A man at the bollard lifts the stern line off and throws it aboard. Matti. He cast you off.' }
+};
+
+function mirrorOf(d) { const m = {}; STATS.forEach(k => m[k] = MIRROR[d[k]]); return m; }
+function newState(dice, strengths, settings) {
+  const wake = Object.assign({}, dice || DEFAULT_DICE);
+  const bonds = {}; Object.keys(PEOPLE).forEach(k => bonds[k] = PEOPLE[k].start);
+  return {
+    wake, dream: mirrorOf(wake), dreaming: false, strengths: (strengths || []).slice(),
+    settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}),
+    spirit: 5, momentum: 2, tokens: 0, bennies: 0, vow: 0, tea: 6, hasTea: false,
+    bonds, lent: {}, with: [], secrets: { castoff: true, june: false, tea: false }, told: {}, paid: { castoff: 0, june: 0, tea: 0 },
+    revealed: false, watchUsed: false, frags: [], flags: {}, visited: [], dreamVisits: [], hour: 6, woke: [], caller: null,
+    promises: [], follow: null,
+    stats: { secretChoices: 0, benniesEarned: 0, benniesSpent: 0, benniesLost: 0, tokensEarned: 0, tokensSpent: 0, burns: 0, lent: 0 },
+    node: null, ending: null, rolls: [], transcript: []
+  };
+}
+const D = st => st.dreaming ? st.dream : st.wake;
+const loudest = st => STATS.find(k => st.wake[k] === 20);
+const pull = st => Object.keys(st.secrets).filter(k => st.secrets[k]).length;
+const promise = (st, to, what) => { if (!st.promises.some(p => p.to === to && p.what === what)) st.promises.push({ to, what, kept: null }); };
+const settle = (st, to, kept) => st.promises.filter(p => p.to === to && p.kept === null).forEach(p => p.kept = kept);
+
+const fx = {
+  spirit(s, n) { s.spirit = Math.max(s.dreaming ? 1 : 0, Math.min(5, s.spirit + n)); },
+  bond(s, who, n) { s.bonds[who] = Math.max(0, Math.min(10, s.bonds[who] + n)); },
+  mom(s, n) { s.momentum = Math.max(0, Math.min(10, s.momentum + n)); },
+  mark(s, n) { s.vow = Math.min(10, s.vow + 2 * (n || 1)); },
+  flag(s, k, v) { s.flags[k] = v === undefined ? true : v; },
+  frag(s, id) { if (s.frags.includes(id)) return; s.frags.push(id); fx.mark(s, 1); },
+  token(s) { if (s.tokens < s.settings.cap) { s.tokens++; s.stats.tokensEarned++; } },
+  keep(s, key) { s.stats.secretChoices++; if (s.secrets[key] && s.bennies < 3) { s.bennies++; s.paid[key]++; s.stats.benniesEarned++; } },
+  take(s, key) { s.secrets[key] = true; },
+  tell(s, key) {
+    if (!s.secrets[key]) return;
+    s.secrets[key] = false; s.told[key] = true;
+    const lose = Math.min(s.bennies, s.paid[key]); s.bennies -= lose; s.stats.benniesLost += lose; s.paid[key] = 0;
+  }
+};
+
+// ---------- dice ----------
+function rollDie(n, rng, explode) {
+  let total = 0, k = 0; const faces = [];
+  const maxBlow = explode === 'chain' ? 20 : 1;
+  for (;;) {
+    const v = 1 + Math.floor(rng() * n); faces.push(v); total += v;
+    if (v === n && k < maxBlow) { k++; continue; }
+    break;
+  }
+  return { total, faces };
+}
+function beats(a, c, ties) { return ties === 'player' ? a >= c : a > c; }
+function judge(score, c1, c2, ties) {
+  const n = (beats(score, c1, ties) ? 1 : 0) + (beats(score, c2, ties) ? 1 : 0);
+  return n === 2 ? 'strong' : n === 1 ? 'weak' : 'miss';
+}
+function dieDist(n, explode) {
+  const d = new Map(); const maxBlow = explode === 'chain' ? 8 : 1;
+  (function rec(t, p, k) {
+    for (let v = 1; v <= n; v++) {
+      const q = p / n;
+      if (v === n && k < maxBlow) rec(t + v, q, k + 1);
+      else d.set(t + v, (d.get(t + v) || 0) + q);
+    }
+  })(0, 1, 0);
+  return d;
+}
+function pBeat(a, ch, ties) { return Math.min(Math.max(ties === 'player' ? a : a - 1, 0), ch) / ch; }
+function odds(n, adds, ch, set) {
+  let s = 0, w = 0, m = 0;
+  for (const [a0, p] of dieDist(n, set.explode)) {
+    const pb = pBeat(a0 + adds, ch, set.ties);
+    s += p * pb * pb; w += p * 2 * pb * (1 - pb); m += p * (1 - pb) * (1 - pb);
+  }
+  return { strong: s, weak: w, miss: m };
+}
+function progressOdds(boxes, set) {
+  const pb = pBeat(boxes, 10, set.ties);
+  return { strong: pb * pb, weak: 2 * pb * (1 - pb), miss: (1 - pb) * (1 - pb) };
+}
+function dieFor(st, o) { return o.who ? PEOPLE[o.who].lend.die : D(st)[o.stat]; }
+function addsFor(st, o) {
+  let a = 0; const why = [];
+  if (st.follow && st.follow === o.stat && !o.who) { a += 1; why.push('you listened to ' + o.stat + ' +1'); }
+  if (st.strengths.includes('Weather Eye') && o.stat === 'Brains' && !st.dreaming && !o.who) { a += 1; why.push('Weather Eye +1'); }
+  if (st.strengths.includes('Steady Hands') && o.hands && !o.who) { a += 2; why.push('Steady Hands +2'); }
+  if (o.extra) { const e = o.extra(st); if (e) { a += e.n; why.push(e.why); } }
+  return { adds: Math.min(a, 3), why };
+}
+
+// ---------- story ----------
+const STORY = {};
+function N(id, o) { o.id = id; STORY[id] = o; }
+const has = (s, k) => !!s.flags[k];
+const unvisited = s => Object.keys(PLACES).filter(p => !s.visited.includes(p));
+function afterPlace(s) { return s.hour >= 9 ? 'night' : s.hour >= 8 ? 'nine' : 'eight'; }
+function teaOK(s) { return s.bonds.Delphine >= 4 || (has(s, 'promisedMsg') && s.bonds.Delphine >= 3); }
+function giveTea(s) { if (!s.hasTea && s.tea > 0) { s.tea--; s.hasTea = true; } }
+function callerOffers(s) {
+  const o = [];
+  if (has(s, 'thursday')) o.push('Oskar');
+  if (has(s, 'rafaDeal') && !has(s, 'rafaBroke')) o.push('Rafa');
+  if (s.bonds.Delphine >= 6) o.push('Delphine');
+  o.push('Bram');
+  return o;
+}
+const reliable = (s, who) => who !== 'Bram' || s.bonds.Bram >= 4;
+function returnDiff(s) {
+  let i = Math.min(3, pull(s));
+  if (!reliable(s, s.caller)) i = Math.min(3, i + 1);
+  if (s.spirit <= 1) i = Math.min(3, i + 1);
+  return DIFF_ORDER[i];
+}
+function tomasWilling(s) {
+  if (has(s, 'tomasStays')) return false;
+  if (s.flags.tomasWill !== undefined) return s.flags.tomasWill;
+  return (has(s, 'codeHeard') || has(s, 'truthTomas')) && !has(s, 'comfortTomas');
+}
+function willing(s) {
+  const w = [];
+  if (tomasWilling(s)) w.push('Tomas');
+  if (has(s, 'ilseReady') && !has(s, 'rescueShip')) w.push('Ilse');
+  if (has(s, 'graceReady')) w.push('Grace');
+  return w;
+}
+function endingFor(s) {
+  if (has(s, 'juneAlone')) return 'asked';
+  if (s.flags.path === 'watch') return 'turning';
+  return s.told.castoff ? 'aloud' : 'whatsaid';
+}
+
+// ===== EVENING =====
+N('fire', {
+  scene: 'Day 11 · 6:00 p.m. · The fire on the beach',
+  with: ['Delphine', 'Oskar', 'Rafa'],
+  text: () => [
+    'Fourteen people left Merrow on the Linnet. Eleven of you sit around the fire tonight. Tomas Arce lay down after supper on day 9 and didn\'t wake. Ilse Lind went on day 10. This morning it was Grace Okonjo.',
+    'Delphine hands out flatbread from the hot stones and calls out who earned it. "Bread, me. Fish, Oskar and Femi, six. Water, June, who says four trips and made two."',
+    '"Three," says June.',
+    'Oskar wipes engine grease off his hands with sand. "She runs. Not far, but she runs. There\'s fuel for one crossing. We could be on the coast by Thursday." He looks at you, because you\'re the one who can steer her.',
+    'Femi Okonjo, whose wife fell asleep this morning, puts his bread down. Rafa keeps her eyes on the radio. "The radio says the harbor\'s open. It said that the night before they took the harbor."'
+  ],
+  voices: [
+    { stat: 'Grit', min: 12, t: 'Eleven days. You can steer for eleven more if somebody tells you where.' },
+    { stat: 'Brains', min: 8, t: 'Three sleepers in three days. Something chooses the order.' },
+    { stat: 'Brawn', min: 10, t: 'Your hands want the wheel. They\'ve wanted it since the reef.' },
+    { stat: 'Flight', min: 10, t: 'Say Thursday. Thursday ends this conversation.' },
+    { stat: 'Charm', min: 12, t: 'Femi needs someone to say his wife\'s name out loud.' },
+    { secret: 'castoff', t: 'Keep your eyes on the fire. Nobody here saw the gangway but you.' }
+  ],
+  quiet: {
+    Brains: 'Rafa hasn\'t looked at you once. People don\'t avoid a face by accident.',
+    Brawn: 'You haven\'t slept since the boat. Your body knows it before you do.',
+    Fight: 'You could tell Oskar no. The boat answers to you.',
+    Flight: 'You left a crowd once, fast. Your feet remember how.',
+    Charm: 'Femi\'s children are watching you. They know your face from the wheelhouse.',
+    Grit: 'You can\'t keep going on no sleep. Somebody has to tell you that.'
+  },
+  choices: () => [
+    { t: '"I\'ll take her out Thursday."', fx: s => { fx.flag(s, 'thursday'); promise(s, 'Oskar', 'sail Thursday'); fx.bond(s, 'Oskar', 1); fx.bond(s, 'Delphine', -1); }, reply: ['Oskar nods once. Delphine stops serving for a breath, then goes on. Everyone heard you say it.'], next: 'juneAsk' },
+    { t: '"Not with three people asleep."', fx: s => { fx.bond(s, 'Delphine', 1); fx.bond(s, 'Oskar', -1); }, reply: ['Delphine\'s shoulders drop half an inch. Oskar looks at the sea. Femi looks up at you and holds your eyes.'], next: 'juneAsk' },
+    { t: '"Ask me after I\'ve been in."', fx: s => { fx.flag(s, 'announced'); fx.bond(s, 'Bram', 1); }, reply: ['Everyone hears that you mean to enter the dream. Bram says "Good" into his cup. Across the fire, Pim looks at June, and June looks at her bread.'], next: 'juneAsk' },
+    { secret: 'castoff', t: 'Say nothing. Feed the fire.', fx: s => fx.spirit(s, -1), reply: ['You put driftwood on the fire and watch it catch. The talk moves on without you. It always does, if you wait.'], next: 'juneAsk' }
+  ]
+});
+
+N('juneAsk', {
+  scene: 'Day 11 · 6:40 p.m. · The path from the fire',
+  with: ['June'],
+  text: () => [
+    'As people stand, June falls into step beside you. She\'s fifteen and walks like she\'s late for something.',
+    '"Pim calls me back. Every morning. Did you know that?" She doesn\'t wait. "He\'s burning up tonight and he won\'t wake for anything. Will you sit with me and say my name at first light?"',
+    '"I sit in Dad\'s bakery. He\'s making bread with Grandad. He\'s happy." Her jaw sets. "Don\'t tell my mum."'
+  ],
+  voices: [
+    { stat: 'Charm', min: 8, t: 'She asked you because you\'re the only adult she thinks might say yes.' },
+    { stat: 'Brains', min: 10, t: 'She\'s been going in for nights. She knows rules the rest of the camp only guesses.' },
+    { stat: 'Fight', min: 10, t: 'Her mother sleeps a hand\'s width from that bakery every night. She deserves to know.' },
+    { secret: 'castoff', t: 'You know how to keep a thing quiet. Help her keep hers.' }
+  ],
+  quiet: {
+    Brains: 'June said "say my name." She knows exactly how the waking works.',
+    Brawn: 'June is shivering, and the night is warm.',
+    Fight: 'Someone should have told Delphine three nights ago.',
+    Flight: 'You could say maybe and be gone before she argues.',
+    Charm: 'She asked you to be there. That\'s all she asked.',
+    Grit: 'Sitting up till dawn is the one thing you can always do.'
+  },
+  choices: () => [
+    { secret: 'june', t: '"I\'ll call you. I won\'t tell her."', fx: s => { fx.take(s, 'june'); fx.flag(s, 'junePromised'); promise(s, 'June', 'call her at first light'); fx.bond(s, 'June', 2); }, reply: ['June lets out a breath she\'s been holding since supper. "Okay. Okay. Thank you." She goes off toward the spring without the water jug.', 'Now you carry her secret too.'], next: 'seven' },
+    { t: '"I can\'t promise you that."', fx: s => fx.bond(s, 'June', -1), reply: ['"Fine," June says. "Pim\'s not that sick." She walks faster, and you let her.'], next: 'seven' },
+    { t: '"Tell your mum, and I\'ll sit with you."', fx: s => { fx.bond(s, 'June', -1); fx.flag(s, 'juneTold'); }, reply: ['"She\'d stop me." June looks at you as if you\'d changed sides. "Forget I asked."'], next: 'seven' }
+  ]
+});
+
+N('seven', {
+  scene: 'Day 11 · 7:00 p.m. · Where do you go?',
+  text: () => ['Four hours until the night. Each hour, you can be in one place. Bram\'s bedside evening starts at eight in the net shed.'],
+  voices: [
+    { stat: 'Brawn', min: 10, t: 'The engine needs hands. So do the sleepers.' },
+    { stat: 'Brains', min: 10, t: 'Rafa has the list. The list has the gangway on it.' },
+    { stat: 'Flight', min: 12, t: 'The lean-to is at the far end of the beach. Nobody will follow you there.' }
+  ],
+  choices: s => unvisited(s).map(p => ({ t: { shed: 'The net shed, where the sleepers lie. Delphine is there.', linnet: 'The Linnet, at the inlet. Oskar is bleeding the fuel line.', leanto: 'Rafa\'s lean-to. She\'s drying the boarding list by her fire.' }[p], fx: x => { x.hour = 7; }, next: p }))
+});
+
+N('shed', {
+  scene: s => 'Day 11 · ' + s.hour + ':00 p.m. · The net shed',
+  with: ['Delphine'],
+  enterFx: s => s.visited.push('shed'),
+  text: s => {
+    const p = ['Three bodies lie on sailcloth under the nets. Tomas, Ilse, Grace. They breathe, swallow water from a cloth and turn toward voices, and nothing wakes them. Somebody has to turn each of them every two hours.',
+      'Delphine sits a hand\'s width from Tomas. She sleeps there too, close enough to hear him and far enough to never touch his hand by accident.'];
+    if (has(s, 'junePromised')) p.push('June\'s blanket lies folded at her father\'s feet. Folded very neatly, for a girl who never folds anything.');
+    return p;
+  },
+  voices: [
+    { stat: 'Brawn', min: 8, t: 'Grace has been on her back too long. You can see it in her hands.' },
+    { stat: 'Brains', min: 10, t: 'The turning log skips an hour at two each night. Somebody sleeps through it.' },
+    { stat: 'Charm', min: 10, t: 'Delphine wants help and hates asking for it.' },
+    { stat: 'Grit', min: 12, t: 'Turn all three. Then sit. Then turn them again.' }
+  ],
+  quiet: {
+    Brains: 'Tomas\'s hands move in his sleep. Kneading.',
+    Brawn: 'Lying down here would feel so good. That\'s how it starts.',
+    Fight: 'Delphine guards that tea tin like a weapon. She has reasons.',
+    Flight: 'You\'ve avoided this shed for two days. You never asked yourself why.',
+    Charm: 'Delphine hasn\'t said Tomas\'s name all day. Say it for her.',
+    Grit: 'This is the work nobody thanks. You can do it anyway.'
+  },
+  check: {
+    name: 'Turn the sleepers',
+    vow: [],
+    options: s => {
+      const o = [
+        { stat: 'Brawn', diff: 'Standard', label: 'Turn Grace onto her side, gently', hands: true, sleeper: true },
+        { stat: 'Brains', diff: 'Standard', label: 'Fix the turning log so no hour gets skipped' }
+      ];
+      if (s.bonds.Delphine >= 3) o.push({ who: 'Delphine', stat: 'Grit', diff: 'Standard', label: 'Work through all three with Delphine' });
+      return o;
+    },
+    results: {
+      Brawn: {
+        strong: { t: ['You slide your arm under Grace\'s shoulders and roll her the way you\'d bring a boat about, slow, letting her weight do the work. Her breathing deepens. Delphine watches your hands and says nothing, which from Delphine is a compliment.'], fx: s => fx.bond(s, 'Delphine', 2) },
+        weak: { t: ['Grace turns, and her hand falls open across yours. For a second the shed tilts and you smell diesel and fish and the quay. You pull your hand back fast. Delphine saw.'], fx: s => { fx.bond(s, 'Delphine', 1); fx.spirit(s, -1); } },
+        miss: { t: ['Your arms shake. Grace slides back the way she was. Delphine has to take her other shoulder. "Your hands are done," she says. "Eleven days. Sit down before you fall down."'], fx: s => fx.spirit(s, -1) }
+      },
+      Brains: {
+        strong: { t: ['You redraw the log in charcoal on a plank: every two hours, a name beside each hour, nobody twice in a row. Delphine reads it and taps her own name at two. "That\'s the one I sleep through." She doesn\'t argue with it.'], fx: s => fx.bond(s, 'Delphine', 2) },
+        weak: { t: ['The new log works, and it takes you the whole hour. Delphine nods at it and goes back to her place by Tomas.'], fx: s => fx.bond(s, 'Delphine', 1) },
+        miss: { t: ['You put your own name down at two, four and six. Delphine scratches out two of them. "You\'re no use to anyone asleep on your feet."'], fx: s => fx.spirit(s, -1) }
+      },
+      Grit: {
+        strong: { t: ['You and Delphine turn all three without a word between you. Tomas, Ilse, Grace. Delphine counts under her breath the way she counts loaves. When you finish, she pours you water before she pours her own.'], fx: s => fx.bond(s, 'Delphine', 2) },
+        weak: { t: ['You turn all three together. It goes slowly. She tells you about the bakery\'s oven while you work, and then stops, as if she\'d said too much.'], fx: s => fx.bond(s, 'Delphine', 1) },
+        miss: { t: ['Halfway through Ilse, Delphine sits back on her heels and puts her face in her hands. You finish alone. She says thank you to the floor.'], fx: s => fx.spirit(s, -1) }
+      }
+    },
+    next: () => 'shedTalk'
+  }
+});
+
+N('shedTalk', {
+  with: ['Delphine'],
+  text: s => {
+    const p = ['Delphine takes a small tin from her apron and weighs it in her palm. Valerian tea. She brewed it in Merrow for her own nerves, and now it\'s the only thing that lets you sleep.',
+      '"If you go in tonight," she says, "tell him the bread\'s burning. He\'ll know what it means." She doesn\'t explain it.',
+      '"Six left. I\'m not giving one to a person who\'ll come out and lie to me."'];
+    if (s.secrets.june) p.push('Then, too casually: "June\'s been sleeping like a stone. Down here by her father. Is she sneaking off somewhere?"');
+    return p;
+  },
+  voices: [
+    { stat: 'Charm', min: 6, t: 'The bread\'s burning. Their private code. She just handed you something precious.' },
+    { stat: 'Fight', min: 12, t: 'Promise only what you can carry.' },
+    { secret: 'june', t: 'June trusted you. Shrug.' }
+  ],
+  choices: s => {
+    const c = [
+      { t: '"I\'ll tell him. I promise."', fx: x => { fx.flag(x, 'promisedMsg'); fx.flag(x, 'knowsCode'); promise(x, 'Delphine', 'tell Tomas the bread\'s burning'); fx.bond(x, 'Delphine', 1); if (teaOK(x)) giveTea(x); }, reply: x => x.hasTea ? ['Delphine opens the tin and counts one dose into a twist of paper. "Five left," she says, and puts it in your hand like a coin.'] : ['"Good," Delphine says. The tin goes back in her apron. "Come back at nine if you still want it."'], next: x => afterPlace(x) },
+      { t: '"I can\'t promise what he\'ll hear."', fx: x => { fx.flag(x, 'knowsCode'); if (teaOK(x)) giveTea(x); }, reply: x => x.hasTea ? ['"Honest," Delphine says. "Fine." She counts one dose into a twist of paper and closes the tin.'] : ['"Honest," Delphine says, and the tin goes back in her apron.'], next: x => afterPlace(x) }
+    ];
+    if (s.secrets.june) {
+      c.push({ secret: 'june', t: '"She\'s fifteen. She\'s tired."', fx: x => fx.flag(x, 'knowsCode'), reply: ['"Hm," Delphine says. She looks at the neatly folded blanket for a long moment.'], next: x => afterPlace(x) });
+      c.push({ t: '"Delphine. June goes in. Every night."', fx: x => { fx.flag(x, 'knowsCode'); fx.tell(x, 'june'); fx.flag(x, 'juneTold'); settle(x, 'June', false); fx.bond(x, 'June', -3); fx.bond(x, 'Delphine', 2); if (teaOK(x)) giveTea(x); }, reply: x => ['Delphine goes very still. "Into the bakery," she says flatly. "Of course she does."', 'She looks at you differently now: as someone who will tell her the truth even when it costs.'].concat(x.hasTea ? ['She counts one dose into a twist of paper. "Then you go in with her. You bring her back."'] : []), next: x => afterPlace(x) });
+    }
+    return c;
+  }
+});
+
+N('linnet', {
+  scene: s => 'Day 11 · ' + s.hour + ':00 p.m. · The Linnet, at the inlet',
+  with: ['Oskar'],
+  enterFx: s => s.visited.push('linnet'),
+  text: () => [
+    'The Linnet sits in the inlet with her bow on the sand and a scar along her keel from the reef. Oskar has the engine cover off and a torch in his teeth.',
+    'You hold the torch for him. Your hands remember the boat before you do: the throttle\'s stiffness, the wheel\'s quarter turn of play.',
+    '"Air in the fuel line," Oskar says. "Every time I bleed it, it comes back."'
+  ],
+  voices: [
+    { stat: 'Brawn', min: 8, t: 'You know this engine\'s noises better than your own voice.' },
+    { stat: 'Brains', min: 10, t: 'Air that comes back has a way in. Listen for the hiss.' },
+    { stat: 'Flight', min: 12, t: 'One crossing. You could be the one at the wheel, leaving.' },
+    { secret: 'castoff', t: 'Don\'t look at the wheelhouse. Look at the engine.' }
+  ],
+  quiet: {
+    Brains: 'The throttle is still pushed to full. Nobody has touched it since the night you left.',
+    Brawn: 'Your palms are already sweating. You haven\'t touched the wheel.',
+    Fight: 'Oskar wants your hands. He hasn\'t asked what they did.',
+    Flight: 'The last time you stood here, you were leaving people behind.',
+    Charm: 'Oskar talks about fuel so he doesn\'t have to talk about Ilse.',
+    Grit: 'You got fourteen people across a black sea on this boat. That counts.'
+  },
+  check: {
+    name: 'Bleed the fuel line',
+    vow: [],
+    options: s => {
+      const o = [
+        { stat: 'Brawn', diff: 'Standard', label: 'Crack the bleed screw and work the hand pump', hands: true },
+        { stat: 'Brains', diff: 'Standard', label: 'Find where the air gets in, by ear' }
+      ];
+      if (s.bonds.Oskar >= 3) o.push({ who: 'Oskar', stat: 'Brawn', diff: 'Standard', label: 'Hold the torch and let Oskar take the wrench' });
+      return o;
+    },
+    results: {
+      Brawn: {
+        strong: { t: ['You pump until the bubbles stop and clean diesel runs out of the screw. Oskar turns the key. The engine catches on the first try and settles into the same low knock it had the night you left. Oskar grins at you for the first time in eleven days.'], fx: s => { fx.bond(s, 'Oskar', 2); fx.flag(s, 'fuelGood'); } },
+        weak: { t: ['The line clears, and the engine catches. The sound goes straight up your spine. Your hands are shaking when you let go of the pump, and Oskar pretends not to see.'], fx: s => { fx.bond(s, 'Oskar', 1); fx.spirit(s, -1); } },
+        miss: { t: ['The screw strips. Diesel runs over your wrist and into the sand. Oskar swears and kneels to scoop it with a cup. "That\'s a mile of crossing," he says quietly. "A mile."'], fx: s => { fx.bond(s, 'Oskar', -1); fx.flag(s, 'fuelLost'); } }
+      },
+      Brains: {
+        strong: { t: ['There. A hiss at the filter housing, under the engine noise. The gasket has cracked. Oskar cuts a new one from an inner tube while you hold the torch, and the air stays out.'], fx: s => { fx.bond(s, 'Oskar', 2); fx.flag(s, 'fuelGood'); } },
+        weak: { t: ['You find the filter gasket, and it takes you the whole hour of listening with your head inside the engine. Oskar fixes it. Your ears ring with the old knock.'], fx: s => { fx.bond(s, 'Oskar', 1); fx.spirit(s, -1); } },
+        miss: { t: ['You listen until every sound becomes the quay: sirens, the gangway chain, somebody calling. You sit back on your heels. Oskar finds the leak himself.'], fx: s => fx.spirit(s, -1) }
+      },
+      any: {
+        strong: { t: ['Oskar works the wrench and the hand pump while you hold the light steady. "There," he says, and the engine catches. He doesn\'t thank you for the light. He hands you the wrench to put away, which is better.'], fx: s => { fx.bond(s, 'Oskar', 1); fx.flag(s, 'fuelGood'); } },
+        weak: { t: ['Oskar clears the line. It takes the full hour and both your patience. When it runs, he turns it off fast. "Fuel," he says.'], fx: s => fx.bond(s, 'Oskar', 1) },
+        miss: { t: ['The torch slips. Oskar cracks his knuckles on the block and the screw drops into the bilge. You both lie on the deck fishing for it until dark.'], fx: s => fx.spirit(s, -1) }
+      }
+    },
+    next: () => 'linnetTalk'
+  }
+});
+
+N('linnetTalk', {
+  with: ['Oskar'],
+  text: s => [
+    '"Fourteen sitting up," Oskar says, wiping his hands, "or eleven lying down. Do the sums."',
+    '"They\'re people," you say. "Count them that way."',
+    '"Then they\'re people who need a doctor. Teddy needs a school." He doesn\'t say Ilse.',
+    has(s, 'thursday') ? '"You said Thursday at the fire. So I\'ll sit up and call you tonight, if you go in. That\'s fair."' : '"Here\'s a deal. If you go in, I\'ll sit up and say your name at first light. And you take her out Thursday. That\'s fair."'
+  ],
+  voices: [
+    { stat: 'Grit', min: 10, t: 'He\'ll keep his end. He\'s the kind who returns every borrowed tool.' },
+    { stat: 'Fight', min: 10, t: 'Thursday is his deadline. You can set your own.' },
+    { stat: 'Charm', min: 12, t: 'He\'s been carrying the whole camp\'s sums alone. Let him set them down for a minute.' },
+    { secret: 'castoff', t: 'He thinks you\'re the best pilot on the island. Let him.' }
+  ],
+  choices: s => {
+    const c = [];
+    if (has(s, 'thursday')) c.push({ t: '"I\'ll hold you to it."', fx: x => fx.bond(x, 'Oskar', 1), reply: ['"Good." He puts the cover back on the engine.'], next: x => afterPlace(x) });
+    else {
+      c.push({ t: '"Deal. Thursday."', fx: x => { fx.flag(x, 'thursday'); promise(x, 'Oskar', 'sail Thursday'); fx.bond(x, 'Oskar', 1); }, reply: ['Oskar holds out his hand. It\'s black with diesel. You shake it anyway.'], next: x => afterPlace(x) });
+      c.push({ t: '"I won\'t trade the sleepers for a caller."', fx: x => fx.bond(x, 'Oskar', -1), reply: ['"Then you\'ll find another caller," Oskar says, kindly enough, and goes back to the engine.'], next: x => afterPlace(x) });
+    }
+    if (s.secrets.castoff) c.push({ t: '"Oskar. When the sirens started, I cast off early. People were still running."', fx: x => { fx.tell(x, 'castoff'); fx.bond(x, 'Oskar', 2); fx.spirit(x, 1); }, reply: ['Oskar is quiet for a long time. The tide moves the boat a little in the sand.', '"Fourteen made it," he says finally. "I was on the gangway with Teddy on my shoulders. If you\'d waited another minute, nobody makes it." He puts the cover back on the engine. "Tell the others, when you can. It isn\'t only yours."'], next: x => afterPlace(x) });
+    c.push({ secret: 'castoff', t: '"Let\'s just get her running."', reply: ['"That\'s the spirit," Oskar says, and means it.'], next: x => afterPlace(x) });
+    return c;
+  }
+});
+
+N('leanto', {
+  scene: s => 'Day 11 · ' + s.hour + ':00 p.m. · Rafa\'s lean-to',
+  with: ['Rafa'],
+  enterFx: s => s.visited.push('leanto'),
+  text: () => [
+    'Rafa Moss kept the harbor\'s boarding list at the foot of the gangway. She still keeps it, in an oilskin, and tonight she\'s drying it by her fire one page at a time, pegged to a string like washing.',
+    'Wildflowers lie pressed between the blank pages at the back. Page 3 stays folded in her lap.',
+    '"Your uncle was on page 3," she says without looking up. "Ask me what happened, or don\'t. I\'ll sit up and call you tonight either way, if you leave that page alone."'
+  ],
+  voices: [
+    { stat: 'Brains', min: 8, t: 'Page 3 is folded once. Through the fold you can see the ink bleeding through.' },
+    { stat: 'Charm', min: 8, t: 'She wants to tell someone. She wants it to be their idea.' },
+    { stat: 'Fight', min: 10, t: 'That list decided who lived. You have a right to read it.' },
+    { stat: 'Flight', min: 10, t: 'Take her deal. Some pages should stay folded.' },
+    { secret: 'castoff', t: 'If you ask about the gangway, she\'ll ask what you saw from the wheelhouse.' }
+  ],
+  quiet: {
+    Brains: 'She pressed flowers between the empty pages. Somebody who presses flowers doesn\'t cross out names for no reason.',
+    Brawn: 'Your shoulders are up around your ears. They\'ve been there since the quay.',
+    Fight: 'You\'ve hated Rafa for eleven days. You never said why to her face.',
+    Flight: 'Matti stayed. You left. Maybe you don\'t want to know which of you chose.',
+    Charm: 'Rafa admires you. She keeps calling you "the pilot" like it\'s a title.',
+    Grit: 'Whatever is on that page, it\'s already happened. You can stand to know it.'
+  },
+  check: {
+    name: 'Learn what page 3 says',
+    vow: ['Brains', 'Charm', 'Fight'],
+    options: () => [
+      { stat: 'Brains', diff: 'Hard', label: 'Peg pages beside her and read page 3 through the fold' },
+      { stat: 'Charm', diff: 'Standard', label: 'Ask her about Merrow, and let her come to Matti herself' },
+      { stat: 'Fight', diff: 'Hard', label: 'Ask her straight out what she did' }
+    ],
+    results: {
+      Brains: {
+        strong: { t: ['You peg a page beside her and the firelight comes through page 3 in her lap. Backwards, you read your uncle\'s name, and a line through it, and two words in the margin in his own square hand.', 'Rafa never notices. Her deal still stands.'], fx: s => fx.frag(s, 'list') },
+        weak: { t: ['You read it through the fold. Rafa notices your eyes. "You read it," she says flatly. "Then we\'re done with deals." She doesn\'t throw you out.'], fx: s => { fx.frag(s, 'list'); fx.flag(s, 'rafaBroke'); fx.bond(s, 'Rafa', -1); } },
+        miss: { t: ['The ink is just ink. Rafa folds the page tighter and tucks it inside her coat. "Careful," she says.'], fx: s => fx.bond(s, 'Rafa', -1) }
+      },
+      Charm: {
+        strong: { t: ['You ask about the fishmarket, and the flowers, and the smell of the quay at closing. She talks for a long time. Then, without your asking, she unfolds page 3 and turns it toward you.', '"He came to my table at half past two and asked me to cross him off. I asked why. He said there were children further down."'], fx: s => { fx.frag(s, 'list'); fx.bond(s, 'Rafa', 2); } },
+        weak: { t: ['She talks about Merrow until the fire burns low. When she gets to the night itself she stops. "He asked me for something," she says. "Ask me again when you\'ve slept."'], fx: s => { fx.bond(s, 'Rafa', 1); fx.flag(s, 'rafaHalf'); } },
+        miss: { t: ['You ask one question too many about the gangway. Rafa\'s face closes like a door. "It\'s late, pilot."'], fx: s => fx.bond(s, 'Rafa', -1) }
+      },
+      Fight: {
+        strong: { t: ['"What did you do to him?" Rafa looks up, and for once she doesn\'t look away.', '"Nothing he didn\'t ask for." She hands you page 3. "Read it. Then you can hate me for the right reasons."'], fx: s => { fx.frag(s, 'list'); fx.flag(s, 'rafaBroke'); fx.bond(s, 'Rafa', 1); } },
+        weak: { t: ['She shows you the page, and the deal is over, and she\'s angry with you for making her. "Some of those names I crossed off for good reasons. Ask me which ones, someday."'], fx: s => { fx.frag(s, 'list'); fx.flag(s, 'rafaBroke'); fx.bond(s, 'Rafa', -2); } },
+        miss: { t: ['Rafa stands up with the list against her chest. "Get out of my light." You go.'], fx: s => { fx.flag(s, 'rafaBroke'); fx.bond(s, 'Rafa', -2); } }
+      }
+    },
+    next: () => 'leantoTalk'
+  }
+});
+
+N('leantoTalk', {
+  with: ['Rafa'],
+  text: s => {
+    const p = [];
+    if (s.frags.includes('list')) p.push('Two lines below your uncle you see another name: Lena Lind, turned back for her mother. Ilse\'s sister. Ilse is asleep in the net shed, looking for her.');
+    if (!has(s, 'rafaBroke')) p.push('Rafa folds the page away. "My offer stands. Leave it alone tonight and I\'ll sit up for you till dawn."');
+    else p.push('Rafa pegs the last page to the string. "Go on, pilot."');
+    return p;
+  },
+  enterFx: s => { if (s.frags.includes('list')) fx.flag(s, 'rafaIlse'); },
+  choices: s => {
+    if (has(s, 'rafaBroke')) return [{ t: 'Go.', next: x => afterPlace(x) }];
+    return [
+      { t: '"Deal. I\'ll leave it alone."', fx: x => { fx.flag(x, 'rafaDeal'); promise(x, 'Rafa', 'leave page 3 alone tonight'); fx.bond(x, 'Rafa', 1); }, reply: ['"Good," Rafa says. "I\'ll be at the shed at ten."'], next: x => afterPlace(x) },
+      { t: '"I don\'t need a caller from you."', reply: ['Rafa shrugs and pegs up another page.'], next: x => afterPlace(x) }
+    ];
+  }
+});
+
+N('eight', {
+  scene: 'Day 11 · 8:00 p.m. · The bedside evening',
+  text: () => ['In the net shed, Bram Kessel gathers his choir: four voices that can\'t agree on a key. After the singing, anyone can speak at a sleeper\'s side. Bram believes the sleepers hear every word.'],
+  voices: [
+    { stat: 'Charm', min: 8, t: 'Bram is right. You\'ve seen Tomas turn his head toward the singing.' },
+    { stat: 'Brains', min: 12, t: 'If they hear us, then what we say in here travels somewhere.' },
+    { stat: 'Flight', min: 10, t: 'Everyone will be in the shed. The rest of the beach will be empty.' }
+  ],
+  choices: s => {
+    const c = [{ t: 'Stay for the bedside evening.', fx: x => { x.hour = 8; fx.bond(x, 'Bram', 1); }, next: 'bedside' }];
+    unvisited(s).forEach(p => c.push({ t: 'Skip it. Go to ' + PLACES[p].replace('The ', 'the ') + '.', fx: x => { x.hour = 8; fx.flag(x, 'skippedBedside'); fx.flag(x, 'comfortTomas'); }, next: p }));
+    return c;
+  }
+});
+
+N('bedside', {
+  with: ['Bram', 'Delphine'],
+  text: () => [
+    'The choir sings something about a harbor. Bram conducts with a spoon. Delphine sits by Tomas and mouths every word.',
+    'Then people speak at the bedsides, one at a time. Femi kneels by Grace and tells her what the children ate. Oskar stands by Ilse for a long time and says nothing, then goes outside.',
+    'Bram nods at you. You may speak at one bedside.'
+  ],
+  voices: [
+    { stat: 'Charm', min: 10, t: 'Whatever you say, say it to the person. They can tell.' },
+    { stat: 'Brains', min: 10, t: 'Grace was at the foot of the gangway when you cast off. She saw what you didn\'t.' },
+    { secret: 'castoff', t: 'Say something kind and short. Don\'t go near Grace.' }
+  ],
+  choices: () => [
+    { t: 'Kneel by Tomas.', fx: s => fx.flag(s, 'bedsideAt', 'Tomas'), next: 'bedsideWords' },
+    { t: 'Kneel by Ilse.', fx: s => fx.flag(s, 'bedsideAt', 'Ilse'), next: 'bedsideWords' },
+    { t: 'Kneel by Grace.', fx: s => fx.flag(s, 'bedsideAt', 'Grace'), next: 'bedsideWords' }
+  ]
+});
+
+N('bedsideWords', {
+  with: ['Bram', 'Delphine'],
+  text: s => [{ Tomas: 'Tomas\'s hands work at nothing on the sailcloth. Up close he smells of flour, after eleven days on an island with none.', Ilse: 'Ilse\'s eyes move under the lids, left and right, the way eyes move searching a crowd.', Grace: 'Grace\'s hands are closed, as if she\'s holding two smaller hands.' }[s.flags.bedsideAt]],
+  choices: s => {
+    const who = s.flags.bedsideAt; const c = [];
+    if (who === 'Tomas') {
+      c.push({ t: 'The truth: "Grace fell asleep this morning. The boat runs. We don\'t know what to do."', fx: x => fx.flag(x, 'truthTomas'), next: 'bedsideEnd' });
+      if (has(s, 'knowsCode')) c.push({ t: 'The message: "Delphine says the bread\'s burning."', fx: x => { fx.flag(x, 'codeHeard'); settle(x, 'Delphine', true); fx.bond(x, 'Delphine', 1); }, next: 'bedsideEnd' });
+      c.push({ t: 'Comfort: "We\'re all right here. Rest."', fx: x => fx.flag(x, 'comfortTomas'), next: 'bedsideEnd' });
+    } else if (who === 'Ilse') {
+      c.push({ t: 'The truth: "Oskar got the engine running. Teddy asks for you every night."', fx: x => fx.flag(x, 'truthIlse'), next: 'bedsideEnd' });
+      c.push({ t: 'Comfort: "A rescue ship is coming. Rest."', fx: x => fx.flag(x, 'rescueShip'), next: 'bedsideEnd' });
+    } else {
+      c.push({ t: 'A question: "Grace. Did Matti choose to stay?"', fx: x => fx.flag(x, 'askedGrace'), next: 'bedsideEnd' });
+      c.push({ t: 'The truth: "Femi and the children are well. They\'re waiting for you."', fx: x => fx.flag(x, 'truthGrace'), next: 'bedsideEnd' });
+      c.push({ secret: 'castoff', t: 'Comfort: "You\'re safe. Rest."', next: 'bedsideEnd' });
+    }
+    return c;
+  }
+});
+
+N('bedsideEnd', {
+  with: ['Bram'],
+  enterFx: s => { if (s.flags.bedsideAt !== 'Tomas') fx.flag(s, 'comfortTomas'); },
+  text: s => {
+    const p = [];
+    if (s.flags.bedsideAt !== 'Tomas') p.push('Bram kneels by Tomas last, as he does every evening, and pats his hand. "We\'re all well here, old friend. The bread\'s good. Rest easy." Delphine closes her eyes.');
+    else p.push('Bram kneels by Ilse and Grace in turn and tells them both that the weather is fine.');
+    p.push('The choir sings one more verse, badly. People drift out toward their beds.');
+    return p;
+  },
+  voices: [
+    { stat: 'Brains', min: 12, t: 'Bram has said "rest easy" to Tomas for three nights. Tomas has stayed asleep for three nights.' },
+    { stat: 'Fight', min: 12, t: 'Somebody should tell Bram to stop saying that.' }
+  ],
+  choices: () => [{ t: 'Go.', next: 'nine' }]
+});
+
+N('nine', {
+  scene: 'Day 11 · 9:00 p.m. · Last arrangements',
+  text: s => {
+    const p = ['The fire is down to coals. One more hour before the night.'];
+    p.push(s.hasTea ? 'The twist of tea is in your pocket. You keep touching it.' : 'You have no tea. Without it you won\'t sleep, and without sleep you can\'t enter the dream.');
+    return p;
+  },
+  voices: [
+    { stat: 'Grit', min: 12, t: 'One more thing. Then the night.' },
+    { stat: 'Flight', min: 8, t: 'Delphine\'s tin sits in her apron, and her apron hangs on a nail when she turns the sleepers.' },
+    { stat: 'Charm', min: 10, t: 'Pim is alone with his fever. He\'s your brother.' }
+  ],
+  choices: s => {
+    const c = [];
+    unvisited(s).forEach(p => c.push({ t: 'Go to ' + PLACES[p].replace('The ', 'the ') + '.', fx: x => { x.hour = 9; }, next: p }));
+    if (!s.hasTea) {
+      c.push({ t: 'Ask Delphine for the tea.', fx: x => { x.hour = 9; }, next: 'teaAsk' });
+      c.push({ t: 'Take a dose from the tin while she turns the sleepers.', fx: x => { x.hour = 9; }, next: 'teaSteal' });
+    }
+    c.push({ t: 'Sit with Pim.', fx: x => { x.hour = 9; }, next: 'pim' });
+    return c;
+  }
+});
+
+N('teaAsk', {
+  scene: 'Day 11 · 9:00 p.m. · The net shed',
+  with: ['Delphine'],
+  enterFx: s => { if (teaOK(s)) giveTea(s); },
+  text: s => s.hasTea ? ['Delphine looks at you for a long moment, then opens the tin and counts out one dose. "' + s.tea + ' left. Come back and tell me the truth."']
+    : ['Delphine keeps her hand flat on the tin. "I don\'t know you well enough yet, Isa. Six doses. Eleven days. I can\'t spend one on a stranger." She says it gently.'],
+  choices: () => [{ t: 'Go.', next: 'night' }]
+});
+
+N('teaSteal', {
+  scene: 'Day 11 · 9:00 p.m. · The net shed',
+  text: () => ['Delphine hangs her apron on a nail and kneels to turn Ilse. The tin makes a small square shape in the pocket.'],
+  voices: [
+    { stat: 'Flight', min: 6, t: 'Three steps. She has her back to you.' },
+    { stat: 'Fight', min: 10, t: 'This is stealing from a woman whose husband is asleep.' },
+    { stat: 'Charm', min: 12, t: 'Ask her one more time. Please.' }
+  ],
+  check: {
+    name: 'Take a dose of tea',
+    vow: [],
+    options: () => [{ stat: 'Flight', diff: 'Standard', label: 'Lift the tin, take one dose, put it back' }, { stat: 'Brawn', diff: 'Hard', label: 'Do it while helping her lift Ilse', hands: true }],
+    results: {
+      any: {
+        strong: { t: ['The tin opens without a sound. One dose. The lid. The apron. Delphine finishes turning Ilse and never looks round.', 'Now you carry something else nobody knows.'], fx: s => { s.tea--; s.hasTea = true; fx.take(s, 'tea'); } },
+        weak: { t: ['You get the dose. When you turn, Pim is watching from the doorway, flushed with fever. He doesn\'t say anything. He will remember it.'], fx: s => { s.tea--; s.hasTea = true; fx.take(s, 'tea'); fx.spirit(s, -1); } },
+        miss: { t: ['The lid scrapes. Delphine turns. She takes the tin out of your hand without a word, and puts it inside her shirt.'], fx: s => fx.bond(s, 'Delphine', -2) }
+      }
+    },
+    next: () => 'night'
+  }
+});
+
+N('pim', {
+  scene: 'Day 11 · 9:00 p.m. · Pim\'s bedroll',
+  text: () => [
+    'Pim is twelve and hot to the touch. He has a shell in each fist. "They sound like Merrow," he tells you, eyes closed. "Listen."',
+    'You listen. It sounds like the sea, which is what Merrow sounded like too.',
+    '"June goes every night," he whispers. "I call her back. I\'m good at it. I say her name like this." He says it. "Somebody has to do it tomorrow."'
+  ],
+  choices: s => {
+    const c = [{ t: 'Hold the shell to your ear until he sleeps.', fx: x => fx.spirit(x, 1), reply: ['He falls asleep holding your wrist. For a few minutes nobody needs anything from you.'], next: 'night' }];
+    if (s.secrets.castoff) c.push({ t: '"Pim. I left early. On the quay. I left people."', fx: x => { fx.tell(x, 'castoff'); fx.spirit(x, 1); }, reply: ['Pim opens his eyes. "I know," he says. "I was on the deck. I saw them running." He closes his eyes again. "You were crying the whole way out. I saw that too."', 'You said it to someone awake. The words leave something lighter behind.'], next: 'night' });
+    return c;
+  }
+});
+
+// ===== THE NIGHT =====
+N('night', {
+  scene: 'Day 11 · 10:00 p.m. · The night',
+  with: [],
+  text: s => {
+    const p = ['The camp goes to its bedrolls. In the net shed, three people breathe slowly under the nets.'];
+    const offers = callerOffers(s);
+    if (s.hasTea) p.push('You have a dose of tea. ' + (offers.length > 1 ? 'Callers who\'ve offered to sit up for you: ' + offers.join(', ') + '.' : 'Bram has said he\'ll sit up for anyone who asks. Bram is sixty-seven.'));
+    else p.push('You have no tea. Tonight you can watch, and that\'s all.');
+    if (has(s, 'juneTold')) p.push('June lies down by her father\'s feet. Delphine sits close beside her tonight, and will call her at dawn.');
+    else if (has(s, 'junePromised')) p.push('June is already in the shed, lying down by her father\'s feet with her eyes open, waiting for you.');
+    else p.push('June slips into the shed after the others and lies down by her father\'s feet. She doesn\'t look at you. Pim, burning with fever, is supposed to call her.');
+    return p;
+  },
+  voices: [
+    { stat: 'Grit', min: 10, t: 'You could sit up all night. You\'ve done it ten nights running.' },
+    { stat: 'Brawn', min: 10, t: 'Your body wants sleep more than it has ever wanted anything.' },
+    { stat: 'Brains', min: 10, t: 'Whoever sleeps tonight carries the answers. Whoever stays up decides who wakes.' },
+    { secret: 'castoff', t: 'The dream wants you more than anyone. You know why.' }
+  ],
+  quiet: {
+    Brains: 'The dream takes people in an order. You keep almost seeing the rule.',
+    Brawn: 'Once you lie down you won\'t get up on your own. Your body knows.',
+    Fight: 'Make the dream answer you, for once.',
+    Flight: 'Going into the dream is going back to the quay. You swore you\'d never go back.',
+    Charm: 'Every person in that dream is waiting for someone to come.',
+    Grit: 'You can\'t carry this night alone. Choose someone to carry it with.'
+  },
+  choices: s => {
+    const c = [];
+    if (s.hasTea) c.push({ t: 'Enter the dream.', next: 'caller' });
+    c.push({ t: 'Keep watch in the shed. Turn the sleepers, and call June at first light.', fx: x => { fx.flag(x, 'path', 'watch'); if (has(x, 'junePromised')) settle(x, 'June', true); }, next: 'watch' });
+    return c;
+  }
+});
+
+N('caller', {
+  text: s => ['Who sits up beside you and says your name when the sun clears the water?'].concat(s.bonds.Bram < 4 && callerOffers(s).includes('Bram') ? ['(Bram dozes. He might call late.)'] : []),
+  voices: [
+    { stat: 'Charm', min: 10, t: 'Pick the voice you\'d most want to hear first thing.' },
+    { stat: 'Brains', min: 10, t: 'Pick the one who keeps promises. You know who that is.' }
+  ],
+  choices: s => callerOffers(s).map(w => ({ t: w + (w === 'Oskar' ? ', for Thursday' : w === 'Rafa' ? ', for leaving page 3 alone' : w === 'Bram' ? ', who offers it free' : ', who trusts you now') + '.', fx: x => { x.caller = w; }, next: has(s, 'junePromised') && s.secrets.june ? 'side' : 'hand' }))
+});
+
+N('side', {
+  text: s => ['June is waiting by her father. You promised to call her back. If you lie beside her, ' + s.caller + ' can call you both. But then ' + s.caller + ' has to know where June goes every night.'],
+  voices: [
+    { stat: 'Charm', min: 8, t: 'June would rather be found out than left asleep.' },
+    { secret: 'june', t: 'Don\'t tell anyone. Pim might be well enough. He might.' }
+  ],
+  choices: s => [
+    { t: 'Lie down beside June. Tell ' + s.caller + ' the truth.', fx: x => { fx.tell(x, 'june'); fx.flag(x, 'sideBySide'); settle(x, 'June', true); fx.bond(x, 'June', -1); fx.bond(x, x.caller, 1); }, reply: x => [x.caller + ' listens and nods. June glares at you, and then holds your sleeve.'], next: 'hand' },
+    { secret: 'june', t: 'Keep her secret. Trust Pim to wake.', fx: x => { fx.flag(x, 'juneAlone'); settle(x, 'June', false); }, next: 'hand' }
+  ]
+});
+
+N('hand', {
+  text: s => ['You drink the tea. It tastes of Delphine\'s kitchen. ' + s.caller + ' settles on the sailcloth beside you.', 'Fall asleep holding a sleeper\'s hand, and you arrive wherever they are. Whose hand do you hold?'],
+  enterFx: s => { s.hasTea = false; if (!has(s, 'junePromised') && !has(s, 'juneTold')) fx.flag(s, 'juneAlone'); },
+  choices: () => [
+    { t: 'Tomas\'s. He\'s in his bakery.', fx: s => fx.flag(s, 'first', 'bakery'), next: 'dream' },
+    { t: 'Ilse\'s. She\'s searching the quay.', fx: s => fx.flag(s, 'first', 'quay'), next: 'dream' },
+    { t: 'Grace\'s. She\'s at the foot of the gangway.', fx: s => fx.flag(s, 'first', 'gangway'), next: 'dream' }
+  ]
+});
+
+N('dream', {
+  scene: 'Night 11 · 2:10 a.m. · Fishmarket Quay, Merrow',
+  enterFx: s => { s.dreaming = true; s.revealed = true; s.with = []; },
+  flip: true,
+  text: s => {
+    const p = ['The sirens have begun and never finish beginning. Lamps on black water, fish scales on the stones, a hundred people moving at once. Merrow, eleven nights ago, a few minutes before the boat left.',
+      'The Linnet idles at the quay with her engine knocking. In the wheelhouse you can see yourself, from the outside, for the first time.'];
+    const lines = [];
+    if (has(s, 'codeHeard')) lines.push('"Delphine says the bread\'s burning."');
+    if (has(s, 'truthTomas')) lines.push('"Grace fell asleep this morning. The boat runs. We don\'t know what to do."');
+    if (has(s, 'comfortTomas')) lines.push('"We\'re all well here, old friend. Rest easy."');
+    if (has(s, 'truthIlse')) lines.push('"Teddy asks for you every night."');
+    if (has(s, 'rescueShip')) lines.push('"A rescue ship is coming. Rest."');
+    if (has(s, 'askedGrace')) lines.push('"Grace. Did Matti choose to stay?"');
+    if (has(s, 'truthGrace')) lines.push('"They\'re waiting for you."');
+    if (lines.length) p.push('Over the harbor loudspeakers, between sirens, come voices from the net shed: ' + lines.join(' ') + ' The people on the quay stop and listen.');
+    if (has(s, 'rescueShip')) p.push('At the next berth a white ship with no name waits with its gangway down.');
+    if (has(s, 'sideBySide')) p.push('June stands beside you, holding your sleeve. "The bakery\'s this way," she says, and lets go.');
+    return p;
+  },
+  voices: [
+    { stat: 'Charm', min: 12, t: 'Everyone here is waiting for someone. You can feel all of it at once.' },
+    { stat: 'Fight', min: 12, t: 'This is the night you lost. Take something back from it.' },
+    { stat: 'Brains', min: 10, t: 'Anyone here who isn\'t sleeping or visiting is made from memory. They know only what someone present remembers.' },
+    { secret: 'castoff', t: 'You\'re looking at the minute you cast off. Look away from the wheelhouse.' }
+  ],
+  quiet: {
+    Brains: 'The clock on the harbor master\'s hut says 2:10, and it will say 2:40 soon, whatever you do.',
+    Brawn: 'Your body is asleep on an island. Here you weigh nothing.',
+    Fight: 'You want to shout at the girl in the wheelhouse. You don\'t know what you\'d say.',
+    Flight: 'There\'s nowhere to run here. You tried that the first time.',
+    Charm: 'For once you know exactly what everyone needs. It\'s almost too much.',
+    Grit: 'The voice that kept you going for eleven days has gone small. Here, you can\'t just keep going.'
+  },
+  choices: s => [{ t: 'Follow the hand you held to ' + DREAM_PLACES[s.flags.first].replace('The ', 'the ') + '.', next: s.flags.first }]
+});
+
+function dreamNext(s) { return s.dreamVisits.length >= 2 ? 'twothirtyfive' : 'dreamPick'; }
+N('dreamPick', {
+  scene: 'Night 11 · 2:25 a.m. · The quay',
+  text: () => ['The harbor clock jumps. Fifteen minutes until the Linnet casts off. You have time for one more place.'],
+  voices: [{ stat: 'Brains', min: 8, t: 'Each place is somebody\'s memory. Each one holds a piece of the gangway.' }],
+  choices: s => Object.keys(DREAM_PLACES).filter(p => !s.dreamVisits.includes(p)).map(p => ({ t: { bakery: 'The bakery, where Tomas makes bread with his father.', quay: 'The quay, where Ilse searches the faces.', gangway: 'The gangway, where Grace stands holding her children\'s hands.' }[p], next: p }))
+});
+
+N('bakery', {
+  scene: 'Night 11 · The bakery on the quay',
+  enterFx: s => s.dreamVisits.push('bakery'),
+  text: s => {
+    const p = ['The bakery is warm and lit and smells exactly right. Tomas shapes loaves beside an old man with floury forearms: his father, who died years before the war and is made from Tomas\'s memory. The old man tells a joke about a baker and a duck. Tomas laughs as if he\'s never heard it.',
+      '"Isa," Tomas says. "You\'re the one who left early." He says it mildly, the way he\'d say the weather.'];
+    if (has(s, 'comfortTomas')) p.push('"Bram says everyone\'s well. He says the bread\'s good. So I\'m not needed, am I." He smiles at his father.');
+    if (has(s, 'codeHeard')) p.push('His hands slow on the dough. "Somebody said the bread was burning. On the loudspeakers. I keep thinking about it."');
+    p.push('June sits on a flour sack in the corner, swinging her feet, watching her father the way you\'d watch a fire.');
+    return p;
+  },
+  voices: [
+    { stat: 'Charm', min: 8, t: 'He\'s happy. He also keeps looking at the door.' },
+    { stat: 'Brains', min: 10, t: 'There are two loaves on the counter set apart from the rest, already paid for.' },
+    { stat: 'Fight', min: 12, t: 'His wife sleeps a hand\'s width from him every night. He should know what that costs.' },
+    { secret: 'castoff', t: 'He said it: you left early. Agree, and move on.' }
+  ],
+  quiet: {
+    Brains: 'The old man\'s joke ends the same way every time. Tomas only remembers one.',
+    Brawn: 'The oven heat on your face feels real. You\'ve been cold for eleven days.',
+    Fight: 'You want to take the dough out of his hands. That\'s not your choice to make.',
+    Flight: 'You could stay here too. It\'s warm. Nobody is running.',
+    Charm: 'Ask him what he wants. Nobody has.',
+    Grit: 'He kept going for years after his father died. He\'s tired of keeping going.'
+  },
+  check: {
+    name: 'Reach Tomas',
+    vow: ['Brains'],
+    options: s => [
+      has(s, 'knowsCode') ? { stat: 'Charm', diff: 'Standard', label: 'Tell him: "Delphine says the bread\'s burning."', sleeper: true } : { stat: 'Charm', diff: 'Standard', label: 'Tell him Delphine sleeps a hand\'s width from him every night', sleeper: true },
+      { stat: 'Brains', diff: 'Standard', label: 'Ask about the two loaves set apart on the counter' },
+      { stat: 'Fight', diff: 'Hard', label: 'Take the dough out of his hands' }
+    ],
+    results: {
+      Charm: {
+        strong: { t: s => has(s, 'knowsCode') ? ['His hands stop. "She said that?" He looks at the oven, then at his father, then at the door. "That was ours. That meant come now." He wipes his hands on his apron, slowly.'] : ['"A hand\'s width," Tomas repeats. "So she won\'t touch me and fall in." He sits down on a flour sack. "She was always the brave one."'], fx: s => { fx.flag(s, 'tomasWill', true); if (has(s, 'promisedMsg')) settle(s, 'Delphine', true); } },
+        weak: { t: s => ['He hears you. "I know," he says. "I know she does." He goes back to the dough, slower. "Let me finish this batch."'], fx: s => { fx.flag(s, 'tomasWill', !has(s, 'comfortTomas')); if (has(s, 'promisedMsg')) settle(s, 'Delphine', true); } },
+        miss: { t: ['The old man laughs at his own joke, loud, and Tomas laughs with him and doesn\'t hear you. When you try again, the oven door bangs.'], fx: s => fx.flag(s, 'tomasWill', false) }
+      },
+      Brains: {
+        strong: { t: ['"Those?" Tomas wipes his hands. "Your uncle bought them at closing. Paid for both, left one. Said he wouldn\'t need it." He looks at you properly now. "You didn\'t know."'], fx: s => { fx.frag(s, 'bread'); fx.flag(s, 'tomasWill', !has(s, 'comfortTomas')); } },
+        weak: { t: ['Tomas tells you about the loaves, and your uncle, and while he talks the old man ruffles your hair as if you were a child who came in for crusts. It undoes you more than it should.'], fx: s => { fx.frag(s, 'bread'); fx.spirit(s, -1); fx.flag(s, 'tomasWill', false); } },
+        miss: { t: ['"Somebody\'s order," Tomas says, and slides them out of reach.'], fx: s => fx.flag(s, 'tomasWill', false) }
+      },
+      Fight: {
+        strong: { t: ['You take the dough out of his hands and hold it. Tomas stares at you. For a moment he looks like a man woken in the night.', '"Delphine," he says. "Where\'s Delphine?"'], fx: s => fx.flag(s, 'tomasWill', true) },
+        weak: { t: ['You take the dough. He takes it back, gently, and you let him. "I\'ll think about it," he says. He means it, and it costs you both.'], fx: s => { fx.flag(s, 'tomasWill', false); fx.spirit(s, -1); } },
+        miss: { t: ['Your hands pass through the dough as if it were steam. In this memory, you were never here.'], fx: s => { fx.flag(s, 'tomasWill', false); fx.spirit(s, -1); } }
+      }
+    },
+    next: () => 'tomasChoice'
+  }
+});
+
+N('tomasChoice', {
+  text: s => tomasWilling(s) ? ['"At 2:40," Tomas says. "When the Linnet goes. I\'ll be on her." His father nods as if he expected that, and goes on with his joke.']
+    : ['Tomas looks around the bakery. "I could stay here," he says. "Couldn\'t I. He\'s here. It\'s warm. Nobody\'s running." He waits for you to say something.'],
+  voices: [
+    { stat: 'Charm', min: 6, t: 'He\'s asking permission. Either answer is a gift.' },
+    { stat: 'Fight', min: 12, t: 'Tell him what his staying costs. He deserves the whole truth.' }
+  ],
+  choices: s => {
+    if (tomasWilling(s)) return [{ t: '"I\'ll hold the boat for you."', next: x => dreamNext(x) }];
+    const c = [{ t: '"You can stay. I\'ll tell them you chose it."', fx: x => fx.flag(x, 'tomasStays'), reply: ['Tomas closes his eyes. "Tell Delphine the bread was always for her," he says. "Every loaf." His father puts a hand on his shoulder.', 'You will carry that sentence back. It\'s his to give, and he gave it.'], next: x => dreamNext(x) }];
+    c.push({ t: '"June comes here every night instead of sleeping. She sits on that sack."', fx: x => fx.flag(x, 'tomasWill', true), reply: ['Tomas turns to the flour sack in the corner. He looks at it for a long time. "Every night," he says. "Instead of sleeping." He takes off his apron. "At 2:40, then."'], next: x => dreamNext(x) });
+    return c;
+  }
+});
+
+N('quay', {
+  scene: 'Night 11 · The quay',
+  enterFx: s => s.dreamVisits.push('quay'),
+  text: s => {
+    const p = ['Ilse Lind walks the length of the quay, searching faces. She\'s a nurse; she looks at each person the way she\'d look at a patient. Every face she checks turns briefly into nobody, a coat and a blur, because nobody present remembers them.',
+      '"Lena," she says to you. "My sister. She was right behind me on the ramp. She was right behind me."'];
+    if (has(s, 'truthIlse')) p.push('"Teddy asks for me," she adds. "I heard it. On the loudspeaker. Every night?"');
+    if (has(s, 'rescueShip')) p.push('She glances at the white ship at the next berth. "That\'s for us, they said. But I can\'t go without Lena."');
+    return p;
+  },
+  voices: [
+    { stat: 'Charm', min: 8, t: 'She needs permission to stop searching.' },
+    { stat: 'Brains', min: 10, t: 'Every face she checks blurs. Nobody here remembers Lena\'s face after the ramp.' },
+    { secret: 'castoff', t: 'You saw people on that ramp when you cast off. Don\'t think about who.' }
+  ],
+  quiet: {
+    Brains: 'The coat on the bollard. Ilse keeps walking past it.',
+    Brawn: 'Ilse\'s feet are bleeding in her shoes. She\'s walked this quay for two nights.',
+    Fight: 'Ilse saw her sister turn back and didn\'t call out. She\'s searching so she doesn\'t have to remember that.',
+    Flight: 'Ilse is running in a circle. You know the shape of that.',
+    Charm: 'Say Teddy\'s name. Watch what it does.',
+    Grit: 'She\'ll walk this quay forever if somebody doesn\'t stop her.'
+  },
+  check: {
+    name: 'Help Ilse stop searching',
+    vow: ['Brains'],
+    options: s => {
+      const o = [];
+      if (has(s, 'rafaIlse')) o.push({ stat: 'Charm', diff: 'Easy', label: 'Tell her what page 3 says: Lena turned back for their mother', sleeper: true });
+      o.push({ stat: 'Charm', diff: 'Hard', label: 'Tell her to go home to Oskar and Teddy', sleeper: true });
+      o.push({ stat: 'Brains', diff: 'Standard', label: 'Search with her, and watch the ramp while she watches the faces' });
+      return o;
+    },
+    results: {
+      Charm: {
+        strong: { t: s => (s.lastLabel || '').includes('page 3') ? ['"For Mum," Ilse says. "She went back for Mum." She sits down on the bollard. "Of course she did. She always went back." Then: "I have to go home and tell Oskar." She stands up and looks at the Linnet.'] : ['"Teddy," Ilse says, and stops walking for the first time in two nights. "He can\'t do his buttons." She looks at the Linnet. "When does it go?"'], fx: s => fx.flag(s, 'ilseReady') },
+        weak: { t: ['Ilse stops. She looks at the Linnet, then back at the crowd. "One more look," she says. "Then I\'ll go." She means it, mostly.'], fx: s => { fx.flag(s, 'ilseReady'); fx.spirit(s, -1); } },
+        miss: { t: ['"You don\'t understand," Ilse says, and walks away into the crowd, searching.'], fx: s => fx.spirit(s, -1) }
+      },
+      Brains: {
+        strong: { t: ['You watch the ramp. Your uncle stands at the foot of it, handing bags up, lifting children by the armpits. Ilse follows your eyes. "He took my bag," she says. "He was so kind. I never got his name."', '"Matti," you say. It\'s the first time you\'ve said it in eleven days.'], fx: s => { fx.mark(s, 1); fx.flag(s, 'sawMatti'); } },
+        weak: { t: ['You see Matti at the ramp, lifting children aboard, and Ilse sees him too. She tells you how kind he was. Every kind thing she says makes it harder to stand there.'], fx: s => { fx.mark(s, 1); fx.flag(s, 'sawMatti'); fx.spirit(s, -1); } },
+        miss: { t: ['The crowd shifts and you lose Ilse in it. When you find her again she\'s at the far end, searching.'] }
+      }
+    },
+    next: s => dreamNext(s)
+  }
+});
+
+N('gangway', {
+  scene: 'Night 11 · The foot of the gangway',
+  enterFx: s => s.dreamVisits.push('gangway'),
+  text: s => {
+    const p = ['Grace Okonjo stands at the foot of the gangway, holding her children\'s hands. She doesn\'t move. Behind her, at the clerk\'s table with the list, a man in a dark wool coat leans down to talk to Rafa.',
+      'You know the coat. You know the back of his neck. Matti, made from Grace\'s memory, so he can only do and say what Grace saw and heard.'];
+    if (has(s, 'askedGrace')) p.push('Grace turns her head toward you. "Somebody asked me if he chose," she says. "On the loudspeaker. Nobody ever asked me."');
+    if (s.told.castoff) p.push('You said it aloud on the island. Here, at the foot of the gangway, you can look straight at the wheelhouse without flinching.');
+    return p;
+  },
+  voices: [
+    { stat: 'Fight', min: 10, t: 'Walk up to him. You never got to.' },
+    { stat: 'Charm', min: 10, t: 'Grace is the one who remembers. Ask her.' },
+    { stat: 'Brains', min: 8, t: 'Rafa\'s pen is moving. He\'s asking her to write something.' },
+    { secret: 'castoff', t: 'If you go any closer, Grace will see who cast off.' }
+  ],
+  quiet: {
+    Brains: 'His mouth makes two words over and over. You almost know them.',
+    Brawn: 'Your feet stopped at exactly the place you stood on the night. You never came closer.',
+    Fight: 'You\'ve been angry at him for eleven days for staying. Look at him.',
+    Flight: 'You left before he finished talking. That\'s the whole secret.',
+    Charm: 'Grace is holding those hands because someone gave them to her.',
+    Grit: 'Stand here till you hear it. You can stand anything for one minute.'
+  },
+  check: {
+    name: 'Hear what Matti said',
+    vow: ['Brains', 'Charm', 'Fight'],
+    options: () => [
+      { stat: 'Charm', diff: 'Standard', label: 'Kneel by Grace and ask her what she heard', sleeper: true, extra: s => has(s, 'askedGrace') ? { n: 2, why: 'your bedside question +2' } : null },
+      { stat: 'Brains', diff: 'Hard', label: 'Read his lips through the sirens' },
+      { stat: 'Fight', diff: 'Hard', label: 'Walk up between them' }
+    ],
+    results: {
+      any: {
+        strong: { t: s => ['"Put them on in my place," Matti says to Rafa. "Don\'t tell the girl." He looks up toward the wheelhouse, at you, a younger you, and lifts his hand.', 'Grace turns to you. "You\'re the girl," she says. "I never told you. I\'m sorry. I couldn\'t say it."'], fx: s => { fx.frag(s, 'gangway'); fx.flag(s, 'graceReady'); } },
+        weak: { t: ['You hear it: "Put them on in my place. Don\'t tell the girl." He can\'t see you. Grace\'s memory doesn\'t have you in it, standing here. You\'re a ghost at your own uncle\'s side.', 'Grace squeezes her children\'s hands. "He gave them to me," she says.'], fx: s => { fx.frag(s, 'gangway'); fx.flag(s, 'graceReady'); fx.spirit(s, -1); } },
+        miss: { t: ['The sirens swell and swallow everything. Matti straightens up and walks off down the quay before you can get close. Grace doesn\'t move.'], fx: s => fx.spirit(s, -1) }
+      }
+    },
+    next: s => dreamNext(s)
+  }
+});
+
+N('twothirtyfive', {
+  scene: 'Night 11 · 2:38 a.m. · The Linnet\'s berth',
+  text: s => {
+    const p = ['The harbor clock jumps again. Two minutes. You run back to the Linnet\'s berth, and there you are in the wheelhouse, white-knuckled on the throttle, watching the sirens.',
+      'You remember this. You remember the moment your hand moved. The gangway is still full. People are still running down the quay.'];
+    const w = willing(s);
+    if (w.length) p.push('Somewhere in the crowd, ' + w.join(' and ') + (w.length > 1 ? ' are' : ' is') + ' coming toward the boat.');
+    return p;
+  },
+  voices: [
+    { stat: 'Fight', min: 6, t: 'Get in that wheelhouse and take your hand off the throttle.' },
+    { stat: 'Charm', min: 6, t: 'Call them. Call every one of them by name. They\'ll come.' }
+  ],
+  argue: 'Fight and Charm want different things. Whoever you listen to gets +1 on the next check.',
+  choices: () => [
+    { t: 'Listen to Fight.', fx: s => { s.follow = 'Fight'; }, next: 'castoff' },
+    { t: 'Listen to Charm.', fx: s => { s.follow = 'Charm'; }, next: 'castoff' }
+  ]
+});
+
+function boardText(s) {
+  const p = [];
+  if (s.woke.includes('Tomas')) p.push('Tomas runs the last few steps with flour still on his arms and jumps the gap. His father waves from the bakery door.');
+  else if (has(s, 'tomasStays')) p.push('In the bakery door, Tomas lifts a floured hand. He chose this, and he looks at peace with it.');
+  if (s.woke.includes('Ilse')) p.push('Ilse climbs aboard and sits down on the deck with her face in her hands.');
+  if (s.woke.includes('Grace')) p.push('Grace lifts her children up the gangway, and then, for the first time in her memory of this night, climbs after them.');
+  if (has(s, 'rescueShip') && s.woke.includes('IlseShip')) p.push('At the next berth, Ilse walks up the white ship\'s gangway without looking back.');
+  if (!p.length) p.push('Nobody new comes aboard.');
+  p.push('The Linnet pulls away from the quay, and the quay begins, very gently, to fade.');
+  return p;
+}
+N('castoff', {
+  scene: 'Night 11 · 2:40 a.m. · Cast off',
+  enterFx: s => { if (has(s, 'rescueShip') && !s.woke.includes('IlseShip')) s.woke.push('IlseShip'); },
+  text: () => ['Your own hand moves on the throttle. A man at the bollard lifts the stern line.'],
+  voices: [{ secret: 'castoff', t: 'Let it go the way it went. It already happened. You can\'t change it.' }],
+  check: {
+    name: 'Hold the Linnet', closed: true, vow: ['Fight', 'Grit', 'Charm'],
+    options: () => [
+      { stat: 'Fight', diff: 'Dire', label: 'Climb into the wheelhouse and take your own hand off the throttle' },
+      { stat: 'Grit', diff: 'Dire', label: 'Hold the stern line on the bollard with both hands' },
+      { stat: 'Charm', diff: 'Dire', label: 'Stand on the gangway and call the last ones aboard by name' }
+    ],
+    secretOpt: { secret: 'castoff', t: 'Let the line go. Watch it happen.', fx: s => { fx.frag(s, 'wheelhouse'); fx.spirit(s, -1); fx.flag(s, 'held', 'none'); }, reply: ['You stand on the quay and watch the man at the bollard lift the stern line and throw it aboard. It\'s Matti. He cast you off. The Linnet goes, exactly as it went.'] },
+    results: {
+      any: {
+        strong: { t: ['The Linnet waits. For one long breath the whole quay waits with her, sirens and all. Everyone who means to come aboard comes aboard.', 'Then the man at the bollard lifts the stern line off and throws it to the deck. It\'s Matti. He looks straight at you, the you on the quay, and nods. You let him cast you off.'], fx: s => { fx.frag(s, 'wheelhouse'); fx.flag(s, 'held', 'all'); } },
+        weak: { t: ['You hold her, and it costs everything you have. The line burns. The engine screams. There\'s time for one more person to cross before Matti throws the stern line aboard and the gap opens.'], fx: s => { fx.frag(s, 'wheelhouse'); fx.flag(s, 'held', 'one'); fx.spirit(s, -1); } },
+        miss: { t: ['Your hands close on nothing. The Linnet goes exactly as it went. On the bollard, Matti coils the line he just threw, and doesn\'t watch her leave.'], fx: s => { fx.frag(s, 'wheelhouse'); fx.flag(s, 'held', 'none'); } }
+      }
+    },
+    next: s => s.flags.held === 'one' && willing(s).length > 1 ? 'whoBoards' : 'boarding'
+  }
+});
+
+N('whoBoards', {
+  text: s => ['Room for one. ' + willing(s).join(' and ') + ' are both running for it.'],
+  choices: s => willing(s).map(w => ({ t: { Tomas: 'Call Tomas. Delphine is waiting.', Ilse: 'Call Ilse. Oskar and Teddy are waiting.', Grace: 'Call Grace. Femi and the children are waiting.' }[w], fx: x => fx.flag(x, 'chosen', w), next: 'boarding' }))
+});
+
+N('boarding', {
+  enterFx: s => {
+    const w = willing(s);
+    if (s.flags.held === 'all') w.forEach(x => s.woke.push(x));
+    else if (s.flags.held === 'one' && w.length) s.woke.push(s.flags.chosen || w[0]);
+  },
+  text: s => boardText(s),
+  choices: () => [{ t: 'Stand on the empty quay and wait for your name.', next: 'dawn' }]
+});
+
+N('dawn', {
+  scene: 'Night 11 · First light · The empty quay',
+  text: s => {
+    const p = ['The quay is grey and almost empty. The sun is a line on the water. You stand and listen for your name.'];
+    const pl = pull(s);
+    if (pl > 0) p.push('Something holds your ankles here. ' + (pl === 1 ? 'One thing you never said aloud' : pl + ' things you never said aloud') + ', and the dream knows each of them by weight.');
+    else p.push('Nothing holds you. Everything you carried here, you\'ve already said aloud.');
+    p.push(reliable(s, s.caller) ? 'Far away, ' + s.caller + '\'s voice: "Isa." Then again, closer.' : 'Far away, nothing. Then a snore. Bram has dozed off.');
+    return p;
+  },
+  voices: [
+    { stat: 'Charm', min: 8, t: 'Answer. Say "I\'m here" out loud.' },
+    { stat: 'Fight', min: 8, t: 'This quay belongs to the night you left. Refuse it.' },
+    { stat: 'Grit', min: 8, t: 'Hold on to your name. Just the sound of it.' },
+    { secret: 'castoff', t: 'You could stay. Nobody would have to know.' }
+  ],
+  enterFx: s => { s.with = s.caller ? [s.caller] : []; },
+  check: {
+    name: 'Hear your name',
+    vow: [],
+    options: s => {
+      const d = returnDiff(s);
+      const ex = x => x.bonds[x.caller] >= 5 ? { n: 1, why: x.caller + '\'s voice carries +1' } : null;
+      return [
+        { stat: 'Charm', diff: d, label: 'Answer the voice: "I\'m here."', extra: ex },
+        { stat: 'Grit', diff: d, label: 'Hold on to the sound of your own name', extra: ex },
+        { stat: 'Fight', diff: d, label: 'Turn your back on the quay and refuse it', extra: ex }
+      ];
+    },
+    results: {
+      any: {
+        strong: { t: s => ['"Isa." You open your eyes on sailcloth and grey light. ' + s.caller + ' is bent over you. You remember everything.'], fx: s => fx.flag(s, 'woke', 'clean') },
+        weak: { t: s => ['"Isa." You wake, and part of you stays behind on the quay for a while. Your hands are cold for an hour. ' + s.caller + ' wraps a blanket round you without asking.'], fx: s => { fx.flag(s, 'woke', 'cold'); fx.spirit(s, -1); } },
+        miss: { t: s => reliable(s, s.caller) ? [s.caller + ' says your name at first light, and at eight, and at ten. You wake at noon with the whole camp standing round you and the sun high. Delphine\'s face says she counted every hour.'] : ['Nobody says your name before the sun clears the water. When Bram wakes with a start and says it, it\'s too late. The quay is yours now.'], fx: s => { if (reliable(s, s.caller)) { fx.flag(s, 'woke', 'late'); fx.spirit(s, -2); if (s.spirit < 1) s.spirit = 1; fx.bond(s, 'Delphine', -1); } else fx.flag(s, 'woke', 'never'); } }
+      }
+    },
+    next: s => s.flags.woke === 'never' ? 'sleeper' : 'morning'
+  }
+});
+
+// ===== MORNING =====
+N('watch', {
+  scene: 'Night 11 · The net shed · Keeping watch',
+  text: s => {
+    const p = ['You sit up in the net shed with a lamp turned low. Every two hours you turn the sleepers: Tomas, Ilse, Grace, and June curled against her father\'s back with her eyes moving under the lids.',
+      'Nothing happens. At two the tide turns and the shed creaks. Counting breaths becomes a kind of rest.'];
+    if (has(s, 'juneTold')) p.push('Delphine stays up with you. Around three she says, without looking over, "I\'m glad you told me." Then she sleeps sitting up.');
+    return p;
+  },
+  voices: [
+    { stat: 'Grit', min: 10, t: 'This, you can do. Sitting up is what you\'re good at.' },
+    { stat: 'Charm', min: 10, t: 'Talk to them. They hear you.' },
+    { secret: 'castoff', t: 'Nobody is awake to hear anything. Let the night pass.' }
+  ],
+  choices: s => {
+    const c = [{ t: 'Count breaths until dawn.', fx: x => fx.spirit(x, 1), next: 'watchDawn' }];
+    if (s.secrets.castoff) {
+      c.push({ t: 'Tell the sleepers you cast off early.', fx: x => { fx.flag(x, 'toldSleepers'); }, reply: ['You say it to the three of them, quietly. Grace\'s hand tightens on the sailcloth. Somewhere, on a quay, a loudspeaker carries your voice.', 'It feels exactly as heavy. Telling the asleep is telling no one.'], next: 'watchDawn' });
+      if (has(s, 'juneTold')) c.push({ t: 'Wake Delphine and tell her you cast off early.', fx: x => { fx.tell(x, 'castoff'); fx.bond(x, 'Delphine', 2); }, reply: ['Delphine listens with her eyes closed. "I know who was running," she says. "Tomas and I were the last ones up. Your uncle pushed us." She takes your hand, the one that moved the throttle, and holds it.'], next: 'watchDawn' });
+    }
+    return c;
+  }
+});
+N('watchDawn', {
+  scene: 'Day 12 · First light · The net shed',
+  text: () => ['The sun clears the water. You kneel by June and say her name, the way Pim showed you. "June."', 'She opens her eyes, furious and relieved. "He made the bread with the seeds on," she whispers. "Grandad told the duck joke four times."'],
+  choices: () => [{ t: 'Go out to the fire.', next: 'morning' }]
+});
+
+N('morning', {
+  scene: 'Day 12 · Morning · The fire',
+  enterFx: s => { s.dreaming = false; s.with = ['Delphine', 'Oskar']; s.hour = 12; },
+  text: s => {
+    const p = [];
+    if (s.flags.path !== 'watch') p.push('You\'re awake. Your dice settle back the way they were.');
+    if (s.woke.includes('Tomas')) p.push('In the net shed, Tomas Arce sits up and asks for water in a cracked voice. Delphine drops the bread stones. She doesn\'t pick them up.');
+    if (s.woke.includes('Ilse') || s.woke.includes('IlseShip')) p.push('Ilse Lind wakes and says "Teddy" before she opens her eyes. Oskar holds her and won\'t let go, and by breakfast he wants to sail at once.');
+    if (s.woke.includes('Grace')) p.push('Grace Okonjo wakes holding Femi\'s hands. The first thing she does, before water, before anything, is find you. "Your uncle," she says. "He gave my children his place. He told me not to tell you. I\'m telling you."');
+    if (s.woke.length === 0 && s.flags.path !== 'watch') p.push('The sleepers sleep on.');
+    if (has(s, 'juneAlone')) p.push('Delphine kneels by June, who lies curled against her father\'s back. She shakes her. She says her name. June doesn\'t wake. Pim, still flushed, tells her that June asked Isa last night.');
+    return p;
+  },
+  choices: s => {
+    if (has(s, 'juneAlone')) return [
+      { t: has(s, 'junePromised') ? '"She asked me. I said yes, then I left her. I\'ll go in tonight and bring her to the boat."' : '"She asked me to call her. I said no. I\'ll go in tonight and bring her to the boat."', fx: x => { fx.bond(x, 'Delphine', -1); fx.tell(x, 'june'); }, reply: ['"She asked you," Delphine says. Not loud. She looks at you as if she\'s memorizing your face. "Then you go in tonight. And I\'ll call you. Me."'], next: 'vowroll' },
+      { t: 'Say nothing.', fx: x => fx.bond(x, 'Delphine', -3), reply: ['Delphine looks from Pim to you and reads the rest off your face. She turns back to her daughter.'], next: 'vowroll' }
+    ];
+    if (s.flags.path === 'watch') return [{ t: 'Sit down by the fire.', next: s.vow > 0 ? 'vowroll' : 'turning' }];
+    const c = [];
+    if (s.woke.includes('Tomas')) {
+      c.push({ t: 'Tell Delphine the truth: he heard the bread, and came.', fx: x => fx.bond(x, 'Delphine', 3), reply: ['Delphine laughs once, a terrible wet laugh, and turns the bread before it burns.'], next: 'vowroll' });
+    } else if (s.dreamVisits.includes('bakery')) {
+      c.push({ t: has(s, 'tomasStays') ? 'Tell her the truth: he chose to stay. "He said the bread was always for you."' : 'Tell her the truth: he heard you, and he stayed.', fx: x => { fx.bond(x, 'Delphine', 2); fx.flag(x, 'delphineGoes'); }, reply: x => has(x, 'tomasStays') ? ['Delphine turns the bread before it burns. "Every loaf," she says. "He used to say that." She stands up. "Then I\'ll go in and hear him say it."', 'For the first time in three days, Delphine is going to sleep holding her husband\'s hand.'] : ['Delphine turns the bread before it burns. "Then I\'ll tell him myself," she says. She has been afraid to go in for three days, until this morning.'], next: 'vowroll' });
+      c.push({ t: 'Soften it: "He\'s thinking about it."', fx: x => fx.flag(x, 'softened'), reply: ['She nods, and believes you. You\'ll find out later whether that was a kindness.'], next: 'vowroll' });
+      c.push({ t: 'Say what she wants: "He\'s coming."', fx: x => { fx.flag(x, 'lied'); fx.bond(x, 'Delphine', 1); }, reply: ['Delphine sings while she works. You listen to her sing, and the song stays with you all morning.'], next: 'vowroll' });
+    } else {
+      c.push({ t: '"I didn\'t reach the bakery. I\'m sorry."', fx: x => { if (has(x, 'promisedMsg') && !has(x, 'codeHeard')) { settle(x, 'Delphine', false); fx.bond(x, 'Delphine', -1); } }, reply: ['"Then tonight," Delphine says. She turns the bread.'], next: 'vowroll' });
+      c.push({ t: 'Lie: "I told him. He heard."', fx: x => { fx.flag(x, 'lied'); }, reply: ['Delphine believes you. Sooner or later a dreamer will ask Tomas whether anyone mentioned bread.'], next: 'vowroll' });
+    }
+    return c;
+  }
+});
+
+N('vowroll', {
+  text: () => ['The vow comes due here: Find out why Matti stayed. Everything you found tonight decides how much of it you can hold.'],
+  progress: {
+    name: 'Find out why Matti stayed',
+    results: {
+      strong: { t: s => ['It comes together. ' + (s.frags.includes('bread') ? 'He bought a second loaf he knew he wouldn\'t eat. ' : '') + (s.frags.includes('list') ? 'He asked Rafa to cross him off at half past two. ' : '') + (s.frags.includes('gangway') ? 'He put Grace\'s children aboard in his place and told the clerk not to tell you. ' : '') + (s.frags.includes('wheelhouse') ? 'And then he walked to the bollard and cast you off himself.' : ''), 'He chose. He chose all of it, and he chose for you not to carry it.'] },
+      weak: { t: ['It comes together, and the shape of it hurts. He chose. He chose two children he\'d never met over getting on the boat with you, and he made sure you\'d never be able to argue.', 'You understand him. It will take longer to forgive him.'] },
+      miss: { t: ['The pieces won\'t fit. In the morning light it still looks like what you told yourself for eleven days: he was stubborn, and he stayed, and you left.'] }
+    },
+    next: (r, s) => s.flags.path === 'watch' ? 'turning' : has(s, 'juneAlone') ? 'asked' : s.told.castoff ? 'aloud' : 'tell'
+  }
+});
+
+N('tell', {
+  scene: 'Day 12 · Morning · The fire',
+  text: s => [
+    'Breakfast. Delphine calls out who ate. Oskar asks about Thursday with his eyes. Pim is sitting up, pale, picking at bread.',
+    'Rule 5 has been sitting in plain sight for three days: the dream takes people carrying something they have never said aloud. You\'re carrying one. You can put it down now, to someone awake.'
+  ],
+  voices: [
+    { stat: 'Grit', min: 8, t: 'You\'ve held it long enough to prove you could.' },
+    { stat: 'Charm', min: 8, t: 'Say it to the person you trust most. You know who.' },
+    { stat: 'Flight', min: 12, t: 'Tomorrow. It\'s kept eleven days. It\'ll keep one more.' },
+    { secret: 'castoff', t: 'You don\'t need to. The dream let you go. You\'re fine.' }
+  ],
+  choices: () => [
+    { t: 'Tell Delphine.', fx: s => { fx.tell(s, 'castoff'); fx.bond(s, 'Delphine', 2); fx.flag(s, 'toldTo', 'Delphine'); }, next: 'aloud' },
+    { t: 'Tell Oskar.', fx: s => { fx.tell(s, 'castoff'); fx.bond(s, 'Oskar', 2); fx.flag(s, 'toldTo', 'Oskar'); }, next: 'aloud' },
+    { t: 'Tell Pim.', fx: s => { fx.tell(s, 'castoff'); fx.flag(s, 'toldTo', 'Pim'); }, next: 'aloud' },
+    { secret: 'castoff', t: 'Eat your bread. Say nothing.', next: 'whatsaid' }
+  ]
+});
+
+const caredFor = s => {
+  const out = [];
+  const tw = s.woke.filter(x => x !== 'IlseShip').concat(s.woke.includes('IlseShip') ? ['Ilse'] : []);
+  if (tw.length) out.push('Awake this morning: ' + tw.join(', ') + '.');
+  return out;
+};
+N('aloud', {
+  ending: true, name: 'Said Aloud',
+  text: s => [
+    s.flags.toldTo === 'Delphine' ? 'You tell Delphine at the bread stones: the sirens, the throttle, the people still running down the quay. She keeps turning the bread while you talk, so you won\'t have to watch her face. When you finish she says, "Tomas and I were the last ones up. Your uncle pushed us." Then: "Eat."'
+      : s.flags.toldTo === 'Oskar' ? 'You tell Oskar on the way to the inlet. He stops walking. "I was on the gangway with Teddy on my shoulders," he says. "One more minute and nobody makes it." He picks up his wrench. "Thursday?" "Ask me tomorrow," you say, and he laughs.'
+      : s.flags.toldTo === 'Pim' ? 'You tell Pim, holding his hot hand. "I know," he says. "I saw them running. I saw you crying the whole way out." He gives you one of his shells.'
+      : 'You said it on the island, to someone awake, before the night was over.',
+    'The quay stays the same size. You feel lighter against it. The dream has nothing of yours to hold now.'
+  ].concat(caredFor(s), [has(s, 'tomasStays') ? 'Tomas stays in his bakery by choice, and his family knows it was his choice. That changes what caring for him means.' : '', has(s, 'thursday') ? 'Thursday is two days away. You promised. You\'ll decide it awake.' : ''].filter(Boolean)),
+  growth: 'You outgrew Cast Off Early. It won\'t pay Bennies anymore, and the dream can\'t pull you by it.'
+});
+N('whatsaid', {
+  ending: true, name: 'What Did He Say?',
+  text: s => [
+    'You eat your bread. Nobody asks what you saw from the wheelhouse, because nobody knows to.',
+    'The secret pays, the way it always has: you\'re steady, you\'re useful, you\'re the pilot. You can feel the dream holding the other end of it like a stern line on a bollard.'
+  ].concat(caredFor(s), [has(s, 'lied') ? 'Delphine thinks Tomas is coming. Sooner or later, a dreamer will ask him.' : '', has(s, 'tomasStays') ? 'Tomas chose the bakery. You\'re the only one who heard him choose.' : '', 'Tonight Delphine will open the tin again, and you will need a caller.'].filter(Boolean))
+});
+N('asked', {
+  ending: true, name: 'She Asked You',
+  text: s => [
+    'There are four sleepers now. June lies against her father\'s back with her eyes moving under the lids, in a bakery that smells exactly right.',
+    'The way back exists. She can wake by boarding a boat on the dream quay at 2:40, and someone has to go in and walk her to it.',
+    s.told.june ? 'Delphine will sit up and call you herself tonight. She has stopped being afraid of the tin.' : 'Delphine doesn\'t look at you all morning. Pim does, and that\'s worse.'
+  ].concat(caredFor(s)),
+  growth: s => s.told.castoff ? 'You told your own secret. The dream can\'t pull you by it. You can go in for June lighter.' : null
+});
+N('turning', {
+  ending: true, name: 'Turning Hours',
+  text: s => [
+    'You never entered the dream. You turned the sleepers every two hours, and you said June\'s name at first light, and she woke.',
+    s.told.castoff ? 'And you said the thing you carry, to someone awake, at three in the morning. You feel lighter. The dream will feel it too.' : has(s, 'toldSleepers') ? 'You told the sleepers. Somewhere a loudspeaker carried it across a quay. That made the dream louder and left you just as heavy.' : 'The thing you carry is still yours. You carried it through a whole night, and that is all keeping watch can do.',
+    'Tea left in Delphine\'s tin: ' + s.tea + '. Tonight the choice comes round again.'
+  ],
+  growth: s => s.told.castoff ? 'You outgrew Cast Off Early.' : null
+});
+N('sleeper', {
+  ending: true, name: 'The Fourth Sleeper',
+  text: s => [
+    s.flags.woke === 'never' ? 'The sun clears the water. On the island, Bram wakes with a start and says your name, and you don\'t answer.' : 'The sun clears the water. On the island, ' + (s.caller || 'someone') + ' says your name, and says it again, and you don\'t answer. The dream had too much of you to give back.',
+    'There are four sleepers in the net shed now. Delphine turns you every two hours. Pim sits by your hand with a shell, and says your name the way he says June\'s, every morning, in case.',
+    'On the quay in Merrow, it\'s always just before 2:40. The Linnet idles. You can see yourself in the wheelhouse. You could still board, any night, if you ever decide to.'
+  ]
+});
+N('drift', {
+  ending: true, name: 'The Fourth Sleeper',
+  text: () => [
+    'You sit down by the fire for one minute, just one, and your eyes close, and nobody is beside you to say your name.',
+    'When they find you in the morning, you\'re breathing slowly, and turning toward voices, and nothing wakes you.',
+    'On the quay in Merrow, the Linnet idles with you at the wheel.'
+  ]
+});
+
+// ---------- controller ----------
+const RESULT_WORD = { strong: 'Strong hit', weak: 'Weak hit', miss: 'Miss' };
+const val = (v, s, r) => typeof v === 'function' ? v(s, r) : v;
+const DISGUISE = { castoff: st => loudest(st), june: () => 'Charm', tea: () => 'Flight' };
+function secretVoice(st, key) {
+  if (st.revealed || st.dreaming) return { stat: 'Secret', label: SECRETS[key].name.toUpperCase(), die: null };
+  const k = DISGUISE[key](st); return { stat: k, label: k.toUpperCase(), die: st.wake[k], disguised: true };
+}
+const G = {
+  log(st, line) { st.transcript.push(line); },
+  start(st) { return G.enter(st, 'fire'); },
+  enter(st, id) {
+    const n = STORY[id];
+    if (!n.ending && st.spirit <= 0 && id !== 'dawn' && id !== 'morning') return G.enter(st, st.dreaming ? 'sleeper' : 'drift');
+    st.node = id;
+    const wasDreaming = st.dreaming;
+    if (n.with) st.with = n.with.slice();
+    if (n.enterFx) n.enterFx(st);
+    const v = { id, scene: val(n.scene, st) || null, paras: [], voices: [], quiet: null, kind: null, dreaming: st.dreaming };
+    if (n.flip && !wasDreaming) v.flip = STATS.map(k => ({ stat: k, from: st.wake[k], to: st.dream[k] }));
+    if (v.scene) G.log(st, '\n== ' + v.scene + ' ==');
+    if (n.ending) {
+      st.ending = id; v.kind = 'ending'; v.name = n.name; v.paras = n.text(st);
+      v.growth = val(n.growth, st) || null;
+      v.paras.forEach(p => G.log(st, p)); G.log(st, '[ENDING: ' + n.name + ']');
+      st.view = v; return v;
+    }
+    v.paras = n.text(st);
+    v.paras.forEach(p => G.log(st, p));
+    if (v.flip) G.log(st, '[DREAM ARRANGEMENT: ' + v.flip.map(f => f.stat + ' d' + f.from + '>d' + f.to).join(', ') + ']');
+    v.voices = (n.voices || []).filter(x => x.secret ? st.secrets[x.secret] : D(st)[x.stat] >= x.min).map(x => {
+      if (x.secret) { const sv = secretVoice(st, x.secret); return { stat: sv.stat, label: sv.label, die: sv.die, secret: true, disguised: !!sv.disguised, t: x.t }; }
+      return { stat: x.stat, label: x.stat.toUpperCase(), die: D(st)[x.stat], t: x.t };
+    });
+    const q = STATS.find(k => D(st)[k] === 4);
+    if (n.quiet && q && n.quiet[q]) v.quiet = { stat: q, label: q.toUpperCase(), die: 4, t: n.quiet[q] };
+    v.voices.forEach(x => G.log(st, x.label + (x.die ? ' (d' + x.die + ')' : '') + ': ' + x.t));
+    if (v.quiet) G.log(st, v.quiet.label + ' (d4, quiet): ' + v.quiet.t);
+    if (st.dreaming && !wasDreaming && st.secrets.castoff) G.log(st, '[In the dream, secrets speak with their own names. The voice you heard as ' + loudest(st).toUpperCase() + ' was CAST OFF EARLY.]');
+    if (n.argue) v.argue = n.argue;
+    if (n.choices) { v.kind = 'choices'; v.choices = n.choices(st).map(c => ({ t: c.t, secret: c.secret || null, held: c.secret ? !!st.secrets[c.secret] : false })); }
+    else if (n.check) {
+      const c = n.check; v.kind = 'check';
+      const so = c.secretOpt && st.secrets[c.secretOpt.secret] ? c.secretOpt : null;
+      v.check = {
+        name: c.name, closed: !!c.closed,
+        options: c.options(st).map(o => Object.assign({}, o, { die: dieFor(st, o), ch: DIFF[o.diff], add: addsFor(st, o), extra: undefined })),
+        secretOpt: so ? { t: so.t, secret: so.secret } : null
+      };
+    } else if (n.progress) { v.kind = 'progress'; v.progress = { name: n.progress.name, boxes: st.vow }; }
+    st.view = v; return v;
+  },
+  _apply(st, fxFn, reply) {
+    const before = st.frags.slice(), sec = Object.assign({}, st.secrets);
+    if (fxFn) fxFn(st);
+    const out = { reply: reply || [], frags: st.frags.filter(f => !before.includes(f)), told: Object.keys(sec).filter(k => sec[k] && !st.secrets[k]), took: Object.keys(sec).filter(k => !sec[k] && st.secrets[k]) };
+    out.reply.forEach(p => G.log(st, p));
+    out.frags.forEach(f => G.log(st, '[Memory: ' + FRAGS[f].title + '] ' + FRAGS[f].t));
+    out.told.forEach(k => G.log(st, '[SECRET TOLD: ' + SECRETS[k].name + '. Outgrown; its Bennies are gone and it no longer pulls.]'));
+    out.took.forEach(k => G.log(st, '[SECRET TAKEN ON: ' + SECRETS[k].name + '. Keeping it pays Bennies. It pulls in the dream.]'));
+    return out;
+  },
+  choose(st, i) {
+    const n = STORY[st.node]; const c = n.choices(st)[i];
+    G.log(st, '> ' + c.t + (c.secret ? ' [' + SECRETS[c.secret].name + ']' : ''));
+    const held = c.secret && st.secrets[c.secret];
+    if (held) fx.keep(st, c.secret);
+    const out = G._apply(st, c.fx, null);
+    out.reply = val(c.reply, st) || []; out.reply.forEach(p => G.log(st, p));
+    out.echo = c.t; out.secret = held ? c.secret : null;
+    return { out, next: G.enter(st, val(c.next, st)) };
+  },
+  chooseSecret(st) {
+    const c = STORY[st.node].check; const f = c.secretOpt;
+    G.log(st, '> ' + f.t + ' [' + SECRETS[f.secret].name + ']');
+    fx.keep(st, f.secret);
+    const out = G._apply(st, f.fx, f.reply); out.echo = f.t; out.secret = f.secret;
+    st.follow = null;
+    st.rolls.push({ check: c.name, stat: SECRETS[f.secret].name, die: null, skipped: true });
+    return { out, next: G.enter(st, c.next(st)) };
+  },
+  roll(st, oi, rng) {
+    const c = STORY[st.node].check; const o = c.options(st)[oi]; const a = addsFor(st, o);
+    const die = dieFor(st, o);
+    const d = rollDie(die, rng, st.settings.explode); const ch = DIFF[o.diff];
+    const r = { stat: o.stat, who: o.who || null, label: o.label, diff: o.diff, die, faces: d.faces, base: d.total, adds: a.adds, why: a.why, ch,
+      c1: 1 + Math.floor(rng() * ch), c2: 1 + Math.floor(rng() * ch), bonus: 0, burned: null, spends: [], sleeper: !!o.sleeper, closed: !!c.closed, oi };
+    st.lastLabel = o.label;
+    if (o.who) st.stats.lent++;
+    r.initial = G.result(st, r);
+    return r;
+  },
+  score(r) { return (r.burned != null ? r.burned : r.base + r.adds) + r.bonus; },
+  result(st, r) { return judge(G.score(r), r.c1, r.c2, st.settings.ties); },
+  spendOptions(st, r) {
+    const o = [];
+    if (st.tokens > 0) o.push({ k: 'token', t: 'Spend an Adversity Token (+1)', n: st.tokens });
+    st.with.forEach(w => { if (PEOPLE[w] && st.bonds[w] >= 3 && !st.lent[w]) o.push({ k: 'lend:' + w, t: 'Take ' + w + '\'s token (+1, bond ' + st.bonds[w] + ')' }); });
+    if (st.strengths.includes('Night Watch') && !st.watchUsed) o.push({ k: 'watch', t: 'Night Watch (+2, once per night)' });
+    if (r.burned == null && st.momentum > r.base + r.adds + r.bonus) o.push({ k: 'burn', t: 'Burn momentum (score becomes ' + st.momentum + ')' });
+    if (st.bennies > 0) {
+      o.push({ k: 'bennyDie', t: 'Benny: reroll the d' + r.die + ', keep the better', n: st.bennies });
+      o.push({ k: 'bennyCh', t: 'Benny: reroll the higher challenge die, keep the lower', n: st.bennies });
+    }
+    return o;
+  },
+  spend(st, r, k, rng) {
+    if (k === 'token' && st.tokens > 0) { st.tokens--; st.stats.tokensSpent++; r.bonus++; r.spends.push('token +1'); }
+    else if (k.startsWith('lend:')) { const w = k.slice(5); if (!st.lent[w] && st.bonds[w] >= 3) { st.lent[w] = true; r.bonus++; r.spends.push(w + '\'s token +1'); } }
+    else if (k === 'watch' && !st.watchUsed) { st.watchUsed = true; r.bonus += 2; r.spends.push('Night Watch +2'); }
+    else if (k === 'burn' && r.burned == null) { r.burned = st.momentum; r.spends.push('burned momentum ' + st.momentum); st.momentum = 2; st.stats.burns++; }
+    else if (k === 'bennyDie' && st.bennies > 0) {
+      st.bennies--; st.stats.benniesSpent++; const d = rollDie(r.die, rng, st.settings.explode);
+      r.spends.push('Benny reroll: ' + d.faces.join('+') + (d.total > r.base ? ' (kept)' : ' (kept old ' + r.base + ')'));
+      if (d.total > r.base) { r.base = d.total; r.faces = d.faces; }
+    } else if (k === 'bennyCh' && st.bennies > 0) {
+      st.bennies--; st.stats.benniesSpent++; const v = 1 + Math.floor(rng() * r.ch);
+      const hi = r.c1 >= r.c2 ? 'c1' : 'c2'; const old = r[hi];
+      r.spends.push('Benny reroll challenge ' + old + ' to ' + v + (v < old ? ' (kept)' : ' (kept ' + old + ')'));
+      if (v < old) r[hi] = v;
+    }
+    return G.result(st, r);
+  },
+  accept(st, r) {
+    const c = STORY[st.node].check; let res = G.result(st, r); let note = null;
+    if (res === 'miss' && r.stat === 'Charm' && r.sleeper && !r.who && st.strengths.includes('Soft Voice')) { res = 'weak'; note = 'Soft Voice turns the miss into a weak hit.'; }
+    r.final = res;
+    const vowStat = c.vow.includes(r.stat) && !r.who;
+    const gain = [];
+    if (res === 'strong') { if (vowStat) { fx.mark(st, 1); gain.push('vow +1 mark'); } else { fx.mom(st, 2); gain.push('momentum +2'); } }
+    else if (res === 'weak') { fx.mom(st, 1); gain.push('momentum +1'); }
+    else { const before = st.tokens; fx.token(st); gain.push(st.tokens > before ? 'Adversity Token +1' : 'Adversity Token (at cap)'); }
+    const set = c.results[r.who ? 'any' : r.stat] || c.results[r.stat] || c.results.any;
+    const resObj = set[res];
+    const who = r.who ? r.who + '\'s ' : '';
+    G.log(st, '[CHECK ' + c.name + ' | ' + who + r.stat + ' d' + r.die + ' rolled ' + r.faces.join('+') + (r.adds ? ' +' + r.adds : '') + ' vs ' + r.diff + ' ' + r.c1 + ' & ' + r.c2 + (r.spends.length ? ' | spent: ' + r.spends.join(', ') : '') + ' | score ' + G.score(r) + ' = ' + RESULT_WORD[res].toUpperCase() + ' | ' + gain.join(', ') + ']');
+    const out = G._apply(st, resObj.fx, val(resObj.t, st));
+    out.note = note; out.gain = gain; out.result = res;
+    st.follow = null;
+    st.rolls.push({ check: c.name, stat: r.stat, who: r.who, die: r.die, faces: r.faces, adds: r.adds, diff: r.diff, c1: r.c1, c2: r.c2, initial: r.initial, final: res, spends: r.spends.slice(), score: G.score(r), dream: st.dreaming });
+    return { out, next: G.enter(st, c.next(st)) };
+  },
+  progressRoll(st, rng) {
+    const r = { progress: true, boxes: st.vow, c1: 1 + Math.floor(rng() * 10), c2: 1 + Math.floor(rng() * 10) };
+    r.final = judge(st.vow, r.c1, r.c2, st.settings.ties); return r;
+  },
+  acceptProgress(st, r) {
+    const p = STORY[st.node].progress; const ro = p.results[r.final];
+    G.log(st, '[PROGRESS ROLL ' + p.name + ' | ' + r.boxes + ' boxes vs ' + r.c1 + ' & ' + r.c2 + ' = ' + RESULT_WORD[r.final].toUpperCase() + ']');
+    st.flags.vowResult = r.final;
+    const out = G._apply(st, null, val(ro.t, st)); out.result = r.final;
+    st.rolls.push({ check: 'Vow: ' + p.name, stat: 'Progress', die: null, boxes: r.boxes, c1: r.c1, c2: r.c2, final: r.final, spends: [] });
+    return { out, next: G.enter(st, p.next(r.final, st)) };
+  }
+};
+const ENDING_NAMES = ['Said Aloud', 'What Did He Say?', 'She Asked You', 'Turning Hours', 'The Fourth Sleeper'];
+if (typeof module !== 'undefined' && module.exports) module.exports = { STORY, G, fx, newState, odds, progressOdds, dieDist, rollDie, judge, STATS, SIZES, DIFF, FRAGS, STRENGTHS, DEFAULT_DICE, DEFAULT_SETTINGS, SECRETS, PEOPLE, MIRROR, mirrorOf, pull, willing, returnDiff, callerOffers, ENDING_NAMES, D };
+</script>
+<script>{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rng = Math.random;
+const pct = x => Math.round(x * 100);
+let settings = Object.assign({}, DEFAULT_SETTINGS);
+try { const s = JSON.parse(localStorage.getItem('common-dream-rules') || 'null'); if (s) settings = Object.assign(settings, s); } catch (e) {}
+let dice = Object.assign({}, DEFAULT_DICE);
+let strengths = ['Weather Eye', 'Steady Hands'];
+let pick = null, st = null;
+const PRESETS = {
+  pilot: DEFAULT_DICE,
+  listener: { Charm: 20, Brains: 12, Grit: 10, Brawn: 8, Flight: 6, Fight: 4 },
+  stubborn: { Fight: 20, Grit: 12, Brawn: 10, Brains: 8, Charm: 6, Flight: 4 }
+};
+const feed = $('#feed'), sheet = $('#sheet');
+
+function renderSetup() {
+  $('#statRows').innerHTML = STATS.map(s => `<div class="srow" style="--vc:var(--c-${s})"><span class="sname">${s}</span><span class="scov">${STAT_COVERS[s]}</span><button class="diebtn" type="button" data-stat="${s}" aria-pressed="${pick === s}" aria-label="${s}: d${dice[s]} awake, d${MIRROR[dice[s]]} in the dream">d${dice[s]}</button><span class="dreamdie" aria-hidden="true">d${MIRROR[dice[s]]}</span></div>`).join('');
+  $('#strRows').innerHTML = Object.keys(STRENGTHS).map(k => `<button class="str" type="button" data-str="${k}" aria-pressed="${strengths.includes(k)}"><div><b>${k}</b><span>${STRENGTHS[k]}</span></div></button>`).join('');
+}
+$('#statRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-stat]'); if (!b) return;
+  const s = b.dataset.stat;
+  if (!pick) pick = s; else if (pick === s) pick = null;
+  else { const t = dice[pick]; dice[pick] = dice[s]; dice[s] = t; pick = null; }
+  renderSetup(); const nb = document.querySelector(`[data-stat="${s}"]`); if (nb) nb.focus();
+});
+document.querySelector('.presets').addEventListener('click', e => {
+  const b = e.target.closest('[data-preset]'); if (!b) return;
+  const p = b.dataset.preset;
+  if (p === 'shuffle') { const z = SIZES.slice().sort(() => Math.random() - .5); STATS.forEach((s, i) => dice[s] = z[i]); }
+  else dice = Object.assign({}, PRESETS[p]);
+  pick = null; renderSetup();
+});
+$('#strRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-str]'); if (!b) return;
+  const k = b.dataset.str;
+  if (strengths.includes(k)) strengths = strengths.filter(x => x !== k);
+  else { strengths.push(k); if (strengths.length > 2) strengths.shift(); }
+  renderSetup();
+});
+$('#beginBtn').addEventListener('click', () => {
+  if (strengths.length < 2) { $('#beginBtn').textContent = 'Pick two strengths first'; setTimeout(() => $('#beginBtn').textContent = 'Go down to the fire', 1600); return; }
+  begin();
+});
+function begin() {
+  st = newState(dice, strengths, settings);
+  document.body.classList.remove('dreaming');
+  $('#setup').hidden = true; $('#play').hidden = false; $('#restartBtn').hidden = false;
+  feed.innerHTML = '';
+  show(G.start(st));
+}
+$('#restartBtn').addEventListener('click', () => { document.body.classList.remove('dreaming'); $('#play').hidden = true; $('#setup').hidden = false; $('#restartBtn').hidden = true; renderSetup(); window.scrollTo({ top: 0 }); });
+
+function syncRules() { ['ties', 'explode', 'cap'].forEach(n => document.querySelectorAll(`input[name=${n}]`).forEach(i => i.checked = String(settings[n]) === i.value)); }
+$('#rulesBtn').addEventListener('click', () => { syncRules(); $('#rules').hidden = false; document.querySelector('#rules input:checked').focus(); });
+$('#rulesClose').addEventListener('click', () => { $('#rules').hidden = true; $('#rulesBtn').focus(); });
+$('#rules').addEventListener('click', e => { if (e.target.id === 'rules') $('#rules').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#rules').hidden = true; });
+$('#rules').addEventListener('change', e => {
+  const i = e.target; settings[i.name] = i.name === 'cap' ? Number(i.value) : i.value;
+  try { localStorage.setItem('common-dream-rules', JSON.stringify(settings)); } catch (err) {}
+  if (st) { st.settings = Object.assign({}, settings); if (st.tokens > settings.cap) st.tokens = settings.cap; renderSheet(); }
+});
+
+const pips = (n, max) => `<span class="pips" aria-label="${n} of ${max}">${'<span class="on">●</span>'.repeat(n)}${'<span class="off">●</span>'.repeat(Math.max(0, max - n))}</span>`;
+const track = (n, color) => `<div class="track" style="--tc:${color || 'var(--glass)'}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</div>`;
+function renderSheet() {
+  if (!st) return;
+  document.body.classList.toggle('dreaming', st.dreaming);
+  const open = !matchMedia('(max-width:920px)').matches;
+  const wasOpen = sheet.querySelector('details') ? sheet.querySelector('details').open : open;
+  const cap = st.settings.cap >= 99 ? '' : '/' + st.settings.cap;
+  const cur = D(st), other = st.dreaming ? st.wake : st.dream;
+  const p = pull(st);
+  sheet.innerHTML = `<div class="sh-strip"><span class="mode">${st.dreaming ? 'DREAMING · dice turned over' : 'AWAKE'}</span><span>Spirit ${pips(st.spirit, 5)}</span><span>Momentum <b>${st.momentum}</b></span><span>Tokens <b>${st.tokens}${cap}</b></span><span>Bennies ${pips(st.bennies, 3)}</span><span>Vow <b>${st.vow}/10</b></span><span>Pull <b>${p}</b></span><span>Tea <b>${st.hasTea ? 'in pocket' : st.tea + ' in tin'}</b></span></div>
+  <details class="sh-more"${wasOpen ? ' open' : ''}><summary>Isa's sheet</summary>
+  ${STATS.map(s => `<div class="sh-stat" style="--vc:var(--c-${s})"><b>${s}</b><span>d${cur[s]}${cur[s] === 4 ? ' · quietest' : ''}</span><span class="other">${st.dreaming ? 'awake' : 'dream'} d${other[s]}</span></div>`).join('')}
+  <p class="sh-h">Vow: Find out why Matti stayed</p><p class="sh-sub">Serious · 2 boxes per mark · ${st.vow} of 10</p>${track(st.vow)}
+  <p class="sh-h">Bonds</p>${Object.keys(PEOPLE).map(k => `<div class="bondrow" style="--tc:var(--c-${k})"><div class="bn"><b>${k}</b><span>${st.bonds[k]}/10${st.bonds[k] >= 3 ? ' · lends' : ''}${st.lent[k] ? ' (lent)' : ''}</span></div>${track(st.bonds[k], `var(--c-${k})`)}</div>`).join('')}
+  <p class="sh-h">Secrets · Pull ${p}</p><ul class="seclist">${Object.keys(SECRETS).filter(k => st.secrets[k] || st.told[k]).map(k => `<li class="${st.secrets[k] ? 'held' : 'told'}">${SECRETS[k].name}${st.secrets[k] ? ' · held' : ' · told'}</li>`).join('')}</ul>
+  ${st.promises.length ? `<p class="sh-h">Promises</p><ul class="seclist">${st.promises.map(x => `<li>${esc(x.to)}: ${esc(x.what)}${x.kept === true ? ' ✓' : x.kept === false ? ' ✗' : ''}</li>`).join('')}</ul>` : ''}
+  ${st.caller ? `<p class="sh-h">Caller</p><p class="sh-sub">${st.caller}${st.caller === 'Bram' && st.bonds.Bram < 4 ? ' (may doze)' : ''}</p>` : ''}
+  <p class="sh-h">Strengths</p><p class="sh-sub">${st.strengths.map(k => k + (k === 'Night Watch' && st.watchUsed ? ' (used)' : '')).join(' · ')}</p>
+  <p class="sh-h">Rules</p><p class="sh-sub">Ties: ${st.settings.ties === 'player' ? 'you win' : 'challenge wins'} · Explode: ${st.settings.explode} · Token cap: ${st.settings.cap >= 99 ? 'none' : st.settings.cap}</p>
+  </details>`;
+}
+
+const voiceHTML = (x, quiet) => `<div class="voice${quiet ? ' quiet' : ''}${x.secret ? ' secret' + (x.disguised ? '' : ' named') : ''}" style="--vc:var(--c-${x.stat})"><span class="vl">${esc(x.label)}${x.die ? `<span class="chip">d${x.die}</span>` : ''}${quiet ? ' · your quietest voice' : ''}</span><span class="vt">${esc(x.t)}</span></div>`;
+const memHTML = f => `<div class="mem"><b>MEMORY · ${esc(FRAGS[f].title.toUpperCase())}</b><p>${esc(FRAGS[f].t)}</p></div>`;
+const secHTML = (k, told) => `<div class="sec"><b>${told ? 'SECRET TOLD' : 'SECRET TAKEN ON'} · ${esc(SECRETS[k].name.toUpperCase())}</b><br>${told ? 'Outgrown. Its Bennies are gone, and it no longer pulls you in the dream.' : 'Keeping it pays Bennies. It also adds Pull in the dream.'}</div>`;
+function scrollIn(el) { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+function show(v, quietScroll) {
+  const b = document.createElement('div'); b.className = 'block';
+  let h = '';
+  if (v.scene) h += `<h2 class="scene">${esc(v.scene)}</h2>`;
+  if (v.flip) h += `<div class="flip"><b>YOUR DICE TURN OVER</b><div class="fg">${v.flip.map(f => `<div style="--vc:var(--c-${f.stat})"><span>${f.stat}</span> <em>d${f.from} → </em><span>d${f.to}</span></div>`).join('')}</div></div>`;
+  v.paras.forEach(p => h += `<p class="narr">${esc(p)}</p>`);
+  v.voices.forEach(x => h += voiceHTML(x));
+  if (v.quiet) h += voiceHTML(v.quiet, true);
+  if (v.flip && st.secrets.castoff) h += `<p class="note">In the dream, secrets speak with their own names. The voice you heard as ${esc(STATS.find(k => st.wake[k] === 20).toUpperCase())} was CAST OFF EARLY all along.</p>`;
+  if (v.argue) h += `<p class="note">${esc(v.argue)}</p>`;
+  b.innerHTML = h; feed.append(b);
+  if (v.kind === 'choices') b.append(choicesEl(v, b));
+  else if (v.kind === 'check') b.append(checkEl(v, b));
+  else if (v.kind === 'progress') b.append(progressEl(v, b));
+  else if (v.kind === 'ending') b.append(endingEl(v));
+  renderSheet();
+  if (feed.children.length > 1 && !quietScroll) scrollIn(b);
+}
+function outHTML(o) {
+  let h = '';
+  if (o.echo) h += `<p class="echo">${esc(o.echo)}${o.secret ? `<span class="tag">${esc(SECRETS[o.secret].name)} · Benny</span>` : ''}</p>`;
+  if (o.note) h += `<p class="gain">${esc(o.note)}</p>`;
+  (o.reply || []).forEach(p => h += `<p class="narr">${esc(p)}</p>`);
+  (o.frags || []).forEach(f => h += memHTML(f));
+  (o.took || []).forEach(k => h += secHTML(k, false));
+  (o.told || []).forEach(k => h += secHTML(k, true));
+  return h;
+}
+function afterOut(block, o, next) {
+  const d = document.createElement('div'); d.innerHTML = outHTML(o); block.append(d);
+  show(next, true);
+  scrollIn(d.textContent.trim() ? d : feed.lastElementChild);
+}
+function choicesEl(v, block) {
+  const d = document.createElement('div'); d.className = 'choices';
+  d.innerHTML = v.choices.map((c, i) => `<button class="cbtn${c.secret ? ' secret' : ''}" type="button" data-i="${i}">${esc(c.t)}${c.secret ? `<span class="tag">${esc(SECRETS[c.secret].name)}${c.held ? ' · Benny' : ''}</span>` : ''}</button>`).join('');
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    d.remove(); const r = G.choose(st, Number(b.dataset.i)); afterOut(block, r.out, r.next);
+  });
+  return d;
+}
+const barHTML = o => `<span class="bar" aria-hidden="true"><i class="s" style="width:${o.strong * 100}%"></i><i class="w" style="width:${o.weak * 100}%"></i><i class="m" style="width:${o.miss * 100}%"></i></span><span class="pc">Strong ${pct(o.strong)}% · Weak ${pct(o.weak)}% · Miss ${pct(o.miss)}%</span>`;
+function checkEl(v, block) {
+  const c = v.check; const d = document.createElement('div');
+  d.className = 'check' + (c.closed ? ' closed' : '');
+  d.innerHTML = `<span class="ck-kind">${c.closed ? 'CLOSED CHECK · ONE CHANCE' : 'MARKED CHECK'}${st.dreaming ? ' · DREAM DICE' : ''}</span><h3>${esc(c.name)}</h3><div class="opts">${c.options.map((o, i) => {
+    const od = odds(o.die, o.add.adds, o.ch, st.settings);
+    const col = o.who ? `var(--c-${o.who})` : `var(--c-${o.stat})`;
+    return `<button class="opt" type="button" data-i="${i}" style="--vc:${col}"><span class="otop"><span class="sn">${o.who ? esc(o.who.toUpperCase()) + '\'S ' : ''}${o.stat.toUpperCase()}</span><span class="chip" style="color:var(--vc)">d${o.die}</span><span class="vs">${o.diff} · 2d${o.ch}</span>${o.add.adds ? `<span class="add" title="${esc(o.add.why.join(', '))}">+${o.add.adds}</span>` : ''}</span><span class="olab">${esc(o.label)}</span>${barHTML(od)}</button>`;
+  }).join('')}${c.secretOpt ? `<button class="opt secretopt" type="button" data-secret="1" style="--vc:var(--c-Secret)"><span class="otop"><span class="sn">${esc(SECRETS[c.secretOpt.secret].name.toUpperCase())} · SECRET</span><span class="vs">no roll</span></span><span class="olab">${esc(c.secretOpt.t)}</span><span class="pc">Costs you something and pays a Benny.</span></button>` : ''}</div><div class="rollbox"></div>`;
+  d.querySelector('.opts').addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b || b.disabled) return;
+    d.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x !== b) x.hidden = true; });
+    b.classList.add('picked');
+    if (b.dataset.secret) { const r = G.chooseSecret(st); afterOut(block, r.out, r.next); return; }
+    const r = G.roll(st, Number(b.dataset.i), rng);
+    animateRoll(d.querySelector('.rollbox'), r, () => spendUI(d.querySelector('.rollbox'), r, block));
+  });
+  return d;
+}
+function diceHTML(r) {
+  const score = G.score(r);
+  const parts = r.burned != null ? `momentum ${r.burned}` : r.faces.join(' + ') + (r.adds ? ` + ${r.adds}` : '');
+  const col = r.who ? `var(--c-${r.who})` : `var(--c-${r.stat})`;
+  return `<div class="dice" style="--vc:${col}"><div class="die you"><small>${r.who ? esc(r.who) + '\'s ' : ''}${r.stat} d${r.die}${r.faces.length > 1 && r.burned == null ? ' · exploded' : ''}</small><b>${score}</b><em>${parts}${r.bonus ? ` + ${r.bonus}` : ''}</em></div><span class="vsw">vs</span><div class="die"><small>d${r.ch}</small><b>${r.c1}</b></div><div class="die"><small>d${r.ch}</small><b>${r.c2}</b></div></div>`;
+}
+function animateRoll(box, r, done) {
+  if (reduce) { done(); return; }
+  box.innerHTML = `<div class="roll">${diceHTML(r)}</div>`;
+  const bs = box.querySelectorAll('.die b'); let n = 0;
+  const t = setInterval(() => {
+    bs[0].textContent = 1 + Math.floor(Math.random() * r.die); bs[1].textContent = 1 + Math.floor(Math.random() * r.ch); bs[2].textContent = 1 + Math.floor(Math.random() * r.ch);
+    if (++n > 9) { clearInterval(t); done(); }
+  }, 60);
+}
+function spendUI(box, r, block) {
+  const res = G.result(st, r); const opts = G.spendOptions(st, r);
+  box.innerHTML = `<div class="roll">${diceHTML(r)}<div class="res ${res}">${RESULT_WORD[res]}</div>${r.why.length ? `<p class="why">Adds: ${esc(r.why.join(', '))}${r.adds < r.why.length ? ' (cap +3)' : ''}</p>` : ''}${r.spends.length ? `<p class="why">Spent: ${esc(r.spends.join(', '))}</p>` : ''}${opts.length && res !== 'strong' ? `<div class="spends">${opts.map(o => `<button class="sbtn" type="button" data-k="${esc(o.k)}">${esc(o.t)}${o.n != null ? `<span class="pv">${o.n} left</span>` : ''}</button>`).join('')}</div>` : ''}<button class="lock" type="button">Lock it in</button></div>`;
+  box.querySelectorAll('.sbtn').forEach(b => b.addEventListener('click', () => { G.spend(st, r, b.dataset.k, rng); renderSheet(); spendUI(box, r, block); }));
+  box.querySelector('.lock').addEventListener('click', () => {
+    box.querySelector('.lock').remove(); const sp = box.querySelector('.spends'); if (sp) sp.remove();
+    const out = G.accept(st, r);
+    const g = document.createElement('p'); g.className = 'gain'; g.textContent = out.out.gain.join(' · '); box.append(g);
+    afterOut(block, out.out, out.next);
+  });
+}
+function progressEl(v, block) {
+  const d = document.createElement('div'); d.className = 'check'; d.style.setProperty('--vc', 'var(--c-Progress)');
+  const p = v.progress; const od = progressOdds(p.boxes, st.settings);
+  d.innerHTML = `<span class="ck-kind" style="color:var(--glass)">PROGRESS ROLL · VOW</span><h3>${esc(p.name)}</h3><div class="boxes">${Array.from({ length: 10 }, (_, i) => `<i class="${i < p.boxes ? 'f' : ''}"></i>`).join('')}</div><p class="why">Two challenge dice (2d10) against ${p.boxes} filled boxes. Tokens, momentum and Bennies can't touch this roll.</p>${barHTML(od)}<div style="margin-top:12px"><button class="lock" type="button">Roll against ${p.boxes}</button></div><div class="rollbox"></div>`;
+  d.querySelector('.lock').addEventListener('click', e => {
+    e.target.remove(); const r = G.progressRoll(st, rng);
+    const box = d.querySelector('.rollbox');
+    box.innerHTML = `<div class="roll"><div class="dice"><div class="die you" style="--vc:var(--glass)"><small>Progress</small><b>${r.boxes}</b><em>filled boxes</em></div><span class="vsw">vs</span><div class="die"><small>d10</small><b>${r.c1}</b></div><div class="die"><small>d10</small><b>${r.c2}</b></div></div><div class="res ${r.final}">${RESULT_WORD[r.final]}</div><button class="lock" type="button">Continue</button></div>`;
+    box.querySelector('.lock').addEventListener('click', ev => { ev.target.remove(); const out = G.acceptProgress(st, r); afterOut(block, out.out, out.next); });
+  });
+  return d;
+}
+function rollRows() {
+  return st.rolls.map(x => x.skipped ? `<tr><td data-l="Check">${esc(x.check)}</td><td data-l="Stat">${esc(x.stat)}</td><td data-l="Roll">none</td><td data-l="Spent"></td><td data-l="Result">kept the secret</td></tr>`
+    : `<tr><td data-l="Check">${esc(x.check)}${x.dream ? ' <span class="pc">(dream)</span>' : ''}</td><td data-l="Stat">${x.die ? `${x.who ? esc(x.who) + '\'s ' : ''}${x.stat} d${x.die}` : 'Progress'}</td><td data-l="Roll">${x.die ? `${x.faces.join('+')}${x.adds ? '+' + x.adds : ''} → ${x.score} vs ${x.c1}, ${x.c2} (${x.diff})` : `${x.boxes} vs ${x.c1}, ${x.c2}`}</td><td data-l="Spent">${esc((x.spends || []).join(', '))}</td><td data-l="Result" class="r-${x.final}">${RESULT_WORD[x.final]}${x.initial && x.initial !== x.final ? ` <span class="pc">(rolled ${RESULT_WORD[x.initial].toLowerCase()})</span>` : ''}</td></tr>`).join('');
+}
+function woken() { return st.woke.map(w => w === 'IlseShip' ? 'Ilse (white ship)' : w); }
+function logText() {
+  const s = st.stats;
+  return ['THE COMMON DREAM · NIGHT ELEVEN · playtest log',
+    'Rules: ties ' + st.settings.ties + ', explode ' + st.settings.explode + ', token cap ' + (st.settings.cap >= 99 ? 'none' : st.settings.cap),
+    'Awake: ' + STATS.map(k => k + ' d' + st.wake[k]).join(', '),
+    'Dream: ' + STATS.map(k => k + ' d' + st.dream[k]).join(', '),
+    'Strengths: ' + st.strengths.join(', '),
+    'Ending: ' + STORY[st.ending].name,
+    'Secret lines chosen ' + s.secretChoices + 'x · Bennies earned ' + s.benniesEarned + ', spent ' + s.benniesSpent + ', lost to telling ' + s.benniesLost + ' · Tokens earned ' + s.tokensEarned + ', spent ' + s.tokensSpent + ' · Momentum burns ' + s.burns + ' · Islander dice rolled ' + s.lent,
+    'Vow ' + st.vow + '/10' + (st.flags.vowResult ? ' (' + st.flags.vowResult + ')' : '') + ' · Spirit ' + st.spirit + '/5 · Pull at end ' + pull(st) + ' · Caller ' + (st.caller || 'none') + ' · Woke: ' + (woken().join(', ') || 'nobody'),
+    'Bonds: ' + Object.keys(st.bonds).map(k => k + ' ' + st.bonds[k]).join(', '),
+    'Secrets: ' + Object.keys(SECRETS).filter(k => st.secrets[k] || st.told[k]).map(k => SECRETS[k].name + (st.secrets[k] ? ' (held)' : ' (told)')).join(', '),
+    'Promises: ' + (st.promises.map(p => p.to + ': ' + p.what + (p.kept === true ? ' [kept]' : p.kept === false ? ' [broken]' : ' [open]')).join('; ') || 'none'),
+    '', st.transcript.join('\n')].join('\n');
+}
+function endingEl(v) {
+  const d = document.createElement('div'); d.className = 'ending'; const s = st.stats;
+  d.innerHTML = `<span class="ek">MORNING · ENDING OF THE SLICE</span><h3>${esc(v.name)}</h3>${v.growth ? `<p class="growth">${esc(v.growth)}</p>` : ''}
+  <div class="stats"><span>Woke: ${esc(woken().join(', ') || 'nobody')}</span><span>Vow ${st.vow}/10${st.flags.vowResult ? ' (' + RESULT_WORD[st.flags.vowResult].toLowerCase() + ')' : ''}</span><span>Memories ${st.frags.length}/4</span><span>Secret lines ${s.secretChoices}×</span><span>Bennies ${s.benniesEarned} earned, ${s.benniesSpent} spent, ${s.benniesLost} lost</span><span>Tokens ${s.tokensEarned} earned, ${s.tokensSpent} spent</span><span>Pull ${pull(st)}</span></div>
+  <table class="sum"><thead><tr><th>Check</th><th>Stat</th><th>Roll</th><th>Spent</th><th>Result</th></tr></thead><tbody>${rollRows()}</tbody></table>
+  <p class="pc">Five endings exist in this slice: Said Aloud, What Did He Say?, She Asked You, Turning Hours, and The Fourth Sleeper.</p>
+  <div class="ebtns"><button class="lock" type="button" data-a="copy">Copy playtest log</button><button class="pbtn" type="button" data-a="again">Play again, same Isa</button><button class="pbtn" type="button" data-a="new">Rearrange Isa</button><button class="pbtn" type="button" data-a="rules">Change rules</button></div><div class="copybox"></div>`;
+  d.querySelector('.ebtns').addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'copy') {
+      const txt = logText();
+      const fallback = () => { const box = d.querySelector('.copybox'); box.innerHTML = '<p class="pc">Copy is blocked here. Select the text below and copy it.</p><textarea class="copy" readonly></textarea>'; const ta = box.querySelector('textarea'); ta.value = txt; ta.focus(); ta.select(); };
+      try { navigator.clipboard.writeText(txt).then(() => { b.textContent = 'Copied'; }, fallback); } catch (err) { fallback(); }
+    } else if (a === 'again') { window.scrollTo({ top: 0 }); begin(); }
+    else if (a === 'new') $('#restartBtn').click();
+    else if (a === 'rules') $('#rulesBtn').click();
+  });
+  return d;
+}
+renderSetup();
+}
+</script>
+</body>
+</html>
