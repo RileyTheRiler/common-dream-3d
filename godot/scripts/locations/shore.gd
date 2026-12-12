@@ -190,13 +190,13 @@ func _quay() -> void:
 		box(self,Vector3(0,0.08*i,5.55+i*0.34),Vector3(2.72,0.15,0.35),Color("#685959"))
 	limits.position.x = -3.22
 	if location == "quay":
-		destination = Vector3(-0.85,0,-2.4)
+		destination = Vector3(-0.4,0,1.8)
 	if location == "dawn":
 		destination = Vector3(0.63,0,-1)
 
 	if location == "quay":
-		_extra(Vector3(-0.85,0,-3.48),false,"Ilse").rotation.y = 0
-		obstacles.append(Rect2(-1.3,-3.98,0.9,1))
+		_extra(Vector3(-0.85,0,0.7),false,"Ilse").rotation.y = 0
+		obstacles.append(Rect2(-1.3,0.2,0.9,1))
 	if not morning:
 		for i in 35:
 			var x := random.randf_range(-2.42,0.91)
@@ -208,8 +208,11 @@ const CAST := {
 	"Delphine":"res://assets/characters/delphine/delphine_rigged_v1.glb",
 	"Bram":"res://assets/characters/bram/bram_rigged_v1.glb",
 	"Rafa":"res://assets/characters/rafa/rafa_rigged_v1.glb",
-	"Oskar":"res://assets/characters/oskar/oskar_rigged_v1.glb"
+	"Oskar":"res://assets/characters/oskar/oskar_rigged_v1.glb",
+	"Ilse":"res://assets/characters/crowd/ilse_v1.glb"
 }
+# Anonymous islanders repainted from the cast rigs (tools/chars/make_variant.py).
+const CROWD := ["a","b","c","d","e","f"]
 
 func _islander(person: Node3D, role: String, seated: bool) -> void:
 	var scene := load(CAST[role]) as PackedScene
@@ -240,45 +243,15 @@ func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	if role in CAST:
 		_islander(person,role,seated)
 		return person
-	var palette: Array = ["334452","cb956c","773b21"] if role == "Ilse" else [
-		["315855","654639","62455a","93593b","968260"][random.randi_range(0,4)],
-		["965438","c78a63","674132"][random.randi_range(0,2)],
-		["352729","694133","998675"][random.randi_range(0,2)]]
-	var coat := Color(palette[0])
-	var skin := Color(palette[1])
-	var hair := Color(palette[2])
-	var hip := 0.49 if seated else 0.85
+	var model := (load("res://assets/characters/crowd/crowd_%s_v1.glb" % CROWD[random.randi_range(0,CROWD.size()-1)]) as PackedScene).instantiate() as Node3D
+	person.add_child(model)
 	if seated:
-		rod(person, Vector3(-0.38,0.2,0),Vector3(0.38,0.2,0),0.2,WOOD)
-	var body := group(person,Vector3.UP*hip)
-	post(body,Vector3(0,0.21,0),0.205,0.57,coat,0.23).scale.z = 0.76
-	round_piece(body,Vector3(0,0.47,0),Vector3(0.51,0.2,0.35),coat)
-	post(body,Vector3(0,0.1,0),0.219,0.06,DARK).scale.z = 0.78
-	post(body,Vector3(0,0.56,0),0.082,0.18,skin)
-	var head := group(body,Vector3(0,0.72,0.04))
-	round_piece(head,Vector3.ZERO,Vector3(0.274,0.352,0.3),skin)
-	round_piece(head,Vector3(0,0.088,-0.035),Vector3(0.324,0.266,0.334),hair)
-	round_piece(head,Vector3(0,-0.014,0.14),Vector3(0.046,0.08,0.052),skin)
-	for side in [-1,1]:
-		round_piece(head,Vector3(side*0.055,0.012,0.139),Vector3(0.039,0.014,0.013),DARK)
-		round_piece(head,Vector3(side*0.126,0.02,-0.03),Vector3(0.084,0.24 if role=="Ilse" else 0.16,0.23),hair)
-		rod(body,Vector3(side*0.12,0.54,0.11),Vector3(0,0.36,0.18),0.031,coat.lightened(0.24))
-		var knee := Vector3(0.122*side,0.42,0.38 if seated else 0.03)
-		rod(person,Vector3(0.11*side,hip,0),knee,0.096,DARK)
-		rod(person,knee,knee+Vector3(0,-0.34,0.04),0.083,DARK)
-		round_piece(person,knee+Vector3(0,-0.35,0.1),Vector3(0.18,0.135,0.29),WOOD)
-		var arm := group(body,Vector3(0.225*side,0.45,0))
-		rod(arm,Vector3.ZERO,Vector3(0,-0.29,0.035),0.083,coat)
-		rod(arm,Vector3(0,-0.29,0.035),Vector3(0,-0.5,0.19),0.061,skin)
-		round_piece(arm,Vector3(0,-0.51,0.2),Vector3(0.113,0.15,0.12),skin)
-		if side == 1 and role != "":
-			var gesture := arm.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-			gesture.tween_property(arm,"rotation:x",-0.69,1.3)
-			gesture.tween_property(arm,"rotation:x",-0.05,2.1)
-	var sway := body.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	var period := random.randf_range(1.4,2.3)
-	sway.tween_property(body,"rotation:x",0.064,period)
-	sway.tween_property(body,"rotation:x",-0.015,period)
+		model.position.y = -0.38
+		rod(person,Vector3(-0.38,0.21,0),Vector3(0.38,0.21,0),0.21,WOOD)
+	var animation := model.find_child("AnimationPlayer",true,false) as AnimationPlayer
+	var clip := "sit" if seated else ("talk" if random.randf() < 0.35 else "idle")
+	animation.play(clip,-1,random.randf_range(0.82,1.08))
+	animation.seek(random.randf_range(0,2.5),true)
 	return person
 
 
