@@ -155,7 +155,7 @@
       "with": ["June"],
       "text": [
         "As people stand, June falls into step beside you. She's fifteen and walks like she's late for something.",
-        "\"Pim calls me back. Every morning. Did you know that?\" She doesn't wait. \"He's burning up tonight and he won't wake for anything. Will you sit with me and say my name at first light?\"",
+        "\"Pim calls me back. Your Pim. Every morning. Did you know that?\" She doesn't wait. \"He's burning up tonight and he won't wake for anything. Will you sit with me and say my name at first light?\"",
         "\"I sit in Dad's bakery. He's making bread with Grandad. He's happy.\" Her jaw sets. \"Don't tell my mum.\""
       ],
       "voices": [
@@ -167,7 +167,7 @@
       "quiet": {
         "Brains": "June said \"say my name.\" She knows exactly how the waking works.",
         "Brawn": "June is shivering, and the night is warm.",
-        "Fight": "Someone should have told Delphine three nights ago.",
+        "Fight": "Someone should have told Delphine two nights ago.",
         "Flight": "You could say maybe and be gone before she argues.",
         "Charm": "She asked you to be there. That's all she asked.",
         "Grit": "Sitting up till dawn is the one thing you can always do."
@@ -175,7 +175,7 @@
       "choices": [
         {"secret": "june", "t": "\"I'll call you. I won't tell her.\"", "fx": [["take", "june"], ["flag", "junePromised"], ["promise", "June", "call her at first light"], ["bond", "June", 2]], "reply": ["June lets out a breath she's been holding since supper. \"Okay. Okay. Thank you.\" She goes off toward the spring without the water jug.", "Now you carry her secret too."], "next": "seven"},
         {"t": "\"I can't promise you that.\"", "fx": [["bond", "June", -1]], "reply": ["\"Fine,\" June says. \"Pim's not that sick.\" She walks faster, and you let her."], "next": "seven"},
-        {"t": "\"Tell your mum, and I'll sit with you.\"", "fx": [["bond", "June", -1], ["flag", "juneTold"]], "reply": ["\"She'd stop me.\" June looks at you as if you'd changed sides. \"Forget I asked.\""], "next": "seven"}
+        {"t": "\"Tell your mum, and I'll sit with you.\"", "fx": [["bond", "June", -1], ["flag", "juneTold"]], "reply": ["\"She'd stop me.\" June looks at you as if you'd changed sides. Then her jaw sets. \"Fine. I'll tell her. Then she can be the one who sits up.\""], "next": "seven"}
       ]
     },
     "seven": {
@@ -198,7 +198,8 @@
       "text": [
         "Three bodies lie on sailcloth under the nets. Tomas, Ilse, Grace. They breathe, swallow water from a cloth and turn toward voices, and nothing wakes them. Somebody has to turn each of them every two hours.",
         "Delphine sits a hand's width from Tomas. She sleeps there too, close enough to hear him and far enough to never touch his hand by accident.",
-        {"if": "has('junePromised')", "t": "June's blanket lies folded at her father's feet. Folded very neatly, for a girl who never folds anything."}
+        {"if": "has('junePromised')", "t": "June's blanket lies folded at her father's feet. Folded very neatly, for a girl who never folds anything."},
+        {"if": "has('juneTold')", "t": "Delphine's eyes are red at the rims. \"June told me where she goes at night,\" she says before you can speak. \"She said you made her.\" She doesn't say whether that's a thank-you."}
       ],
       "voices": [
         {"stat": "Brawn", "min": 8, "t": "Grace has been on her back too long. You can see it in her hands."},
@@ -342,7 +343,7 @@
       "text": [
         "Rafa Moss kept the harbor's boarding list at the foot of the gangway. She still keeps it, in an oilskin, and tonight she's drying it by her fire one page at a time, pegged to a string like washing.",
         "Wildflowers lie pressed between the blank pages at the back. Page 3 stays folded in her lap.",
-        "\"Your uncle was on page 3,\" she says without looking up. \"Ask me what happened, or don't. I'll sit up and call you tonight either way, if you leave that page alone.\""
+        "\"Your uncle was on page 3,\" she says without looking up. \"Ask me what happened, or don't. Either way, leave that page alone and I'll sit up and call you tonight.\""
       ],
       "voices": [
         {"stat": "Brains", "min": 8, "t": "Page 3 is folded once. Through the fold you can see the ink bleeding through."},
@@ -527,7 +528,7 @@
     "pim": {
       "scene": "Day 11 · 9:00 p.m. · Pim's bedroll",
       "text": [
-        "Pim is twelve and hot to the touch. He has a shell in each fist. \"They sound like Merrow,\" he tells you, eyes closed. \"Listen.\"",
+        "Pim, your brother, is twelve and hot to the touch. He has a shell in each fist. \"They sound like Merrow,\" he tells you, eyes closed. \"Listen.\"",
         "You listen. It sounds like the sea, which is what Merrow sounded like too.",
         "\"June goes every night,\" he whispers. \"I call her back. I'm good at it. I say her name like this.\" He says it. \"Somebody has to do it tomorrow.\""
       ],
@@ -609,7 +610,7 @@
         {"prefix": "Over the harbor loudspeakers, between sirens, come voices from the net shed: ", "sep": " ", "suffix": " The people on the quay stop and listen.", "parts": [
           {"if": "has('codeHeard')", "t": "\"Delphine says the bread's burning.\""},
           {"if": "has('truthTomas')", "t": "\"Grace fell asleep this morning. The boat runs. We don't know what to do.\""},
-          {"if": "has('comfortTomas')", "t": "\"We're all well here, old friend. Rest easy.\""},
+          {"if": "has('comfortTomas')", "t": {"if": "flag('bedsideAt') == 'Tomas'", "t": "\"We're all right here. Rest.\"", "else": "\"We're all well here, old friend. Rest easy.\""}},
           {"if": "has('truthIlse')", "t": "\"Teddy asks for you every night.\""},
           {"if": "has('rescueShip')", "t": "\"A rescue ship is coming. Rest.\""},
           {"if": "has('askedGrace')", "t": "\"Grace. Did Matti choose to stay?\""},
@@ -652,7 +653,7 @@
       "text": [
         "The bakery is warm and lit and smells exactly right. Tomas shapes loaves beside an old man with floury forearms: his father, who died years before the war and is made from Tomas's memory. The old man tells a joke about a baker and a duck. Tomas laughs as if he's never heard it.",
         "\"Isa,\" Tomas says. \"You're the one who left early.\" He says it mildly, the way he'd say the weather.",
-        {"if": "has('comfortTomas')", "t": "\"Bram says everyone's well. He says the bread's good. So I'm not needed, am I.\" He smiles at his father."},
+        {"if": "has('comfortTomas')", "t": {"if": "flag('bedsideAt') == 'Tomas'", "t": "\"Somebody on the loudspeakers says we're all right here. So I'm not needed, am I.\" He smiles at his father.", "else": "\"Bram says everyone's well. He says the bread's good. So I'm not needed, am I.\" He smiles at his father."}},
         {"if": "has('codeHeard')", "t": "His hands slow on the dough. \"Somebody said the bread was burning. On the loudspeakers. I keep thinking about it.\""},
         "June sits on a flour sack in the corner, swinging her feet, watching her father the way you'd watch a fire."
       ],
@@ -904,7 +905,7 @@
       "text": [
         "You sit up in the net shed with a lamp turned low. Every two hours you turn the sleepers: Tomas, Ilse, Grace, and June curled against her father's back with her eyes moving under the lids.",
         "Nothing happens. At two the tide turns and the shed creaks. Counting breaths becomes a kind of rest.",
-        {"if": "has('juneTold')", "t": "Delphine stays up with you. Around three she says, without looking over, \"I'm glad you told me.\" Then she sleeps sitting up."}
+        {"if": "has('juneTold')", "t": {"if": "told('june')", "t": "Delphine stays up with you. Around three she says, without looking over, \"I'm glad you told me.\" Then she sleeps sitting up.", "else": "Delphine stays up with you. Around three she says, without looking over, \"I'm glad she told me. I'm glad you made her.\" Then she sleeps sitting up."}}
       ],
       "voices": [
         {"stat": "Grit", "min": 10, "t": "This, you can do. Sitting up is what you're good at."},
@@ -932,6 +933,7 @@
       "enter": [["set", "dreaming", false], ["set", "with", ["Delphine", "Oskar"]], ["set", "hour", 12]],
       "text": [
         {"if": "flag('path') != 'watch'", "t": "You're awake. Your dice settle back the way they were."},
+        {"if": "flag('path') == 'watch'", "t": "You come out of the shed into full daylight. Behind you the sleepers sleep on. June walks to the fire beside you, yawning, and takes half your bread without asking."},
         {"if": "'Tomas' in woke", "t": "In the net shed, Tomas Arce sits up and asks for water in a cracked voice. Delphine drops the bread stones. She doesn't pick them up."},
         {"if": "'Ilse' in woke or 'IlseShip' in woke", "t": "Ilse Lind wakes and says \"Teddy\" before she opens her eyes. Oskar holds her and won't let go, and by breakfast he wants to sail at once."},
         {"if": "'Grace' in woke", "t": "Grace Okonjo wakes holding Femi's hands. The first thing she does, before water, before anything, is find you. \"Your uncle,\" she says. \"He gave my children his place. He told me not to tell you. I'm telling you.\""},
@@ -947,7 +949,7 @@
           {"t": "Sit down by the fire.", "next": {"if": "vow > 0", "then": "vowroll", "else": "turning"}}
         ]},
         {"choices": [
-          {"if": "'Tomas' in woke", "t": "Tell Delphine the truth: he heard the bread, and came.", "fx": [["bond", "Delphine", 3]], "reply": ["Delphine laughs once, a terrible wet laugh, and turns the bread before it burns."], "next": "vowroll"},
+          {"if": "'Tomas' in woke", "t": {"if": "has('knowsCode')", "t": "Tell Delphine the truth: he heard the bread, and came.", "else": "Tell Delphine the truth: he asked for you, and came."}, "fx": [["bond", "Delphine", 3]], "reply": ["Delphine laughs once, a terrible wet laugh, and turns the bread before it burns."], "next": "vowroll"},
           {"if": "not ('Tomas' in woke) and 'bakery' in dreamVisits", "t": {"if": "has('tomasStays')", "t": "Tell her the truth: he chose to stay. \"He said the bread was always for you.\"", "else": "Tell her the truth: he heard you, and he stayed."}, "fx": [["bond", "Delphine", 2], ["flag", "delphineGoes"]], "reply": [{"if": "has('tomasStays')", "t": "Delphine turns the bread before it burns. \"Every loaf,\" she says. \"He used to say that.\" She stands up. \"Then I'll go in and hear him say it.\"", "else": "Delphine turns the bread before it burns. \"Then I'll tell him myself,\" she says. She has been afraid to go in for three days, until this morning."}, {"if": "has('tomasStays')", "t": "For the first time in three days, Delphine is going to sleep holding her husband's hand."}], "next": "vowroll"},
           {"if": "not ('Tomas' in woke) and 'bakery' in dreamVisits", "t": "Soften it: \"He's thinking about it.\"", "fx": [["flag", "softened"]], "reply": ["She nods, and believes you. You'll find out later whether that was a kindness."], "next": "vowroll"},
           {"if": "not ('Tomas' in woke) and 'bakery' in dreamVisits", "t": "Say what she wants: \"He's coming.\"", "fx": [["flag", "lied"], ["bond", "Delphine", 1]], "reply": ["Delphine sings while she works. You listen to her sing, and the song stays with you all morning."], "next": "vowroll"},
