@@ -1,0 +1,165 @@
+{
+  "start_node": "broadcast",
+  "continues": ["aloud", "whatsaid", "asked", "turning"],
+  "collapse": {"at_or_below": 0, "awake": "broken_vote", "dreaming": "broken_vote", "exempt": ["broadcast", "bedside", "hall", "page", "cliff", "firelight", "pale_shore", "shells", "watch"]},
+  "nodes": {
+    "broadcast": {
+      "scene": "Day 12 · The radio",
+      "with": ["Rafa", "Oskar"],
+      "enter": [["set", "dreaming", false], ["set", "caller", null], ["set", "lent", {}]],
+      "text": [
+        "The radio says it twice. “The harbor is open. Families may return.” The woman draws out the first syllable of harbor the way your aunt used to.",
+        "Oskar starts counting tins. Rafa turns the dial a fraction and the woman vanishes. “Same words as the night they took Merrow.”",
+        {"if": "has('thursday')", "t": "Oskar puts a tin in your hand. “Thursday, Isa. You said.”"}
+      ],
+      "choices": [
+        {"t": "Take the radio to Bram at the bedsides.", "fx": [["flag", "broadcast_heard"], ["spirit", 1]], "next": "bedside"},
+        {"t": "Stay up with Rafa for a reply from the coast.", "fx": [["bond", "Rafa", 1], ["spirit", -1]], "next": "bedside"}
+      ]
+    },
+    "bedside": {
+      "scene": "Day 12 · The net shed",
+      "text": [
+        {"if": "has('broadcast_heard')", "t": "Bram repeats the message into each waiting ear. At the word return, a hand closes on his sleeve.", "else": "By supper you know how long the silence lasts between broadcasts. Forty seconds. Nobody answers Rafa."},
+        "Femi's daughter has buttoned her brother into her coat with her. Two heads at the collar. Femi says he used to have a whole classroom that quiet, once a year, on the morning of the exam."
+      ],
+      "choices": [
+        {"if": "flag('night_eleven_ending') == 'asked' and told('june')", "t": "Take Delphine up on her offer. Look for June.", "fx": [["set", "caller", "Delphine"]], "next": "hall"},
+        {"t": "Ask Femi to call you back from the school.", "fx": [["set", "caller", "Femi"]], "next": "hall"},
+        {"t": "Give Rafa your hand. “Call me when the tide turns.”", "fx": [["set", "caller", "Rafa"]], "next": "hall"}
+      ]
+    },
+    "hall": {
+      "scene": "Night 12 · Merrow school hall",
+      "flip": true,
+      "enter": [["set", "dreaming", true], ["set", "with", []]],
+      "text": [
+        "The benches are too low for your knees. At the end of each row a wet footprint shines in the lamplight. A sheet of paper lifts and settles on the noticeboard.",
+        {"if": "has('broadcast_heard')", "t": "Through the high panes you see ships filling the harbor, one for every time Bram said the words."},
+        {"if": "frag('list')", "t": "You know the tear at the pinhole. Page three again."}
+      ],
+      "check": {
+        "name": "Keep the page still",
+        "vow": [],
+        "options": [
+          {"stat": "Brains", "diff": "Standard", "label": "Read down the register in pairs, the way Femi taught them"},
+          {"stat": "Charm", "diff": "Standard", "label": "Ask the children under the benches to read with you"}
+        ],
+        "results": {"any": {
+          "strong": {"t": ["A dozen voices read the margin together. You can hear your uncle among them."], "fx": [["frag", "list"], ["spirit", 1]]},
+          "weak": {"t": ["You catch the ninth line before the paper tears."], "fx": [["frag", "list"]]},
+          "miss": {"t": ["The paper winds around the lamp. For a minute you are quite blind."], "fx": [["spirit", -1]]}
+        }},
+        "next": "page"
+      }
+    },
+    "page": {
+      "scene": "Night 12 · The last bench",
+      "text": [
+        "Matti sits with his cap between his knees. “Two little ones,” he says. “Plenty of room where I was standing.”",
+        {"if": "flag('night_eleven_ending') == 'asked'", "t": "A small hand reaches up between the benches. June has flour on her fingers. The school clock says 2:39."},
+        {"if": "frag('list')", "t": "Matti Varga. Crossed out. In the margin, gave place, 2:30."},
+        "From the other side of the windows, {{caller}} calls your name."
+      ],
+      "choices": [
+        {"if": "flag('night_eleven_ending') == 'asked'", "t": "Take June down the school steps to the quay.", "fx": [["push", "woke", "June"], ["spirit", -1]], "reply": ["The minute hand clicks. June steps from the bottom stair into a boat. You hear Delphine cry out, very far away."], "next": "cliff"},
+        {"t": "Ask him to show you where the children went.", "fx": [["frag", "gangway"], ["spirit", -1]], "next": "cliff"},
+        {"t": "Answer {{caller}} before the voice gets any thinner.", "fx": [["spirit", 1]], "next": "cliff"}
+      ]
+    },
+    "cliff": {
+      "scene": "Day 13 · Above the inlet",
+      "enter": [["set", "dreaming", false], ["set", "caller", null], ["set", "lent", {}]],
+      "text": [
+        {"if": "flag('night_eleven_ending') == 'asked'", "t": {"if": "'June' in woke", "t": "June is awake. From here you can see her trying to get the flour out from under her nails.", "else": "Below you, Delphine sits beside June, still calling."}},
+        "The path is narrow enough that Femi has to walk behind you. Below, the Linnet swings on her line.",
+        "“My son thinks he remembers a man in a yellow coat lifting him aboard. He wants to know if he said thank you.”"
+      ],
+      "choices": [
+        {"if": "frag('gangway') or frag('list')", "t": "Tell Femi whose place the children took.", "fx": [["flag", "femi_knows"]], "next": "firelight"},
+        {"t": "“Let's ask Rafa to bring her list tonight.”", "fx": [["flag", "read_register"]], "next": "firelight"},
+        {"t": "Walk back down alone. Take the next watch.", "fx": [["spirit", -1]], "next": "firelight"}
+      ]
+    },
+    "firelight": {
+      "scene": "Day 13 · Supper",
+      "text": [
+        {"if": "has('read_register')", "t": "Rafa reads page three. At line nine Femi takes off his glasses. His daughter finishes the line for him."},
+        {"if": "has('femi_knows')", "t": "Femi has written Matti's name inside the boy's hat. “He'll ask again,” he says."},
+        {"if": "'Tomas' in woke", "t": "Tomas finds Delphine asleep by the bread stones. Oskar has already turned the loaves. The first batch is black underneath.", "else": "Oskar takes the turning cloth from Delphine and slips it under Tomas's shoulder. She sleeps through supper for the first time in days."},
+        {"if": "told('castoff')", "t": "You have said it once already. This time the whole camp is here."}
+      ],
+      "choices": [
+        {"t": "“I opened the throttle early. There were people still running.”", "fx": [["tell", "castoff"], ["flag", "open_fire"], ["spirit", 1]], "next": "pale_shore"},
+        {"t": "Pass the bread. Save your voice for Pim.", "next": "pale_shore"}
+      ]
+    },
+    "pale_shore": {
+      "scene": "Night 13 · Pim's shore",
+      "flip": true,
+      "enter": [["set", "caller", "Bram"], ["set", "dreaming", true]],
+      "text": [
+        "Bram takes your wrist and promises to call at first light. You close your eyes beside your brother.",
+        "The sand is pale and hot. There has never been sand like this on the island. Pim is laying out shells in two rows, leaving a gap in each for a door.",
+        "“It's our house,” he says. “I can't remember which room was mine.”"
+      ],
+      "choices": [
+        {"t": "Put a shell where the loose stair used to creak.", "fx": [["flag", "stair"], ["spirit", 1]], "next": "shells"},
+        {"t": "Carry him through both doors until he recognizes one.", "fx": [["spirit", -1]], "next": "shells"}
+      ]
+    },
+    "shells": {
+      "scene": "Night 13 · At the waterline",
+      "text": [
+        {"if": "has('stair')", "t": "He steps over the shell without looking. “You always woke Mum on that one.”", "else": "He puts his cheek against your neck. “This one. This is where you put me down.”"},
+        "Bram calls. The glow goes out of the water."
+      ],
+      "choices": [{"t": "Open your hand and let the shells fall.", "next": "watch"}]
+    },
+    "watch": {
+      "scene": "Day 14 · First light",
+      "enter": [["set", "dreaming", false], ["set", "caller", null]],
+      "text": [
+        "Pim asks for water. His hair is wet through. Outside, Oskar is knocking on the hull to call the vote.",
+        "The bucket is empty. Femi holds out his hand for it."
+      ],
+      "choices": [
+        {"t": "Let Femi go. Sit beside Pim.", "fx": [["spirit", 1]], "next": "vote"},
+        {"t": "Make the climb to the spring yourself.", "fx": [["spirit", -1]], "next": "vote"}
+      ]
+    },
+    "vote": {
+      "scene": "Day 14 · The sailing vote",
+      "text": [
+        "Rafa puts the fuel key on the upturned bucket. “One proposal at a time. Hands where I can see them.”",
+        "Oskar wants the children off the island. Delphine asks what happens if somebody falls asleep halfway across.",
+        {"if": "has('open_fire') and (has('femi_knows') or has('read_register'))", "t": "Femi lifts a finger. “How much fuel would it take to look and come back?”"}
+      ],
+      "choices": [
+        {"if": "has('open_fire') and (has('femi_knows') or has('read_register'))", "t": "Propose a scouting run. Just you and Oskar.", "fx": [["settle", "Oskar", true]], "next": "scout"},
+        {"if": "not (has('open_fire') and (has('femi_knows') or has('read_register')))", "t": "Ask for the floor before they count.", "next": "last_word"},
+        {"t": "Offer to pilot a crossing for the families. Leave the radio here.", "fx": [["settle", "Oskar", true]], "next": "crossing"}
+      ]
+    },
+    "last_word": {
+      "scene": "Day 14 · The fuel key",
+      "text": ["Rafa turns the list over. The back is blank. “We can put the terms here. What do you want me to write?”"],
+      "choices": [
+        {"t": "Read page three together. Tell them exactly when you moved the throttle.", "fx": [["tell", "castoff"], ["settle", "Oskar", true]], "reply": ["Femi asks how far two people could get on a full tank. Oskar asks him for a pencil."], "next": "scout"},
+        {"t": "“Ten days. Write it big enough for the children to see.”", "fx": [["settle", "Oskar", true]], "next": "crossing"}
+      ]
+    },
+    "scout": {
+      "ending": true, "name": "A week of fuel",
+      "text": ["Delphine raises her hand first. Oskar counts twice, then draws a little circle on the chart. Seven days out and back, including time to find fuel.", "As the Linnet clears the inlet you see Femi's children in the same enormous coat. Four hands waving from two sleeves."]
+    },
+    "crossing": {
+      "ending": true, "name": "Ten days",
+      "text": ["The first count splits. On the second, Rafa writes down the terms. The families who choose to go sail with you. The radio stays. The Linnet comes back within ten days.", "Oskar returns every borrowed tool by name. Halfway out you find a small warm shell in the pocket of your coat. You stay awake all the way across."]
+    },
+    "broken_vote": {
+      "ending": true, "name": "The empty chair",
+      "text": ["You sit down halfway up the path. When you come round the bucket has rolled into the gorse.", "They counted without Delphine. A piece of the pump is missing, the bread is locked away, and Femi has been hurt in the crush at the landing.", "That evening his daughter takes the register. She leaves a long silence after each name, in case somebody is late."]
+    }
+  }
+}

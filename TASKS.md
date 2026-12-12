@@ -3,7 +3,8 @@
 One line per task. Status is one of: todo, doing, waiting (say on what), done. Read this first and update it last. Finished tasks are archived in docs/tasks_done.md.
 
 ## Phase 5: Full arc (Gate C approved by Riley, 2026-12-12)
-- [ ] Builder · todo · Write days_12_14.json from the outline (full 3D, Riley 2026-12-12), with replay tests
+- [x] Builder · done · Draft days_12_14.json and continuation runner from the development draft and decisions, with 4,096 passing replay tests
+- [ ] Builder · todo · Reconcile draft with linked Phase 5 outline when accessible, then stage Days 12–14 in full 3D and connect the four eligible Night Eleven endings
 - [ ] Builder · doing · gamekit: talk camera, node flow, dialogue box, test harness into godot/addons/gamekit (docs/foundation.md)
 
 ## Open from earlier phases

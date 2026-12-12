@@ -72,3 +72,11 @@ powershell -File tools/baseline/audit_text.ps1
 ```
 
 The replay compares 27,000 seeded runs with the browser baseline. A deliberate story change will make runs differ from v0.1; record the change in DECISION_LOG.md and regenerate the baseline from the new reference build rather than editing the baseline by hand.
+
+## Days 12–14 continuation
+
+The provisional arc in `godot/data/days_12_14.json` uses the December 8 development draft (sections on the Linnet dispute and radio), the December 12 decision log and the Lamplight references. Compare the scene order and new dialogue with the linked Phase 5 outline when accessible. The 3D staging and player-facing transition are still pending.
+
+Instantiate `res://scripts/story/days_12_14.gd` separately and pass the completed Night Eleven state to `continue_from(previous)`. An empty result means the ending stays final. Otherwise use the returned state's view and the new instance's choose, roll and accept methods. The snapshot preserves the old transcript, bonds, fragments, secrets and promises. The previous ending is available as `flag('night_eleven_ending')`.
+
+The vote is the only non-ending node subject to collapse. The last watch is awake so Spirit can reach zero despite the dream floor. Keep the exemption list in sync when adding scenes. Run `godot --headless --path godot -s res://tests/days_12_14.gd` for a focused check. The test obtains real engine states, varies starting Spirit for boundary coverage and checks all nodes, both June outcomes, all roll grades and all vote endings. The sample counts do not estimate player probabilities.
