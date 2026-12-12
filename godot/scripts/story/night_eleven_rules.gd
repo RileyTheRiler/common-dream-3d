@@ -162,38 +162,29 @@ func start(s: Dictionary) -> Dictionary:
 	return enter(rules.start_node)
 
 
-func enter(id: String) -> Dictionary:
-	var n: Dictionary = nodes[id]
+## Hooks for the kit's enter(): collapse at low Spirit, the dream flip, voices, quiet, checks.
+var _was_dreaming := false
+
+func _redirect(id: String) -> String:
 	var col: Dictionary = rules.collapse
-	if not n.get("ending", false) and st.spirit <= col.at_or_below and not (id in col.exempt):
-		return enter(col.dreaming if st.dreaming else col.awake)
-	st.node = id
-	var was_dreaming: bool = st.dreaming
-	if n.has("with"):
-		st["with"] = n["with"].duplicate()
-	run_fx(n.get("enter"))
-	var v := {"id": id, "scene": null, "paras": [], "voices": [], "quiet": null, "kind": null, "dreaming": st.dreaming}
-	if n.has("scene"):
-		v.scene = render(n.scene)
-	if n.get("flip", false) and not was_dreaming:
+	if not nodes[id].get("ending", false) and st.spirit <= col.at_or_below and not (id in col.exempt):
+		return col.dreaming if st.dreaming else col.awake
+	return ""
+
+
+func _entering(_n: Dictionary) -> void:
+	_was_dreaming = st.dreaming
+
+
+func _view_open(n: Dictionary, v: Dictionary) -> void:
+	v.voices = []
+	v.quiet = null
+	v.dreaming = st.dreaming
+	if n.get("flip", false) and not _was_dreaming:
 		v.flip = data.stats.map(func(k): return {"stat": k, "from": st.wake[k], "to": st.dream[k]})
-	if v.scene:
-		log_line("\n== " + v.scene + " ==")
-	if n.get("ending", false):
-		st.ending = id
-		v.kind = "ending"
-		v.name = n.name
-		v.paras = paras(n.text)
-		var g = n.get("growth")
-		v.growth = (render(g) if g is String else text_one(g)) if g != null else ""
-		for p in v.paras:
-			log_line(p)
-		log_line("[ENDING: " + n.name + "]")
-		st.view = v
-		return v
-	v.paras = paras(n.text)
-	for p in v.paras:
-		log_line(p)
+
+
+func _view_body(n: Dictionary, v: Dictionary) -> void:
 	if v.has("flip"):
 		log_line("[DREAM ARRANGEMENT: " + ", ".join(PackedStringArray(v.flip.map(func(f): return "%s d%d>d%d" % [f.stat, f.from, f.to]))) + "]")
 	var d := dice_now()
@@ -216,17 +207,21 @@ func enter(id: String) -> Dictionary:
 		log_line(x.label + (" (d%d)" % x.die if x.die else "") + ": " + x.t)
 	if v.quiet:
 		log_line(v.quiet.label + " (d4, quiet): " + v.quiet.t)
-	if st.dreaming and not was_dreaming:
+	if st.dreaming and not _was_dreaming:
 		var note := []
 		_para(rules.dream_entry_note, null, note)
 		for line in note:
 			log_line(line)
 	if n.has("argue"):
 		v.argue = n.argue
-	if n.has("choices"):
-		v.kind = "choices"
-		v.choices = build_choices(n).map(func(c): return {"t": c.t, "secret": c.item.get("secret"), "held": held(c.item.secret) if c.item.has("secret") else false})
-	elif n.has("check"):
+
+
+func _choice_view(c: Dictionary) -> Dictionary:
+	return {"t": c.t, "secret": c.item.get("secret"), "held": held(c.item.secret) if c.item.has("secret") else false}
+
+
+func _view_kind(n: Dictionary, v: Dictionary) -> void:
+	if n.has("check"):
 		var c: Dictionary = n.check
 		v.kind = "check"
 		var opts := []
@@ -241,8 +236,6 @@ func enter(id: String) -> Dictionary:
 	elif n.has("progress"):
 		v.kind = "progress"
 		v.progress = {"name": n.progress.name, "boxes": st.vow}
-	st.view = v
-	return v
 
 
 func secret_voice(key: String) -> Dictionary:
