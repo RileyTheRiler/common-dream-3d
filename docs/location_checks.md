@@ -12,6 +12,19 @@ On 2026-12-11, UI routes 0, 8, 13, 20 and 46 reached Turning Hours, She Asked Yo
 
 The expanded windowed suite matched runs 0, 2, 8, 13, 20, 26 and 46. It covers all five endings and eighteen location keys including shed, eight, leanto, watch, watchDawn, side and hand. The separate walk test checks each new destination and saves both approach and conversation views. Selected stills are in review/shore. The island and harbor share the Linnet model. Boarding removes the gangway and stern line, and dawn shows the empty quay.
 
-For a visual preview append `-- --preview` to the shore.gd command. Tab cycles the seven new setups, Space walks to the ring and R restarts the room. This bypasses the story and writes no playtest log. The caller shown in preview is Oskar. Normal play uses the chosen caller.
+## Islander and bedside checks
 
-Figures use interim geometry and looped gestures. Bedside framing is shared across sleeper choices. The tea sequence uses the same staging for both branches. June uses the Blender seated rig in the bakery. The Mixamo web preview reached Talking on June but no clip was downloaded.
+The latest UI run covered 0, 1, 2, 5, 7, 8, 13, 20, 26 and 46. The suite requires all five endings and all eighteen location keys, plus teaAsk, teaSteal and bedsideWords. A mismatch in the tea state or a missing kneel fails the run. These checks do not produce human playtest logs. The separate rules report covers 27,000 matching v0.2 replays.
+
+Append one of these argument pairs to the windowed shore.gd command above.
+
+| Arguments | Check |
+| --- | --- |
+| `-- --beds` | Isa reaches the chosen bed and kneels. Captures Tomas, Ilse and Grace. |
+| `-- --tea` | Walk to Delphine for a dose or refusal, or to the apron. Verify the lid moves only for a dose. |
+| `-- --visits` | Capture the engine, Pim, June at dawn, choir, lean-to, caller and fire. |
+| `-- --preview` | Unlogged room viewer. Tab cycles eleven setups, Space approaches and R restarts. T opens the apron scene and Y the offered dose. After approaching the choir, 1, 2 and 3 choose Tomas, Ilse and Grace. Restart between beds. |
+
+The preview uses Oskar for the caller. Normal play uses the story choice. See [islander builds](islander_builds.md) for the clip checks. All four local rigs have 14,500 triangles. Bram has a fifth conducting animation. Oskar's initial rig stretched his boots during gestures, so the final bind restricts vertices below the knee to the shin and foot. Reviewed the corrected walk, seated and talking poses in Godot.
+
+Pim, the sleepers, Ilse and unnamed extras still use simplified geometry. The apron scene shows the tin and pocket while Delphine kneels. Hand contact and the dose transfer are not animated. The bakery still uses June's Blender sit loop. Mixamo reached Talking on June but browser capture failed before a seated clip could be exported.

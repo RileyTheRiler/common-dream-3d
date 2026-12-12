@@ -4,6 +4,7 @@ extends Node
 ## rendered game against v0.2 transcript hashes. Never call _begin or write logs.
 const Play := preload("res://scenes/night_eleven_play.tscn")
 var seen := {}
+var encounters := {}
 var endings := {}
 var error := ""
 
@@ -14,6 +15,7 @@ func run() -> void:
 	var runner = get_tree()
 	var baseline := FileAccess.open(runner.BASELINE, FileAccess.READ)
 	var required := ["shed","eight","leanto","watch","watchDawn","side","hand","fire","linnet","night","dream","bakery","quay","gangway","berth","dawn","morning","pim"]
+	var scenes := ["teaAsk","teaSteal","bedsideWords"]
 	while not baseline.eof_reached():
 		var record := baseline.get_csv_line()
 		if record.size() != 8 or not record[0].is_valid_int():
@@ -23,15 +25,17 @@ func run() -> void:
 			break
 		var buttons := []
 		var sample: Dictionary = runner.run_one(i,buttons)
-		if endings.has(record[3]) and not required.any(func(k): return not seen.has(k) and k in sample.path):
+		var new_place := required.any(func(k): return not seen.has(k) and k in sample.path)
+		var new_scene := scenes.any(func(k): return not encounters.has(k) and k in sample.path)
+		if endings.has(record[3]) and not new_place and not new_scene:
 			continue
 		await check_route(i, sample, buttons, record)
 		if error != "":
 			push_error(error)
 			runner.quit(1)
 			return
-		if endings.size() == 5 and required.all(func(k): return seen.has(k)):
-			print("PASS UI coverage: ",endings," locations ",seen.keys())
+		if endings.size() == 5 and required.all(func(k): return seen.has(k)) and scenes.all(func(k): return encounters.has(k)):
+			print("PASS UI coverage: ",endings," locations ",seen.keys()," encounters ",encounters.keys())
 			runner.quit(0)
 			return
 	push_error("Missing UI coverage: " + str(seen))
@@ -54,6 +58,15 @@ func check_route(i: int, sample: Dictionary, buttons: Array, record: PackedStrin
 		await runner.process_frame
 		if ui.location_scene != null:
 			seen[ui.location_key] = true
+			if ui.st.node in ["teaAsk","teaSteal","bedsideWords"]:
+				encounters[ui.st.node] = true
+				if ui.st.node == "bedsideWords":
+					if not ui.location_scene.isa.has_meta("kneeling"):
+						error = "Missing bedside pose on run %d" % i
+						return
+				elif ui.location_scene.encounter != ui.st.node or ui.location_scene.has_tea != ui.st.hasTea:
+					error = "Tea scene out of sync on run %d" % i
+					return
 			if not ui.play_box.visible:
 				var before: int = ui.st.transcript.size()
 				ui.approach.pressed.emit()

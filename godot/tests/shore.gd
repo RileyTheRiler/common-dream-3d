@@ -1,5 +1,6 @@
 extends SceneTree
 const Shore := preload("res://scripts/locations/shore.gd")
+const ROOMS := ["shed","eight","leanto","watch","watchDawn","side","hand","linnet","pim","fire","quay"]
 var preview: Node3D
 var current := 0
 
@@ -7,14 +8,17 @@ func show_room(index: int, encounter := "", has_tea := false):
 	if preview:
 		root.remove_child(preview)
 		preview.queue_free()
-	current = wrapi(index,0,Shore.INTERIORS.size())
+	current = wrapi(index,0,ROOMS.size())
 	preview = Shore.new()
-	preview.location = Shore.INTERIORS[current]
+	preview.location = ROOMS[current]
 	preview.caller = "Oskar"
 	preview.encounter = encounter
 	preview.has_tea = has_tea
 	root.add_child(preview)
-	root.title = Shore.PLACE[preview.location] + "   |   Tab: next room    Space: approach    R: restart"
+	var hint := "    T/Y: tea scenes"
+	if preview.location == "eight":
+		hint = "    1/2/3: choose bed after approach"
+	root.title = Shore.PLACE[preview.location] + "   |   Tab: next    Space: approach    R: restart" + hint
 
 
 func _input(event):
@@ -24,7 +28,9 @@ func _input(event):
 			KEY_R: show_room(current,preview.encounter,preview.has_tea)
 			KEY_T: show_room(0,"teaSteal")
 			KEY_Y: show_room(0,"teaAsk",true)
-			KEY_SPACE: preview.approach_target()
+			KEY_SPACE:
+				if not preview.in_dialogue:
+					preview.approach_target()
 			KEY_E: preview.start_conversation()
 			KEY_1, KEY_2, KEY_3:
 				if preview.location == "eight" and preview.in_dialogue:
@@ -37,6 +43,18 @@ func _initialize():
 func run():
 	if "--preview" in OS.get_cmdline_user_args():
 		show_room(0)
+		return
+	if "--visits" in OS.get_cmdline_user_args():
+		for key in ["linnet","pim","watchDawn","eight","leanto","hand","fire"]:
+			show_room(ROOMS.find(key))
+			preview.isa.position = preview.destination
+			preview.start_conversation()
+			await create_timer(2.15 if key == "watchDawn" else 0.64).timeout
+			await RenderingServer.frame_post_draw
+			var file := "res://../tools/chars/.build/shore_%s_visit.png" % key
+			root.get_texture().get_image().save_png(ProjectSettings.globalize_path(file).simplify_path())
+			print("PASS visit ",key)
+		quit()
 		return
 	if "--tea" in OS.get_cmdline_user_args():
 		for entry in ["given","refused","steal"]:
@@ -53,7 +71,7 @@ func run():
 		return
 	if "--beds" in OS.get_cmdline_user_args():
 		for sleeper in ["Tomas","Ilse","Grace"]:
-			show_room(Shore.INTERIORS.find("eight"))
+			show_room(ROOMS.find("eight"))
 			preview.isa.position = preview.destination
 			preview.start_conversation()
 			preview.kneel_by(sleeper)
