@@ -69,3 +69,7 @@ godot/assets/concept/quay_steps_v1.png,ChatGPT,Lamplight 05_quay,0,2026-12-11,co
 tools/chars/.build/tomas.fbx,Blender 5.3.1 (tools/chars/glb_to_fbx.py),tomas_textured_v1,0,2026-12-11,local temporary Mixamo input with embedded albedo
 tools/chars/.build/father.fbx,Blender 5.3.1 (tools/chars/glb_to_fbx.py),father_textured_v1,0,2026-12-11,local temporary Mixamo input with embedded albedo
 tools/chars/.build/june.fbx,Blender 5.3.1 (tools/chars/glb_to_fbx.py),june_textured_v1,0,2026-12-11,local temporary Mixamo input with embedded albedo
+godot/assets/characters/tomas/tomas_mixamo_v1.glb,Mixamo + Blender 5.3.1 (tools/isa/merge_mixamo.py),tomas_textured_v1 idle/walk/talk,0,2026-12-11,with skin and original albedo
+godot/assets/characters/tomas/tomas_mixamo_v1_tomas_textured_v1_albedo.png,Godot 4.8,embedded Mixamo GLB texture,0,2026-12-11,extracted original tomas paint
+godot/assets/characters/father/father_mixamo_v1.glb,Mixamo + Blender 5.3.1 (tools/isa/merge_mixamo.py),father_textured_v1 idle/walk/talk,0,2026-12-11,with skin and original albedo
+godot/assets/characters/father/father_mixamo_v1_father_textured_v1_albedo.png,Godot 4.8,embedded Mixamo GLB texture,0,2026-12-11,extracted original father paint

@@ -616,10 +616,10 @@ func _figure(at: Vector3, yaw: float, height: float, shirt: Color, trousers: Col
 	return {"root": f, "head": head, "arms": arms}
 
 
-## Built models, when present, replace the stand-ins. Fallback Blender rigs (idle only looks right)
-## until the Mixamo rigs with working loops come in.
-const TOMAS_SCENE := "res://assets/characters/tomas/tomas_rigged_v1.glb"
-const FATHER_SCENE := "res://assets/characters/father/father_rigged_v1.glb"
+## Use the imported Mixamo loops when available.
+
+const TOMAS_SCENE := "res://assets/characters/tomas/tomas_mixamo_v1.glb"
+const FATHER_SCENE := "res://assets/characters/father/father_mixamo_v1.glb"
 
 func _model(path: String, at: Vector3, yaw: float, clip: String, speed: float) -> Node3D:
 	var m := (load(path) as PackedScene).instantiate() as Node3D

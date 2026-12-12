@@ -33,7 +33,8 @@ for name, path in (("walk-loop", walk_fbx), ("talk-loop", talk_fbx)):
     for o in extra:
         bpy.data.objects.remove(o, do_unlink=True)
 
-rig.name = "IsaRig"
+character = os.path.basename(out_glb).split("_")[0]
+rig.name = character.title() + "Rig"
 rig.animation_data.action = None
 for name, act in clips.items():
     act.name = name
@@ -43,7 +44,7 @@ for name, act in clips.items():
     st = tr.strips.new(name, int(act.frame_range[0]), act)
     print("clip", name, tuple(act.frame_range))
 
-mat = bpy.data.materials.new("isa")
+mat = bpy.data.materials.new(character)
 mat.use_nodes = True
 bsdf = mat.node_tree.nodes["Principled BSDF"]
 bsdf.inputs["Roughness"].default_value = 0.85
@@ -53,7 +54,7 @@ mat.node_tree.links.new(tx.outputs["Color"], bsdf.inputs["Base Color"])
 for m in meshes:
     m.data.materials.clear()
     m.data.materials.append(mat)
-    m.name = "Isa"
+    m.name = character.title()
 print("mesh uv layers", [uv.name for uv in meshes[0].data.uv_layers], "bones", len(rig.data.bones))
 
 bpy.ops.export_scene.gltf(filepath=out_glb, export_format="GLB", export_animations=True,
@@ -80,3 +81,4 @@ for clip, frame, deg in (("idle-loop", 30, 0), ("walk-loop", 8, 90), ("walk-loop
     sc.render.filepath = os.path.join(rdir, f"mx_{clip}_{frame}_{deg}.png")
     bpy.ops.render.render(write_still=True)
 print("rendered")
+
