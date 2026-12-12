@@ -44,10 +44,11 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Three approved text fixes and v0.2 baseline verified in 27,000 automated runs with zero mismatches or engine errors.
 - [x] Builder · done · Five additional speakers wired, three turnarounds modeled and painted, five prop and two quay references imported and logged.
 - [x] Builder · done · Mixamo idle/walk/talk on Tomas and father. June seated on sacks with temporary Blender sit loop. Windowed still in review/chars/bakery_cast_v1.png.
-- [ ] Builder · waiting · Resume June Mixamo upload when Chrome accessibility recovers. Blender sit loop remains active.
+- [ ] Builder · waiting · June uploaded and auto-rig reviewed. Resume at Talking on June when Chrome capture recovers to select and export seated animation. Blender sit loop remains active.
 - [x] Riley · done · Retain Spirit balance and document waking drift as unreachable (docs/drift_coverage.md).
 - [x] Builder · done · Bakery exploration, Reach Tomas roll, choice and return to dreamPick. Tested windowed with tests/bakery_story.gd. Use -- --preview for an isolated, unlogged visit.
 - [x] Builder · done · Tomas kneading loop and first painted prop pass (oven, lamp, loaves and bench). Verified windowed captures and 27,000 matching replays.
 - [x] Builder · done · First playable camp, tea tin, inlet, Fishmarket Quay, gangway, Linnet departure and dawn. Windowed UI routes matched all five ending transcripts (docs/location_checks.md). Full replay passed 27,000/27,000.
-- [ ] Builder · todo · Replace crowd and islander stand-ins, animate named encounters, and stage the remaining text-only locations before Gate C.
+- [x] Builder · done · Added net shed, choir, lean-to, watch, first light and both caller approaches. Reviewed seven room setups, 12 walks, 18 UI location keys, five matching endings and 27,000 matching rules runs. See docs/location_checks.md.
+- [ ] Builder · doing · Replace interim procedural figures with full models using inbox sheets for Delphine, Bram, Rafa and Oskar. Refine sleeper-specific blocking, tea actions, caller and quay encounters before Gate C.
 - [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.
