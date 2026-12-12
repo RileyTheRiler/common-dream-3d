@@ -335,9 +335,9 @@ func _beach() -> void:
 	post(chest,Vector3(0.22,0.7,0),0.086,0.18,LINEN)
 	post(chest,Vector3(0.22,0.793,0),0.077,0.009,DARK)
 	if location == "fire":
-		var june := preload("res://assets/characters/june/june_rigged_v1.glb").instantiate()
+		var june := preload("res://assets/characters/june/june_mixamo_v1.glb").instantiate()
 		add_child(june)
-		june.position = Vector3(-2.26,-0.27,0.46)
+		june.position = Vector3(-2.26,0.06,0.46)
 		june.rotation.y = PI/2
 		june.find_child("AnimationPlayer",true,false).play("sit")
 		for i in 9:

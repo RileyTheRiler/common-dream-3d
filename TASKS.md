@@ -44,7 +44,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Three approved text fixes and v0.2 baseline verified in 27,000 automated runs with zero mismatches or engine errors.
 - [x] Builder · done · Five additional speakers wired, three turnarounds modeled and painted, five prop and two quay references imported and logged.
 - [x] Builder · done · Mixamo idle/walk/talk on Tomas and father. June seated on sacks with temporary Blender sit loop. Windowed still in review/chars/bakery_cast_v1.png.
-- [ ] Builder · waiting · June uploaded and auto-rig reviewed. Resume at Talking on June once Claude in Chrome reconnects (extension not connected on 2026-12-12). Blender sit loop remains active.
+- [x] Builder · done · June's Mixamo Sitting Idle exported and integrated at the bakery and the fire (june_mixamo_v1.glb). Checked bakery_story.gd, seven visits and 13 walks (2026-12-12).
 - [x] Riley · done · Retain Spirit balance and document waking drift as unreachable (docs/drift_coverage.md).
 - [x] Builder · done · Bakery exploration, Reach Tomas roll, choice and return to dreamPick. Tested windowed with tests/bakery_story.gd. Use -- --preview for an isolated, unlogged visit.
 - [x] Builder · done · Tomas kneading loop and first painted prop pass (oven, lamp, loaves and bench). Verified windowed captures and 27,000 matching replays.

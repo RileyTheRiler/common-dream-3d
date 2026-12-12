@@ -690,9 +690,9 @@ func _build_cast() -> void:
 		father_head = father["head"]
 		(father["root"] as Node3D).rotation.x = 0.06 # a little stooped
 	# June, fifteen, on the flour sacks, watching her father.
-	const JUNE_SCENE := "res://assets/characters/june/june_rigged_v1.glb"
+	const JUNE_SCENE := "res://assets/characters/june/june_mixamo_v1.glb"
 	if ResourceLoader.exists(JUNE_SCENE):
-		_model(JUNE_SCENE, Vector3(-3.52, 0.29, 1.86), deg_to_rad(145), "sit", 1.0)
+		_model(JUNE_SCENE, Vector3(-3.52, 0.62, 1.86), deg_to_rad(145), "sit", 1.0)
 	else:
 		var june := Node3D.new()
 		june.position = Vector3(-3.45, 0.98, 1.95)
