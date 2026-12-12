@@ -75,3 +75,4 @@ godot/assets/characters/father/father_mixamo_v1.glb,Mixamo + Blender 5.3.1 (tool
 godot/assets/characters/father/father_mixamo_v1_father_textured_v1_albedo.png,Godot 4.8,embedded Mixamo GLB texture,0,2026-12-11,extracted original father paint
 godot/assets/characters/june/june_rigged_v1.glb,Blender 5.3.1 (tools/isa/autorig.py --sit),june_textured_v1 procedural seated loop,0,2026-12-11,temporary rig pending Mixamo
 godot/assets/characters/june/june_rigged_v1_june_textured_v1_albedo.png,Godot 4.8,embedded Blender GLB texture,0,2026-12-11,extracted original June paint
+godot/scripts/bakery/knead.gd,Godot 4.8 SkeletonModifier3D,Tomas two-bone procedural knead,0,2026-12-11,over Mixamo idle with synchronized dough

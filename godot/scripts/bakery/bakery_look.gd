@@ -98,6 +98,8 @@ signal conversation_requested
 var story_mode := false
 var in_dialogue := false
 var approaching := false
+var knead: SkeletonModifier3D
+var dough_piece: Node3D
 var talking := 0.0
 var shots_taken := 0
 # Solid footprints on the floor (x, z, w, d) that Isa walks around.
@@ -515,7 +517,7 @@ func _workbench() -> void:
 	# Floured board, dough under Tomas's hands, the father's loaves.
 	var cloth := _box(b, Vector3(-0.1, 1.0, -0.05), Vector3(1.9, 0.02, 0.75), _c("linen"))
 	cloth.rotation.y = 0.05
-	_blob(b, Vector3(0.35, 1.06, -0.1), Vector3(0.42, 0.14, 0.32), _c("dough"))
+	dough_piece = _blob(b, Vector3(0.35, 1.06, -0.1), Vector3(0.42, 0.14, 0.32), _c("dough"))
 	_blob(b, Vector3(-0.7, 1.06, -0.1), Vector3(0.36, 0.13, 0.3), _c("dough"))
 	for i in 3:
 		_loaf(b, Vector3(-0.15 - i * 0.05, 1.08, 0.22 - i * 0.02), 0.1 * i)
@@ -648,7 +650,11 @@ func _model(path: String, at: Vector3, yaw: float, clip: String, speed: float) -
 
 func _build_cast() -> void:
 	if ResourceLoader.exists(TOMAS_SCENE):
-		_model(TOMAS_SCENE, Vector3(0.35, 0, -2.3), 0.0, "idle", 1.0)
+		var baker := _model(TOMAS_SCENE, Vector3(0.35, 0, -2.3), 0.0, "idle", 1.0)
+		var skeleton := baker.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		knead = preload("res://scripts/bakery/knead.gd").new()
+		knead.dough = dough_piece
+		skeleton.add_child(knead)
 	else:
 		var tomas := _figure(Vector3(0.35, 0, -2.3), 0.0, 1.8, Color("#8f7a64"), Color("#4a4648"), Color("#4b3a30"), true, Color("#c08f74"))
 		tomas_arms.assign(tomas["arms"])
@@ -796,6 +802,8 @@ func start_conversation() -> void:
 func _physics_process(delta: float) -> void:
 	clock += delta
 	_animate_cast()
+	if is_instance_valid(knead):
+		knead.phase += delta * (0.7 if talking > 0 or in_dialogue else 3.6)
 	if isa == null:
 		return
 	if not story_mode and Input.is_physical_key_pressed(KEY_T) and talking <= 0.0:
