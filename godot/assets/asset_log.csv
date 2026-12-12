@@ -15,3 +15,5 @@ reference/previews/night_eleven_isa_tomas_clickable_preview_v7.html,unrecorded,u
 reference/previews/night_eleven_isa_tomas_dialogue_mockup_v1.png,unrecorded,unrecorded,0,2026-12-10,copied from art/inbox; origin not logged at the time
 godot/assets/concept/isa_A_sheet_v2.png,unrecorded,unrecorded,0,2026-12-11,Isa take A v2 turnaround sheet; copied from art/inbox (Drive 1gMeX6md8OIPujX4xvwkrEPLFREdfOvFp); origin not logged at the time
 godot/assets/characters/isa/isa_mesh_v1.glb,Hunyuan3D-2 (local) + Blender 5.3.1,Hunyuan3D-2mv hunyuan3d-dit-v2-mv fp16,0,2026-12-11,from front+back views of isa_A_sheet_v2; seed 12345; 30 steps; octree 256; tools/isa/cleanup_mesh.py to 15k tris and 1.68 m; untextured
+godot/assets/characters/isa/isa_textured_v1.glb,Blender 5.3.1 (Cycles bake),projection of isa_A_sheet_v2 front/side/back,0,2026-12-11,isa_mesh_v1 painted by tools/isa/paint_from_sheet.py; 2048 albedo baked on smart UVs; side view mirrored with elbow patch painted out
+godot/assets/characters/isa/isa_textured_v1_albedo.png,Blender 5.3.1 (Cycles bake),projection of isa_A_sheet_v2,0,2026-12-11,the albedo embedded in isa_textured_v1.glb; kept as the editable source

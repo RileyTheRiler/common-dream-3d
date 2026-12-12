@@ -26,7 +26,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [ ] Claude · doing · Check the GPU with nvidia-smi (done: RTX 5050 Laptop, 8 GB; route recorded); Godot 4.8 present; Blender installed by Riley; Modly not yet installed
 - [ ] ChatGPT · todo · One-page art bible from the Development Draft
 - [x] ChatGPT · done · Isa concept sheet (take A v2, in godot/assets/concept/)
-- [ ] Claude · doing · Isa through a free local pipeline (no Meshy): mesh done (isa_mesh_v1.glb, 15k tris, untextured); next paint, rig, idle/walk/talk clips
+- [ ] Claude · doing · Isa through a free local pipeline (no Meshy): mesh and paint done (isa_textured_v1.glb, 15k tris, 2048 albedo); next rig, idle/walk/talk clips
 - [ ] Claude · todo · Blender cleanup script; Godot grey-box scene with follow camera
 - [ ] Claude · todo · Screenshots vs concept sheet; send Riley Gate A clip
 

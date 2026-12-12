@@ -1,0 +1,182 @@
+"""Paint a character mesh from its turnaround sheet by orthographic projection, then bake one texture.
+
+Usage:
+  blender -b --factory-startup -P tools/isa/paint_from_sheet.py -- MESH.glb FRONT.png SIDE.png SIDE_MIRROR.png BACK.png OUT.glb RENDER_DIR [TEX_SIZE]
+
+FRONT/SIDE/BACK are the sheet views with transparent backgrounds (alpha marks the silhouette;
+colour may bleed past it). SIDE shows the character's left side, facing image-left.
+The mesh faces -Y with feet at z=0 (as tools/isa/cleanup_mesh.py leaves it).
+Each view is fitted to the mesh by matching the silhouette's bounding box, projected along its axis,
+blended by vertex normal, and baked with Cycles into one texture on a fresh smart-UV layout.
+SIDE_MIRROR is the side view with one-sided details (the elbow patch) painted out; it is mirrored
+onto the -X side. The side views are not used on the arms (past ARM_X0/ARM_X1),
+so the left-elbow patch only comes from the front and back views.
+"""
+import sys, os, math
+import bpy
+import numpy as np
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+mesh_in, f_png, s_png, sm_png, b_png, out_glb, rdir = argv[:7]
+tex_size = int(argv[7]) if len(argv) > 7 else 2048
+os.makedirs(rdir, exist_ok=True)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=mesh_in)
+ob = [o for o in bpy.context.scene.objects if o.type == "MESH"][0]
+bpy.context.view_layer.objects.active = ob
+ob.select_set(True)
+me = ob.data
+for m in list(me.materials):
+    me.materials.clear()
+while me.uv_layers:
+    me.uv_layers.remove(me.uv_layers[0])
+
+def load(p):
+    im = bpy.data.images.load(p)
+    im.alpha_mode = "CHANNEL_PACKED"  # use the bled colour outside the silhouette, not colour x alpha
+    w, h = im.size
+    px = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)  # rows bottom-up
+    ys, xs = np.nonzero(px[..., 3] > 0.5)
+    # bbox in UV space (0..1, v up)
+    return im, (xs.min() / w, (xs.max() + 1) / w, ys.min() / h, (ys.max() + 1) / h)
+
+imf, bbf = load(f_png)
+ims, bbs = load(s_png)
+imb, bbb = load(b_png)
+imsm, _ = load(sm_png)
+
+co = np.array([v.co[:] for v in me.vertices])
+mn, mx = co.min(0), co.max(0)
+
+def fit(val, lo, hi, a, b):
+    return a + (val - lo) / (hi - lo) * (b - a)
+
+def make_uv(name, fn):
+    uv = me.uv_layers.new(name=name)
+    data = np.zeros((len(me.loops), 2))
+    vidx = np.array([l.vertex_index for l in me.loops])
+    p = co[vidx]
+    data[:, 0], data[:, 1] = fn(p)
+    uv.data.foreach_set("uv", data.ravel())
+    return uv
+
+zv = lambda p, bb: fit(p[:, 2], mn[2], mx[2], bb[2], bb[3])
+# front camera at -Y: image right = +X
+make_uv("p_front", lambda p: (fit(p[:, 0], mn[0], mx[0], bbf[0], bbf[1]), zv(p, bbf)))
+# back camera at +Y: image right = -X
+make_uv("p_back", lambda p: (fit(-p[:, 0], -mx[0], -mn[0], bbb[0], bbb[1]), zv(p, bbb)))
+# left side camera at +X: image right = +Y (character faces image-left)
+make_uv("p_side_pos", lambda p: (fit(p[:, 1], mn[1], mx[1], bbs[0], bbs[1]), zv(p, bbs)))
+# right side: same image mirrored, image right = -Y  -> u mirrored about the bbox
+make_uv("p_side_neg", lambda p: (fit(p[:, 1], mx[1], mn[1], bbs[0], bbs[1]), zv(p, bbs)))
+
+# Per-corner blend weights from vertex normals, stored as a colour attribute (front, back, +x, -x).
+nrm = np.array([v.normal[:] for v in me.vertices])
+vidx = np.array([l.vertex_index for l in me.loops])
+n = nrm[vidx]
+P = 4.0
+ARM_X0, ARM_X1 = 0.15, 0.22  # metres from the centre line where the side views stop applying
+w = np.stack([np.clip(-n[:, 1], 0, None) ** P, np.clip(n[:, 1], 0, None) ** P,
+              np.clip(n[:, 0], 0, None) ** P, np.clip(-n[:, 0], 0, None) ** P], 1)
+# In the side view the arms hang against the body, so on the A-posed arms and hands the side
+# projection would sample trousers. Past the shoulders, hand the side weight to front/back instead.
+ax = np.abs(co[vidx][:, 0])
+keep = np.clip(1.0 - (ax - ARM_X0) / (ARM_X1 - ARM_X0), 0.0, 1.0)
+lost = (w[:, 2] + w[:, 3]) * (1.0 - keep)
+w[:, 2] *= keep
+w[:, 3] *= keep
+w[:, 0] += lost * (0.5 - 0.5 * n[:, 1])
+w[:, 1] += lost * (0.5 + 0.5 * n[:, 1])
+w += 1e-4  # top/bottom faces fall back to an even mix
+w /= w.sum(1, keepdims=True)
+ca = me.color_attributes.new("blend", "FLOAT_COLOR", "CORNER")
+ca.data.foreach_set("color", w.astype(np.float32).ravel())
+
+# Bake target UV
+bake_uv = me.uv_layers.new(name="UVMap")
+me.uv_layers.active = bake_uv
+bake_uv.active_render = True
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(angle_limit=math.radians(80), island_margin=0.006, area_weight=1.0)
+bpy.ops.object.mode_set(mode="OBJECT")
+
+mat = bpy.data.materials.new("isa_proj")
+mat.use_nodes = True
+nt = mat.node_tree
+for nd in list(nt.nodes):
+    nt.nodes.remove(nd)
+out = nt.nodes.new("ShaderNodeOutputMaterial")
+emit = nt.nodes.new("ShaderNodeEmission")
+nt.links.new(emit.outputs[0], out.inputs["Surface"])
+attr = nt.nodes.new("ShaderNodeVertexColor"); attr.layer_name = "blend"
+sep = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(attr.outputs["Color"], sep.inputs[0])
+wa = nt.nodes.new("ShaderNodeVertexColor"); wa.layer_name = "blend"
+# alpha channel of the attribute holds the -X weight
+acc = None
+chans = [("p_front", imf, sep.outputs[0]), ("p_back", imb, sep.outputs[1]),
+         ("p_side_pos", ims, sep.outputs[2]), ("p_side_neg", imsm, wa.outputs["Alpha"])]
+for uvname, img, wsock in chans:
+    uvn = nt.nodes.new("ShaderNodeUVMap"); uvn.uv_map = uvname
+    tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = img; tx.extension = "EXTEND"
+    nt.links.new(uvn.outputs[0], tx.inputs[0])
+    mul = nt.nodes.new("ShaderNodeVectorMath"); mul.operation = "SCALE"
+    nt.links.new(tx.outputs["Color"], mul.inputs[0]); nt.links.new(wsock, mul.inputs["Scale"])
+    if acc is None:
+        acc = mul.outputs[0]
+    else:
+        add = nt.nodes.new("ShaderNodeVectorMath"); add.operation = "ADD"
+        nt.links.new(acc, add.inputs[0]); nt.links.new(mul.outputs[0], add.inputs[1])
+        acc = add.outputs[0]
+nt.links.new(acc, emit.inputs["Color"])
+target = bpy.data.images.new("isa_albedo", tex_size, tex_size, alpha=False)
+tnode = nt.nodes.new("ShaderNodeTexImage"); tnode.image = target
+nt.nodes.active = tnode
+me.materials.append(mat)
+
+sc = bpy.context.scene
+sc.render.engine = "CYCLES"
+sc.cycles.samples = 4
+sc.cycles.device = "CPU"
+sc.render.bake.margin = 16
+bpy.ops.object.bake(type="EMIT")
+tex_path = os.path.splitext(out_glb)[0] + "_albedo.png"
+target.filepath_raw = tex_path
+target.file_format = "PNG"
+target.save()
+print("baked", tex_path)
+
+# Final material: the baked albedo only.
+for name in ["p_front", "p_back", "p_side_pos", "p_side_neg"]:
+    me.uv_layers.remove(me.uv_layers[name])
+me.color_attributes.remove(me.color_attributes["blend"])
+me.materials.clear()
+fm = bpy.data.materials.new("isa")
+fm.use_nodes = True
+bsdf = fm.node_tree.nodes["Principled BSDF"]
+bsdf.inputs["Roughness"].default_value = 0.85
+tx = fm.node_tree.nodes.new("ShaderNodeTexImage")
+tx.image = bpy.data.images.load(tex_path)
+fm.node_tree.links.new(tx.outputs["Color"], bsdf.inputs["Base Color"])
+me.materials.append(fm)
+bpy.ops.export_scene.gltf(filepath=out_glb, export_format="GLB", export_image_format="AUTO")
+print("exported", out_glb)
+
+# Renders for comparison with the sheet
+sc.render.engine = "BLENDER_WORKBENCH"
+sc.display.shading.light = "FLAT"
+sc.display.shading.color_type = "TEXTURE"
+sc.render.resolution_x, sc.render.resolution_y = 600, 1024
+sc.world = bpy.data.worlds.new("w")
+sc.world.color = (0.8, 0.8, 0.82)
+h = mx[2] - mn[2]
+cd = bpy.data.cameras.new("cam"); cd.type = "ORTHO"; cd.ortho_scale = h * 1.12
+cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam
+for name, deg in {"front": 0, "three_quarter": 35, "side_left": 90, "back": 180}.items():
+    a = math.radians(deg)
+    cam.location = (6 * math.sin(a), -6 * math.cos(a), h / 2)
+    cam.rotation_euler = (math.radians(90), 0, a)
+    sc.render.filepath = os.path.join(rdir, f"isa_tex_{name}.png")
+    bpy.ops.render.render(write_still=True)
+print("rendered")
