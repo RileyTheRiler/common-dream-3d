@@ -54,6 +54,11 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Staged three bedside choices, tea refusal, dose and theft, caller models, dawn kneel, Pim and Oskar on deck. Ten automated UI routes and all 27,000 rules replays matched. Eleven setups in the unlogged preview (docs/location_checks.md).
 - [x] Builder · done · Sleepers, Pim, Ilse and the background cast now use islander meshes (cloth-simulated quilts, repainted crowd rigs). Bedside hand contact and the tea dose handoff are animated. 27,000 replays, ten UI routes, 13 walks, beds, tea and visits passed (2026-12-12).
 - [x] Builder · done · Matti modeled from his turnaround; gangway staged with Matti, the clerk, Grace and her children. Fade-in between places. 14 walks, ten UI routes, beds, tea and visits passed (2026-12-12).
-- [ ] ChatGPT · todo · Concept turnarounds for Ilse, Grace, Pim and Grace's children (brief: review/chatgpt_brief_20261212.md) (current bodies are repaints of Rafa, Delphine and Isa)
-- [ ] Builder · todo · Review lighting, framing, scale and transitions across the whole slice; then prepare the Gate C candidate stills and windowed clip
+- [x] ChatGPT · done · Lamplight art pass: turnarounds for Ilse, Grace and Pim, faces, lighting studies and storyboards (art/lamplight).
+- [x] Builder · done · Ilse, Grace and Pim built from their sheets and rigged locally; sleepers rebuilt; camp rules chalked on the shed door. Replay 27,000/27,000, ten UI routes, 14 walks, beds, tea and visits passed (2026-12-12).
+- [ ] Builder · todo · Grace's children and the background extras are still scaled repaints (sheets in art/lamplight/09_extras)
+- [x] Builder · done · Gate C candidate: 13 stills and a 75 s windowed tour in review/gate_c (2026-12-12)
+
+## Gate C (Riley)
+- [ ] Riley · waiting · Approve the Night Eleven slice from review/gate_c (Phase 5 waits on this)
 - [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.
