@@ -22,6 +22,9 @@ func _input(event):
 			KEY_R: show_room(current)
 			KEY_SPACE: preview.approach_target()
 			KEY_E: preview.start_conversation()
+			KEY_1, KEY_2, KEY_3:
+				if preview.location == "eight" and preview.in_dialogue:
+					preview.kneel_by(["Tomas","Ilse","Grace"][event.keycode-KEY_1])
 
 
 func _initialize():
@@ -30,6 +33,21 @@ func _initialize():
 func run():
 	if "--preview" in OS.get_cmdline_user_args():
 		show_room(0)
+		return
+	if "--beds" in OS.get_cmdline_user_args():
+		for sleeper in ["Tomas","Ilse","Grace"]:
+			show_room(Shore.INTERIORS.find("eight"))
+			preview.isa.position = preview.destination
+			preview.start_conversation()
+			preview.kneel_by(sleeper)
+			await create_timer(2.4).timeout
+			await RenderingServer.frame_post_draw
+			var file := ProjectSettings.globalize_path("res://../tools/chars/.build/shore_"+sleeper+".png").simplify_path()
+			assert(is_equal_approx(preview.isa.position.x,preview.get_node(sleeper).position.x))
+			assert(is_equal_approx(preview.isa.position.y,-0.44))
+			root.get_texture().get_image().save_png(file)
+			print("PASS bedside ",sleeper)
+		quit()
 		return
 	for key in ["shed","eight","leanto","watch","watchDawn","side","hand","fire","linnet","dream","morning","dawn"]:
 		var scene = Shore.new()

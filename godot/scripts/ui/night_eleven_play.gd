@@ -417,6 +417,8 @@ func _clear_location() -> void:
 func _sync_location() -> void:
 	var next: String = LOCATIONS.get(st.node, "")
 	if location_key == next:
+		if st.node == "bedsideWords":
+			location_scene.kneel_by(st.flags.bedsideAt)
 		if st.node == "boarding":
 			location_scene.leaving = true
 		return

@@ -386,6 +386,28 @@ func start_conversation() -> void:
 	player.play("idle",0.18)
 	conversation_requested.emit()
 
+func kneel_by(sleeper: String) -> void:
+	var bed := get_node_or_null(NodePath(sleeper)) as Node3D
+	if location != "eight" or bed == null or isa.has_meta("kneeling"):
+		return
+	var spot := Vector3(bed.position.x,0,-0.36)
+	var pose := preload("res://scripts/locations/bedside_pose.gd").new()
+	isa.set_meta("kneeling",true)
+	isa.find_children("*","Skeleton3D",true,false)[0].add_child(pose)
+	var toward := isa.position.direction_to(spot)
+	isa.rotation.y = atan2(toward.x,toward.z)
+	player.play("walk",0.15)
+	var move := isa.create_tween().set_trans(Tween.TRANS_SINE)
+	move.tween_property(isa,"position",spot,isa.position.distance_to(spot)/2.0)
+	move.tween_callback(player.play.bind("idle",0.16))
+	move.tween_property(isa,"rotation:y",PI if toward.x >= 0 else -PI,0.2)
+	move.tween_property(pose,"weight",1.0,0.54)
+	move.parallel().tween_property(isa,"position:y",-0.44,0.54)
+	var camera_move := cam.create_tween().set_trans(Tween.TRANS_SINE)
+	camera_move.tween_property(cam,"position",Vector3(spot.x-1.62,2.56,3.5),1.25)
+	camera_move.parallel().tween_property(cam,"rotation",Basis.looking_at(Vector3(1.62,-2,-4.8)).get_euler(),1.25)
+
+
 func _clear(p: Vector3) -> bool:
 	var flat := Vector2(p.x,p.z)
 	if not limits.has_point(flat):
