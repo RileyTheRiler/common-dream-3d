@@ -24,7 +24,7 @@ C:\Users\riley\Documents\common-dream-3d).
 ## Status (2026-12-12)
 The kit is being split out of Common Dream one module at a time. Present now: the story runner core
 (`story/story_runner.gd`, format in `story/README.md`, check in `tests/story_runner_test.gd`),
-Mulberry32 and the pose modifiers in `staging/`. Node flow, the dialogue box, location staging,
-set-piece builders and the test harness are still in Common Dream's `godot/scripts/` and move here next
+Mulberry32, and in `staging/` the pose modifiers and `set_builder.gd`. Node flow, the dialogue box, location staging
+and the test harness are still in Common Dream's `godot/scripts/` and move here next
 (order in Common Dream's docs/foundation.md). Until they arrive, copy them from Common Dream and
 keep game-specific names out.
