@@ -22,3 +22,6 @@ godot/assets/characters/isa/isa_mixamo_v1.glb,Mixamo auto-rigger (Riley's free A
 godot/assets/characters/isa/isa_textured_v2.glb,Blender 5.3.1 (Cycles bake),projection of isa_A_sheet_v2,0,2026-12-11,repaint on isa_textured_v1 UVs (--keep-uv): sharper head blend (power 10 above 86% height); hands 70% one sampled skin tone
 godot/assets/characters/isa/isa_textured_v2_albedo.png,Blender 5.3.1 (Cycles bake),projection of isa_A_sheet_v2,0,2026-12-11,albedo for isa_textured_v2 and isa_mixamo_v2
 godot/assets/characters/isa/isa_mixamo_v2.glb,Mixamo clips + Blender 5.3.1 (tools/isa/merge_mixamo.py),same Mixamo downloads as v1,0,2026-12-11,isa_mixamo_v1 with the v2 albedo
+godot/scenes/bakery_look.tscn,Godot 4.8 (scripts/bakery/bakery_look.gd),none (procedural primitives + FastNoiseLite paint texture),0,2026-12-11,dream bakery look test: room and stand-in figures for Tomas/father/June built in script; no generated meshes
+godot/shaders/dream.gdshader,hand-written GLSL (Godot shader),none,0,2026-12-11,first dream post shader: edge softening/haze/fringe/vignette colour + 4-sector Kuwahara
+review/bakery/,Godot 4.8 --write-movie,none,0,2026-12-11,Gate B renders: looks A/B/C stills + 10.5 s clips; look A waking stills; contact sheet via godot/tools/contact_sheet.gd

@@ -30,5 +30,11 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Claude Â· done Â· Blender cleanup script (tools/isa/); Godot grey-box scene with follow camera (scenes/greybox_isa.tscn)
 - [x] Claude Â· done Â· Screenshots vs concept sheet; Gate A clip v3 sent (review/isa/isa_gate_a_v3.avi: Mixamo rig, cleaner face and hands, darker room)
 
+## Phase 2: Look test (Claude + ChatGPT)
+- [x] Claude · done · Dream bakery scene in Godot with Isa, follow camera and stand-in Tomas/father/June (scenes/bakery_look.tscn)
+- [x] Claude · done · Three lighting and palette options (A Lamplight, B Moon on the quay, C Remembered afternoon) and the first dream shader; stills, clips and contact sheet in review/bakery/
+- [ ] ChatGPT · todo · Review review/bakery/ against the art bible (in review/notes.md)
+- [ ] Riley · waiting (review/bakery/) · Gate B: pick a look
+
 ## Gate A (Riley)
 - [ ] Riley Â· waiting (Phase 1) Â· Approve Isa in Godot
