@@ -57,3 +57,5 @@ godot/assets/characters/father/father_mesh_v1.glb,Hunyuan3D-2mv (local RTX 5050)
 godot/assets/characters/father/father_textured_v1.glb,Blender 5.3.1 (tools/isa/paint_from_sheet.py),projection of father_turnaround_v1,0,2026-12-11,front/side/back projection baked to 2048 albedo
 godot/assets/characters/father/father_textured_v1_albedo.png,Blender 5.3.1 (Cycles bake),projection of father_turnaround_v1,0,2026-12-11,albedo for father_textured_v1
 godot/assets/concept/father_turnaround_v1.png,ChatGPT (Riley's subscription),Lamplight 03_turnarounds,0,2026-12-11,front/side/back/three-quarter sheet
+godot/assets/characters/tomas/tomas_rigged_v1.glb,Blender 5.3.1 (tools/isa/autorig.py),fallback 20-bone rig; procedural idle/walk/talk,0,2026-12-11,stopgap until the Mixamo rig; only idle is clean (talk pulls the apron edge)
+godot/assets/characters/father/father_rigged_v1.glb,Blender 5.3.1 (tools/isa/autorig.py),fallback 20-bone rig; procedural idle/walk/talk,0,2026-12-11,stopgap until the Mixamo rig; only idle is clean (talk pulls the apron edge)

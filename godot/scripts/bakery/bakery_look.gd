@@ -616,13 +616,37 @@ func _figure(at: Vector3, yaw: float, height: float, shirt: Color, trousers: Col
 	return {"root": f, "head": head, "arms": arms}
 
 
+## Built models, when present, replace the stand-ins. Fallback Blender rigs (idle only looks right)
+## until the Mixamo rigs with working loops come in.
+const TOMAS_SCENE := "res://assets/characters/tomas/tomas_rigged_v1.glb"
+const FATHER_SCENE := "res://assets/characters/father/father_rigged_v1.glb"
+
+func _model(path: String, at: Vector3, yaw: float, clip: String, speed: float) -> Node3D:
+	var m := (load(path) as PackedScene).instantiate() as Node3D
+	m.position = at
+	m.rotation.y = yaw
+	room_root.add_child(m)
+	var ap := m.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap and ap.has_animation(clip):
+		ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		ap.play(clip, -1, speed)
+	return m
+
+
 func _build_cast() -> void:
-	var tomas := _figure(Vector3(0.35, 0, -2.3), 0.0, 1.8, Color("#8f7a64"), Color("#4a4648"), Color("#4b3a30"), true, Color("#c08f74"))
-	tomas_arms.assign(tomas["arms"])
-	var father := _figure(Vector3(-0.75, 0, -2.3), 0.25, 1.66, Color("#8a7a68"), Color("#3d3a3c"), Color("#d8d4cc"), true, Color("#ece4d6"))
-	father_arms.assign(father["arms"])
-	father_head = father["head"]
-	(father["root"] as Node3D).rotation.x = 0.06 # a little stooped
+	if ResourceLoader.exists(TOMAS_SCENE):
+		_model(TOMAS_SCENE, Vector3(0.35, 0, -2.3), 0.0, "idle", 1.0)
+	else:
+		var tomas := _figure(Vector3(0.35, 0, -2.3), 0.0, 1.8, Color("#8f7a64"), Color("#4a4648"), Color("#4b3a30"), true, Color("#c08f74"))
+		tomas_arms.assign(tomas["arms"])
+	if ResourceLoader.exists(FATHER_SCENE):
+		var fm := _model(FATHER_SCENE, Vector3(-0.75, 0, -2.3), 0.25, "idle", 0.8)
+		fm.rotation.x = 0.04 # a little stooped
+	else:
+		var father := _figure(Vector3(-0.75, 0, -2.3), 0.25, 1.66, Color("#8a7a68"), Color("#3d3a3c"), Color("#d8d4cc"), true, Color("#ece4d6"))
+		father_arms.assign(father["arms"])
+		father_head = father["head"]
+		(father["root"] as Node3D).rotation.x = 0.06 # a little stooped
 	# June, fifteen, on the flour sacks, watching her father.
 	var june := Node3D.new()
 	june.position = Vector3(-3.45, 0.98, 1.95)
