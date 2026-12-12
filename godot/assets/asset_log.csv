@@ -80,3 +80,9 @@ godot/scripts/bakery/bakery_look.gd#lamp,Godot 4.8 procedural mesh,Lamplight pro
 godot/scripts/bakery/bakery_look.gd#oven,Godot 4.8 procedural mesh,Lamplight props_oven_v1,0,2026-12-11,painted sheet UV regions and primitive meshes
 godot/scripts/bakery/bakery_look.gd#loaves,Godot 4.8 procedural mesh,Lamplight props_loaves_v1,0,2026-12-11,painted sheet UV regions and primitive meshes
 godot/scripts/bakery/bakery_look.gd#workbench,Godot 4.8 procedural mesh,Lamplight props_workbench_v1,0,2026-12-11,painted sheet UV regions and primitive meshes
+godot/scripts/locations/linnet.gd,Godot 4.8 procedural mesh,Lamplight quay_mooring_v1,0,2026-12-11,shared hull wheelhouse gangway and engine cover
+godot/scripts/locations/shore.gd#quay,Godot 4.8 procedural scene,Lamplight quay_steps_v1 and quay_mooring_v1,0,2026-12-11,wet pavers warehouses lamp pools and separate stern line
+godot/scripts/locations/shore.gd#beach,Godot 4.8 procedural scene,Night Eleven fire and inlet,0,2026-12-11,net shed beach bedrolls and fire
+godot/scripts/locations/shore.gd#tea,Godot 4.8 procedural mesh,Lamplight props_tea_tin_v1,0,2026-12-11,painted tin on camp chest
+godot/scripts/locations/shore.gd#extra,Godot 4.8 procedural mesh,background figure blocking,0,2026-12-11,temporary crowds and seated islanders
+godot/shaders/harbor_water.gdshader,Godot 4.8 spatial shader,Lamplight harbor water,0,2026-12-11,animated waves and broken reflections
