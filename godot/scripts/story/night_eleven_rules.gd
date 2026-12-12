@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://addons/gamekit/story/story_runner.gd"
 ## Night Eleven rules engine.
 ##
 ## Plays res://data/night_eleven.json exactly the way the browser build's story core plays
@@ -14,50 +14,18 @@ extends RefCounted
 ##   var st = rules.new_state(rules.data.default_dice, [], {})
 ##   var view = rules.start(st)          # then choose / roll + spend + accept / progress
 ## The state is a Dictionary with the same keys as the browser build's state object.
+## The game-neutral parts (expressions, templates, paragraphs, generic effects, choice lists)
+## live in addons/gamekit/story/story_runner.gd. This file holds Common Dream's own rules.
 
-const INPUTS := ["spirit", "momentum", "tokens", "bennies", "vow", "tea", "hasTea", "hour", "caller",
-	"follow", "dreaming", "visited", "dreamVisits", "woke", "lastLabel", "it", "a", "b"]
-
-var data: Dictionary
-var nodes: Dictionary
 var rules: Dictionary
-var errors: Array[String] = []
-
-var st: Dictionary = {}
-var _exprs := {}
-var _tpls := {}
 
 
 func _init(path := "res://data/night_eleven.json") -> void:
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not parsed is Dictionary:
-		_fail("could not parse " + path)
-		return
-	data = _ints(parsed)
-	nodes = data.nodes
-	rules = data.rules
-
-
-## JSON numbers arrive as floats. Every number in the story file is a whole number.
-func _ints(v):
-	if v is float:
-		return int(v)
-	if v is Array:
-		var out := []
-		for x in v:
-			out.append(_ints(x))
-		return out
-	if v is Dictionary:
-		var out := {}
-		for k in v:
-			out[k] = _ints(v[k])
-		return out
-	return v
-
-
-func _fail(msg: String) -> void:
-	errors.append(msg)
-	push_error("night_eleven: " + msg)
+	story_name = "night_eleven"
+	state_inputs = PackedStringArray(["spirit", "momentum", "tokens", "bennies", "vow", "tea", "hasTea", "hour",
+		"caller", "follow", "dreaming", "visited", "dreamVisits", "woke", "lastLabel"])
+	if load_story(path):
+		rules = data.rules
 
 
 # ---------- state ----------
@@ -100,34 +68,12 @@ func loudest() -> String:
 	return ""
 
 
-func log_line(line: String) -> void:
-	st.transcript.append(line)
+# ---------- Common Dream helpers (callable from the story file) ----------
 
-
-# ---------- expression helpers (callable from the story file) ----------
-
-func truthy(v) -> bool:
-	if v == null:
-		return false
-	if v is bool:
-		return v
-	if v is int or v is float:
-		return v != 0
-	if v is String:
-		return v != ""
-	return true
-
-func has(k: String) -> bool: return truthy(st.flags.get(k))
-func has_flag(k: String) -> bool: return st.flags.has(k)
-func flag(k: String): return st.flags.get(k)
 func bond(w) -> int: return st.bonds.get(w, 0) if w != null else 0
 func held(k: String) -> bool: return st.secrets.get(k, false) == true
 func told(k: String) -> bool: return st.told.get(k, false) == true
 func frag(id: String) -> bool: return id in st.frags
-func table(name: String, key) -> String: return str(data.tables[name].get(key, "")) if data.tables.has(name) else str(data[name].get(key, ""))
-func keys(name: String) -> Array: return (data[name] as Dictionary).keys()
-func pick(c, a, b): return a if truthy(c) else b
-func join(arr: Array, sep: String) -> String: return sep.join(PackedStringArray(arr.map(func(x): return str(x))))
 func difficulty_name(i: int) -> String: return data.difficulty_order[i]
 
 func held_count() -> int:
@@ -137,155 +83,23 @@ func held_count() -> int:
 			n += 1
 	return n
 
-func without(arr: Array, x) -> Array: return arr.filter(func(y): return y != x)
-func without_all(arr: Array, other: Array) -> Array: return arr.filter(func(y): return not (y in other))
-func compact(arr: Array) -> Array: return arr.filter(func(y): return y != null)
-
-func concat(a: Array, b: Array) -> Array:
-	var out := a.duplicate()
-	out.append_array(b)
-	return out
-
-func m(name: String, a = null, b = null):
-	var def = data.macros.get(name)
-	if def == null:
-		_fail("unknown macro " + name)
-		return null
-	if def is Dictionary and def.has("expr"):
-		return ev(def.expr, null, a, b)
-	return value(def)
-
-
-# ---------- evaluation ----------
-
-func ev(src: String, it = null, a = null, b = null):
-	var e: Expression = _exprs.get(src)
-	if e == null:
-		e = Expression.new()
-		if e.parse(src, INPUTS) != OK:
-			_fail("parse error in '%s': %s" % [src, e.get_error_text()])
-			return null
-		_exprs[src] = e
-	var r = e.execute([st.spirit, st.momentum, st.tokens, st.bennies, st.vow, st.tea, st.hasTea, st.hour,
-		st.caller, st.follow, st.dreaming, st.visited, st.dreamVisits, st.woke, st.lastLabel, it, a, b], self, false)
-	if e.has_execute_failed():
-		_fail("evaluation failed in '%s' at node %s: %s" % [src, st.node, e.get_error_text()])
-		return null
-	return r
-
-
-## A value is a literal, {"expr"}, {"macro"} or {"if", "then", "else"}.
-func value(v, it = null):
-	if v is Dictionary:
-		if v.has("expr"):
-			return ev(v.expr, it)
-		if v.has("macro"):
-			return m(v.macro)
-		if v.has("if"):
-			return value(v.then if truthy(ev(v["if"], it)) else v.get("else"), it)
-	if v is Array:
-		return v.duplicate(true)
-	return v
-
-
-## Fills {{expression}} slots in a template.
-func render(tpl: String, it = null) -> String:
-	if not tpl.contains("{{"):
-		return tpl
-	var parts = _tpls.get(tpl)
-	if parts == null:
-		parts = []
-		var rest := tpl
-		while true:
-			var i := rest.find("{{")
-			if i < 0:
-				parts.append([false, rest])
-				break
-			var j := rest.find("}}", i)
-			parts.append([false, rest.substr(0, i)])
-			parts.append([true, rest.substr(i + 2, j - i - 2).strip_edges()])
-			rest = rest.substr(j + 2)
-		_tpls[tpl] = parts
-	var out := ""
-	for p in parts:
-		out += str(ev(p[1], it)) if p[0] else p[1]
-	return out
-
-
-## Turns a list of paragraph items into strings.
-func paras(items, it = null) -> Array:
-	var out := []
-	if items == null:
-		return out
-	for item in items:
-		_para(item, it, out)
-	return out
-
-
-func _para(item, it, out: Array) -> void:
-	if item is String:
-		out.append(render(item, it))
-		return
-	if item.has("parts"):
-		if item.has("if") and not truthy(ev(item["if"], it)):
-			return
-		var sel := []
-		for p in item.parts:
-			_para(p, it, sel)
-		if sel.is_empty() and not item.get("always", false):
-			return
-		out.append(render(item.get("prefix", ""), it) + item.get("sep", "").join(PackedStringArray(sel)) + render(item.get("suffix", ""), it))
-		return
-	if item.has("expr"):
-		out.append(str(ev(item.expr, it)))
-		return
-	if item.has("if"):
-		if truthy(ev(item["if"], it)):
-			_para(item.t, it, out)
-		elif item.has("else"):
-			_para(item["else"], it, out)
-
-
-func text_one(item, it = null) -> String:
-	var out := []
-	_para(item, it, out)
-	return out[0] if out.size() > 0 else ""
-
 
 # ---------- effects ----------
 
-func _arg(op: Array, i: int, it):
-	return value(op[i], it) if i < op.size() else null
-
-
-func run_fx(ops, it = null) -> void:
-	if ops == null:
-		return
-	for op in ops:
-		match op[0]:
-			"spirit": fx_spirit(_arg(op, 1, it))
-			"bond": fx_bond(_arg(op, 1, it), _arg(op, 2, it))
-			"mom": fx_mom(_arg(op, 1, it))
-			"mark": fx_mark(_arg(op, 1, it) if op.size() > 1 else 1)
-			"flag": st.flags[_arg(op, 1, it)] = _arg(op, 2, it) if op.size() > 2 else true
-			"frag": fx_frag(_arg(op, 1, it))
-			"token": fx_token()
-			"take": st.secrets[_arg(op, 1, it)] = true
-			"tell": fx_tell(_arg(op, 1, it))
-			"promise": promise(_arg(op, 1, it), _arg(op, 2, it))
-			"settle": settle(_arg(op, 1, it), _arg(op, 2, it))
-			"set": st[op[1]] = _arg(op, 2, it)
-			"add": st[op[1]] += _arg(op, 2, it)
-			"push": st[op[1]].append(_arg(op, 2, it))
-			"push_all": st[op[1]].append_array(_arg(op, 2, it))
-			"floor": st[op[1]] = maxi(st[op[1]], _arg(op, 2, it))
-			"if":
-				if truthy(ev(op[1], it)):
-					run_fx(op[2], it)
-				elif op.size() > 3:
-					run_fx(op[3], it)
-			"do": run_fx(data.effect_macros[op[1]], it)
-			_: _fail("unknown effect " + str(op[0]))
+func _effect(op: Array, it) -> bool:
+	match op[0]:
+		"spirit": fx_spirit(_arg(op, 1, it))
+		"bond": fx_bond(_arg(op, 1, it), _arg(op, 2, it))
+		"mom": fx_mom(_arg(op, 1, it))
+		"mark": fx_mark(_arg(op, 1, it) if op.size() > 1 else 1)
+		"frag": fx_frag(_arg(op, 1, it))
+		"token": fx_token()
+		"take": st.secrets[_arg(op, 1, it)] = true
+		"tell": fx_tell(_arg(op, 1, it))
+		"promise": promise(_arg(op, 1, it), _arg(op, 2, it))
+		"settle": settle(_arg(op, 1, it), _arg(op, 2, it))
+		_: return false
+	return true
 
 
 func fx_spirit(n: int) -> void:
@@ -437,25 +251,6 @@ func secret_voice(key: String) -> Dictionary:
 	var how: String = data.secrets[key].disguise
 	var k := loudest() if how == "loudest" else how
 	return {"stat": k, "label": k.to_upper(), "die": st.wake[k], "disguised": true}
-
-
-func build_choices(n: Dictionary) -> Array:
-	var spec = n.choices
-	if spec is Dictionary:
-		var picked = []
-		for c in spec.cases:
-			if not c.has("if") or truthy(ev(c["if"])):
-				picked = c.choices
-				break
-		spec = picked
-	var out := []
-	for item in spec:
-		if item.has("foreach"):
-			for x in ev(item.foreach):
-				out.append({"item": item, "it": x, "t": text_one(item.t, x)})
-		elif not item.has("if") or truthy(ev(item["if"])):
-			out.append({"item": item, "it": null, "t": text_one(item.t)})
-	return out
 
 
 ## Applies effects, then logs the reply and what changed, in the browser build's order.

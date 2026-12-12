@@ -10,6 +10,7 @@ if [ "$1" = "--replay" ]; then
   echo "== replay"; "$G" --headless --path godot -s res://tests/replay.gd > $o.replay.log 2>&1
   grep "Identical\|Mismatched\|engine errors" $o.replay.log
 fi
+echo "== kit"; "$G" --headless --path godot -s res://addons/gamekit/tests/story_runner_test.gd > $o.kit.log 2>&1; grep "PASS\|FAIL" $o.kit.log
 echo "== ui"; "$G" --path godot --resolution 1280x720 -s res://tests/replay.gd -- --ui-coverage > $o.ui.log 2>&1; grep "PASS UI coverage\|ERROR" $o.ui.log
 echo "== walks"; "$G" --path godot --resolution 1280x720 -s res://tests/shore.gd > $o.walk.log 2>&1; echo "$(grep -c PASS $o.walk.log) passed"; grep FAIL $o.walk.log
 for f in --beds --tea --visits; do

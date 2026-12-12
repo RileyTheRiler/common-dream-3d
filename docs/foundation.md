@@ -21,7 +21,7 @@ Each move is one commit. It is kept only if the 27,000-run replay and the window
 (`sh tools/checks/run_checks.sh --replay`) still pass.
 
 1. Already generic: seeded random numbers and the pose modifiers (done 2026-12-12).
-2. Story runner core: node graph, choices, conditions, the expression and template language, effect dispatch. Common Dream's dice, Spirit and bonds become a rules module that registers its effects and functions with the runner.
+2. Story runner core: node graph, choices, conditions, the expression and template language, effect dispatch (done 2026-12-12: `addons/gamekit/story/story_runner.gd`; `night_eleven_rules.gd` extends it). Next: node flow, so entering a node and endings run in the kit too.
 3. Dialogue box and portraits: speaker slots, choice buttons, fade between places, mood portraits keyed by node.
 4. Location staging: walk-to-mark pathing, approach and talk camera, kneel and reach staging, crowd extras from a list of models.
 5. Set-piece builders: box, post, rod and light helpers, with the palette passed in by the game.
