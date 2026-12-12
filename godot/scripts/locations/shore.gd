@@ -9,6 +9,7 @@ var tea_lid: Node3D
 var dose: Node3D
 var location := "dream"
 var in_dialogue := false
+const CameraMoves := preload("res://addons/gamekit/staging/camera_moves.gd")
 const WalkArea := preload("res://addons/gamekit/staging/walk_area.gd")
 var area := WalkArea.new()
 var path: PackedVector3Array:
@@ -74,8 +75,7 @@ func _ready() -> void:
 	cam = Camera3D.new()
 	add_child(cam)
 	cam.fov = 42 if location in INTERIORS else 47
-	cam.position = Vector3(-2.6,4.9,11.15)
-	cam.look_at(Vector3(0.2 if at_camp else 1.1,1.0,-0.55))
+	CameraMoves.shot(cam,Vector3(-2.6,4.9,11.15),Vector3(0.2 if at_camp else 1.1,1.0,-0.55))
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	if not shore:
@@ -412,14 +412,11 @@ func start_conversation() -> void:
 		_engine_visit()
 	if location == "pim":
 		isa.rotation.y = PI
-		cam.position = Vector3(-2.15,2.18,-1.24)
-		cam.look_at(Vector3(-0.65,0.45,-4.18))
+		CameraMoves.shot(cam,Vector3(-2.15,2.18,-1.24),Vector3(-0.65,0.45,-4.18))
 	if location in INTERIORS:
-		cam.position = Vector3(-1.9,3.25,5.35)
-		cam.look_at(Vector3(-0.24,0.82,-1.25))
+		CameraMoves.shot(cam,Vector3(-1.9,3.25,5.35),Vector3(-0.24,0.82,-1.25))
 	if encounter in ["teaAsk","teaSteal"]:
-		cam.position = Vector3(-0.46,2.24,2.65)
-		cam.look_at(Vector3(-2.03,0.76,-0.94))
+		CameraMoves.shot(cam,Vector3(-0.46,2.24,2.65),Vector3(-2.03,0.76,-0.94))
 		if encounter == "teaAsk" and has_tea:
 			var lift := tea_lid.create_tween().set_trans(Tween.TRANS_SINE)
 			lift.tween_property(tea_lid,"position:y",0.52,0.32)
@@ -550,9 +547,7 @@ func _physics_process(delta: float) -> void:
 	var near := isa.position.distance_to(destination) < 0.94
 	caption.text = PLACE[location] + "    /    " + ("E to continue" if near else "Walk to the ring with WASD or arrows")
 	var aim := isa.position*0.58 + Vector3(0.1 if at_camp else 1.0,0.85,-0.85)
-	var weight := minf(1,delta*1.9)
-	cam.position = cam.position.lerp(aim+Vector3(-2.9,4.25,8.15),weight)
-	cam.look_at((-cam.global_basis.z*8.9+cam.position).lerp(aim,weight))
+	CameraMoves.follow(cam,aim,Vector3(-2.9,4.25,8.15),delta)
 
 func _shelter() -> void:
 	var lean := location == "leanto"
