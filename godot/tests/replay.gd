@@ -34,6 +34,10 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	if args.has("ui-coverage"):
+		var checks = preload("res://tests/location_routes.gd").new()
+		root.add_child.call_deferred(checks)
+		return
 	if args.has("run"):
 		var r := run_one(int(args.run))
 		print("# run %s policy %s setting %d ending %s" % [args.run, r.policy, r.setting, r.st.ending])
@@ -109,7 +113,7 @@ func pol_spend(policy: String, rp, res: String, opts: Array):
 	return opts[0].k
 
 
-func run_one(i: int) -> Dictionary:
+func run_one(i: int, buttons = null) -> Dictionary:
 	var setting := i / (RUNS_PER_CELL * POLICIES.size())
 	var policy: String = POLICIES[(i / RUNS_PER_CELL) % POLICIES.size()]
 	var rd = Rng.new(i * 7919 + 17)
@@ -128,20 +132,35 @@ func run_one(i: int) -> Dictionary:
 		var v: Dictionary = st.view
 		match v.kind:
 			"choices":
-				rules.choose(st, pol_choose(policy, rp, v.choices))
+				var index := pol_choose(policy, rp, v.choices)
+				if buttons != null:
+					buttons.append(index)
+				rules.choose(st, index)
 			"check":
 				if v.check.secretOpt != null and pol_secret_opt(policy, rp):
+					if buttons != null:
+						buttons.append(v.check.options.size())
 					rules.choose_secret(st)
 				else:
-					var r: Dictionary = rules.roll(st, pol_option(policy, rp, v.check.options), rd)
+					var index := pol_option(policy, rp, v.check.options)
+					if buttons != null:
+						buttons.append(index)
+					var r: Dictionary = rules.roll(st, index, rd)
 					for g in 12:
 						var k = pol_spend(policy, rp, rules.result(st, r), rules.spend_options(st, r))
 						if k == null:
 							break
+						if buttons != null:
+							var options: Array = rules.spend_options(st, r)
+							buttons.append(1 + options.map(func(o): return o.k).find(k))
 						rules.spend(st, r, k, rd)
 						spends += 1
+					if buttons != null:
+						buttons.append(0)
 					rules.accept(st, r)
 			"progress":
+				if buttons != null:
+					buttons.append_array([0, 0])
 				rules.accept_progress(st, rules.progress_roll(st, rd))
 			_:
 				rules._fail("unknown view kind %s" % v.kind)

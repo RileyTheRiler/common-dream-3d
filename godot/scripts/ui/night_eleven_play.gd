@@ -58,8 +58,24 @@ var log_path := ""
 var started_at := ""
 var auto_steps := 0
 
-var bakery
-var bakery_line := 0
+const Shore := preload("res://scripts/locations/shore.gd")
+const LOCATIONS := {
+	"fire": "fire", "juneAsk": "fire", "seven": "fire",
+	"linnet": "linnet", "linnetTalk": "linnet", "pim": "pim", "night": "night", "caller": "night",
+	"dream": "dream", "dreamPick": "dream", "quay": "quay", "gangway": "gangway",
+	"twothirtyfive": "berth", "castoff": "berth", "whoBoards": "berth", "boarding": "berth",
+	"bakery": "bakery", "tomasChoice": "bakery", "dawn": "dawn",
+	"morning": "morning", "vowroll": "morning", "tell": "morning"
+}
+const WALKS := {
+	"fire": "Join the fire", "linnet": "Walk to the Linnet", "pim": "Go to the bedrolls",
+	"night": "Return to camp", "dream": "Walk down the quay", "quay": "Look for Ilse",
+	"gangway": "Go to the gangway", "berth": "Go to the berth", "dawn": "Walk to the water",
+	"morning": "Return to the fire", "bakery": "Walk to Tomas"
+}
+var location_scene
+var location_key := ""
+var entry_line := 0
 var room_view: SubViewportContainer
 var approach: Button
 var bg: ColorRect
@@ -262,6 +278,7 @@ func _toggle_strength(k: String) -> void:
 
 
 func _show_setup() -> void:
+	_clear_location()
 	bg.color = BG_WAKE
 	play_box.visible = false
 	setup_box.visible = true
@@ -352,6 +369,7 @@ func _set_portrait(slot: Control, who: String) -> void:
 
 
 func _begin() -> void:
+	_clear_location()
 	if strengths.size() < 2:
 		begin_btn.text = "Pick two strengths first"
 		get_tree().create_timer(1.6).timeout.connect(func(): begin_btn.text = "Go down to the fire")
@@ -377,17 +395,29 @@ func _begin() -> void:
 
 # ---------------------------------------------------------------- rendering the transcript
 
-func _sync_bakery() -> void:
-	if st.node not in TOMAS_NODES:
-		if bakery != null:
-			room_view.queue_free()
-			approach.queue_free()
-			bakery = null
-			bg.show()
-			play_box.show()
+func _clear_location() -> void:
+	if location_scene == null:
 		return
-	if bakery != null:
+	room_view.hide()
+	room_view.queue_free()
+	approach.hide()
+	approach.queue_free()
+	location_scene = null
+	location_key = ""
+	bg.show()
+	play_box.show()
+
+
+func _sync_location() -> void:
+	var next: String = LOCATIONS.get(st.node, "")
+	if location_key == next:
+		if st.node == "boarding":
+			location_scene.leaving = true
 		return
+	_clear_location()
+	if next.is_empty():
+		return
+	location_key = next
 	room_view = SubViewportContainer.new()
 	room_view.stretch = true
 	room_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -398,29 +428,35 @@ func _sync_bakery() -> void:
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	room_view.add_child(viewport)
-	bakery = load("res://scenes/bakery_look.tscn").instantiate()
-	bakery.story_mode = true
-	bakery.conversation_requested.connect(_talk_to_tomas)
-	viewport.add_child(bakery)
+	if next == "bakery":
+		location_scene = load("res://scenes/bakery_look.tscn").instantiate()
+		location_scene.story_mode = true
+	else:
+		location_scene = Shore.new()
+		location_scene.location = next
+		location_scene.leaving = st.node == "boarding"
+	location_scene.conversation_requested.connect(_open_dialogue)
+	viewport.add_child(location_scene)
 	bg.hide()
 	play_box.hide()
-	approach = _button("Walk to Tomas", bakery.approach_tomas)
-	approach.custom_minimum_size.x = 180
+	approach = _button(WALKS[next], location_scene.approach_target)
+	approach.custom_minimum_size.x = 228
 	approach.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(approach)
 	approach.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	approach.position -= Vector2(24, 24)
 	approach.pressed.connect(approach.hide)
-	if auto_steps > 0 or st.node == "tomasChoice":
-		bakery.isa.global_position = bakery.DEMO_PATH[-1]
-		bakery.start_conversation()
+	# Keep repeat visits and short transitions flowing without another walk.
+	if auto_steps > 0 or st.node in ["tomasChoice", "dreamPick", "boarding", "morning", "night", "pim"]:
+		location_scene.isa.global_position = location_scene.destination
+		location_scene.start_conversation()
 
 
-func _talk_to_tomas() -> void:
+func _open_dialogue() -> void:
 	approach.hide()
-	_scroll_to.call_deferred(bakery_line)
+	_scroll_to.call_deferred(entry_line)
 	bg.show()
-	bg.color = Color(BG_DREAM, 0.79)
+	bg.color = Color(BG_DREAM if st.dreaming else BG_WAKE, 0.81)
 	play_box.show()
 	_focus_first.call_deferred()
 
@@ -432,10 +468,10 @@ func _refresh() -> void:
 		_add_line(str(lines[shown]))
 		shown += 1
 	bg.color = BG_DREAM if st.dreaming else BG_WAKE
-	bakery_line = first_new
-	_sync_bakery()
-	if bakery != null and bakery.in_dialogue:
-		bg.color = Color(BG_DREAM, 0.79)
+	entry_line = first_new
+	_sync_location()
+	if location_scene != null and location_scene.in_dialogue:
+		bg.color = Color(bg.color, 0.81)
 	var other := ""
 	if st.node in TOMAS_NODES:
 		other = "Tomas"
@@ -668,8 +704,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var k: int = event.physical_keycode
-	if bakery != null and not bakery.in_dialogue and k == KEY_E:
-		bakery.start_conversation()
+	if location_scene != null and not location_scene.in_dialogue and k == KEY_E:
+		location_scene.start_conversation()
 		get_viewport().set_input_as_handled()
 		return
 	if k >= KEY_1 and k <= KEY_9 and play_box.visible:

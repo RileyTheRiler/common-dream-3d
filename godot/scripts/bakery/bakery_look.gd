@@ -803,7 +803,10 @@ func _blocked(p: Vector3) -> bool:
 	return false
 
 
-func approach_tomas() -> void:
+var destination: Vector3 = DEMO_PATH[-1]
+
+
+func approach_target() -> void:
 	# Rejoin the clear route from the doorway even after exploring the room.
 	isa.global_position = DEMO_PATH[0]
 	demo_leg = 1
