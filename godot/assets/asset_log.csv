@@ -110,3 +110,8 @@ godot/scripts/locations/shore.gd#_pim,Godot 4.8 procedural mesh,Pim with shells,
 godot/scripts/locations/shore.gd#_engine_visit,Godot 4.8 procedural mesh,hand torch,0,2026-12-11,attached to Isa right hand on the aft deck
 godot/scripts/locations/hold_torch.gd,Godot 4.8 SkeletonModifier3D,torch pose,0,2026-12-11,overlay on Isa idle
 godot/scripts/locations/bedside_pose.gd,Godot 4.8 SkeletonModifier3D,kneeling pose,0,2026-12-11,Isa and Delphine bedside overlay
+godot/assets/characters/sleepers/sleeper_tomas_v1.glb,Blender 5.3.1 cloth sim (tools/chars/make_sleeper.py),posed from tomas_mixamo_v1.glb; quilt #385955; retint none,0,2026-12-12,static sleeper body plus quilt; interim stand-in until a concept sheet exists
+godot/assets/characters/sleepers/sleeper_ilse_v1.glb,Blender 5.3.1 cloth sim (tools/chars/make_sleeper.py),posed from rafa_rigged_v1.glb; quilt #4a596b; retint 334452,0,2026-12-12,static sleeper body plus quilt; interim stand-in until a concept sheet exists
+godot/assets/characters/sleepers/sleeper_grace_v1.glb,Blender 5.3.1 cloth sim (tools/chars/make_sleeper.py),posed from delphine_rigged_v1.glb; quilt #924839; retint 5d4a3a,0,2026-12-12,static sleeper body plus quilt; interim stand-in until a concept sheet exists
+godot/assets/characters/sleepers/sleeper_june_v1.glb,Blender 5.3.1 cloth sim (tools/chars/make_sleeper.py),posed from june_rigged_v1.glb; quilt #535474; retint none,0,2026-12-12,static sleeper body plus quilt; interim stand-in until a concept sheet exists
+godot/assets/characters/sleepers/sleeper_pim_v1.glb,Blender 5.3.1 cloth sim (tools/chars/make_sleeper.py),posed from isa_mixamo_v2.glb; quilt #884c35; retint 7a5a3c,0,2026-12-12,static sleeper body plus quilt; interim stand-in until a concept sheet exists

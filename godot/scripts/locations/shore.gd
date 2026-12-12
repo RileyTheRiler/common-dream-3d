@@ -597,20 +597,30 @@ func _shelter() -> void:
 			destination.x = -2.2
 
 
+const SLEEPERS := {
+	"Tomas":"res://assets/characters/sleepers/sleeper_tomas_v1.glb",
+	"Ilse":"res://assets/characters/sleepers/sleeper_ilse_v1.glb",
+	"Grace":"res://assets/characters/sleepers/sleeper_grace_v1.glb",
+	"June":"res://assets/characters/sleepers/sleeper_june_v1.glb",
+	"Pim":"res://assets/characters/sleepers/sleeper_pim_v1.glb"
+}
+
+func _asleep(bed: Node3D, who: String, pace: float) -> void:
+	# Posed islander under a cloth-simulated quilt (tools/chars/make_sleeper.py).
+	var body := (load(SLEEPERS[who]) as PackedScene).instantiate() as Node3D
+	bed.add_child(body)
+	var quilt := body.find_child("Quilt",true,false) as MeshInstance3D
+	var breath := quilt.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	breath.tween_property(quilt,"scale:y",1.045,pace)
+	breath.tween_property(quilt,"scale:y",1.0,pace*1.2)
+
+
 func _sleeper(at: Vector3, index: int) -> void:
 	var bed := group(self,at)
 	bed.name = ["Tomas","Ilse","Grace","June"][index]
-	box(bed,Vector3(0,0.045,0),Vector3(0.75,0.09,2.2),LINEN)
-	round_piece(bed,Vector3(0,0.15,-0.76),Vector3(0.69,0.19,0.55),LINEN)
-	round_piece(bed,Vector3(0,0.32,-0.79),Vector3(0.34,0.31,0.39),[DARK,Color("#824229"),WOOD,DARK][index])
-	round_piece(bed,Vector3(0,0.39,-0.71),Vector3(0.26,0.21,0.28),Color("#be835a"))
-	var cloth: Color = [TEAL,Color("#4a596b"),Color("#924839"),Color("#535474")][index]
-	var quilt := group(bed,Vector3(0,0.14,0.17))
-	round_piece(quilt,Vector3.ZERO,Vector3(0.68,0.59,1.78),cloth)
-	round_piece(quilt,Vector3(0,0.06,-0.49),Vector3(0.69,0.51,0.33),cloth.lightened(0.19))
-	var breath := quilt.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	breath.tween_property(quilt,"scale:y",1.09,1.75+index*0.15)
-	breath.tween_property(quilt,"scale:y",1.0,2.1)
+	box(bed,Vector3(0,0.045,0),Vector3(0.75,0.09,1.95),LINEN)
+	round_piece(bed,Vector3(0,0.11,-0.76),Vector3(0.6,0.13,0.38),LINEN.lightened(0.08))
+	_asleep(bed,bed.name,1.75+index*0.15)
 
 
 func _tea_tin(parent: Node3D, at: Vector3, size: float) -> void:
@@ -680,18 +690,10 @@ func _engine_visit() -> void:
 func _pim(bed: Node3D) -> void:
 	bed.name = "Pim"
 	box(bed,Vector3(0,0.09,0),Vector3(0.76,0.18,1.93),TEAL)
-	round_piece(bed,Vector3(0,0.25,-0.53),Vector3(0.69,0.22,0.55),LINEN)
-	round_piece(bed,Vector3(0,0.38,-0.56),Vector3(0.32,0.28,0.34),DARK)
-	round_piece(bed,Vector3(0,0.44,-0.49),Vector3(0.24,0.2,0.26),Color("#b67c59"))
-	var blanket := group(bed,Vector3(0,0.19,0.21))
-	round_piece(blanket,Vector3.ZERO,Vector3(0.62,0.51,1.48),Color("#884c35"))
-	for side in [-1,1]:
-		var palm := Vector3(side*0.17,0.41,-0.24)
-		round_piece(blanket,palm-blanket.position,Vector3(0.14,0.1,0.12),Color("#b67c59"))
-		for i in 5:
-			var ridge := round_piece(blanket,palm-blanket.position+Vector3((i-2)*0.015,0.052,0),Vector3(0.024,0.028,0.081),LINEN)
-			ridge.rotation.y = (i-2)*0.22
+	round_piece(bed,Vector3(0,0.2,-0.72),Vector3(0.6,0.13,0.4),LINEN)
+	_asleep(bed,"Pim",1.06)
+	# Shells he holds, tipped out onto the quilt beside his hand.
+	for i in 5:
+		var shell := round_piece(bed,Vector3(0.2+0.05*sin(i*2.3),0.46+0.012*i,-0.28+i*0.045),Vector3(0.055,0.022,0.07),LINEN.lightened(0.05*(i%2)))
+		shell.rotation.y = i*1.3
 	light(bed,Vector3(-0.34,1.02,-0.36),GOLD,1.45,2.64)
-	var breath := blanket.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	breath.tween_property(blanket,"scale:y",1.09,1.06)
-	breath.tween_property(blanket,"scale:y",1.0,1.34)
