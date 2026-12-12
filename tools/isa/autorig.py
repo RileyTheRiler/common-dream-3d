@@ -138,6 +138,10 @@ for i, n in enumerate(names):
         allow[:, i] &= (side * V[:, 0] > 0.10) & ((V[:, 2] > 0.55 * H) | (side * V[:, 0] > 0.24))
     if any(k in n for k in ("Leg", "Foot")):
         allow[:, i] &= (V[:, 2] < hip_z) & (np.abs(V[:, 0]) < 0.24)
+    # Wide boots can extend beyond the hand/leg cutoff. Below the knees
+    # only the matching shin and foot can influence the mesh.
+    below_knee = V[:, 2] < 0.26 * H
+    allow[below_knee, i] = (side * V[below_knee, 0] >= 0) & n.endswith(("LowerLeg", "Foot"))
     if n in ("Neck", "Head"):
         allow[:, i] &= V[:, 2] > 0.80 * H
 w = np.where(allow, 1.0 / (dist + 0.01) ** 5, 0.0)
@@ -145,6 +149,7 @@ top = np.argsort(-w, axis=1)[:, :3]
 mask = np.zeros_like(w, dtype=bool)
 np.put_along_axis(mask, top, True, axis=1)
 w = np.where(mask, w, 0.0)
+assert np.all(w.sum(1) > 0), "unbound rig vertex"
 w /= w.sum(1, keepdims=True)
 for i, n in enumerate(names):
     vg = ob.vertex_groups.new(name=n)

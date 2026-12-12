@@ -204,15 +204,15 @@ func _quay() -> void:
 			_extra(Vector3(x,0,z),false)
 
 
-# Portrait-based costume and hair variations. Local +Z faces the viewer.
 const CAST := {
-	"Delphine":["813e39","ba8059","51423a"], "Bram":["a27b55","ba8059","cec1a2"],
-	"Rafa":["714531","9d6242","80766b"], "Ilse":["334452","cb956c","773b21"],
-	"Oskar":["495538","b17650","91653e"]
+	"Delphine":"res://assets/characters/delphine/delphine_rigged_v1.glb",
+	"Bram":"res://assets/characters/bram/bram_rigged_v1.glb",
+	"Rafa":"res://assets/characters/rafa/rafa_rigged_v1.glb",
+	"Oskar":"res://assets/characters/oskar/oskar_rigged_v1.glb"
 }
 
 func _islander(person: Node3D, role: String, seated: bool) -> void:
-	var scene := load("res://assets/characters/%s/%s_rigged_v1.glb" % [role.to_lower(),role.to_lower()]) as PackedScene
+	var scene := load(CAST[role]) as PackedScene
 	var model := scene.instantiate() as Node3D
 	person.add_child(model)
 	person.name = role
@@ -237,13 +237,13 @@ func _islander(person: Node3D, role: String, seated: bool) -> void:
 func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	var person := group(self,pos)
 	person.rotation.y = atan2(-0.4-pos.x, -pos.z) if seated else random.randf_range(-PI,PI)
-	if role in ["Delphine","Bram","Rafa","Oskar"] and ResourceLoader.exists("res://assets/characters/%s/%s_rigged_v1.glb" % [role.to_lower(),role.to_lower()]):
+	if role in CAST:
 		_islander(person,role,seated)
 		return person
-	var palette: Array = CAST.get(role,[
+	var palette: Array = ["334452","cb956c","773b21"] if role == "Ilse" else [
 		["315855","654639","62455a","93593b","968260"][random.randi_range(0,4)],
 		["965438","c78a63","674132"][random.randi_range(0,2)],
-		["352729","694133","998675"][random.randi_range(0,2)]])
+		["352729","694133","998675"][random.randi_range(0,2)]]
 	var coat := Color(palette[0])
 	var skin := Color(palette[1])
 	var hair := Color(palette[2])
@@ -259,9 +259,6 @@ func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	round_piece(head,Vector3.ZERO,Vector3(0.274,0.352,0.3),skin)
 	round_piece(head,Vector3(0,0.088,-0.035),Vector3(0.324,0.266,0.334),hair)
 	round_piece(head,Vector3(0,-0.014,0.14),Vector3(0.046,0.08,0.052),skin)
-	if role == "Delphine":
-		round_piece(head,Vector3(0,0,-0.2),Vector3.ONE*0.21,hair)
-		box(body,Vector3(0,-0.04,0.168),Vector3(0.32,0.39,0.026),LINEN)
 	for side in [-1,1]:
 		round_piece(head,Vector3(side*0.055,0.012,0.139),Vector3(0.039,0.014,0.013),DARK)
 		round_piece(head,Vector3(side*0.126,0.02,-0.03),Vector3(0.084,0.24 if role=="Ilse" else 0.16,0.23),hair)
@@ -275,13 +272,9 @@ func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 		rod(arm,Vector3(0,-0.29,0.035),Vector3(0,-0.5,0.19),0.061,skin)
 		round_piece(arm,Vector3(0,-0.51,0.2),Vector3(0.113,0.15,0.12),skin)
 		if side == 1 and role != "":
-			var conduct := role == "Bram" and location == "eight"
-			if conduct:
-				rod(arm,Vector3(0,-0.53,0.2),Vector3(0,-0.63,0.51),0.016,WOOD)
-				round_piece(arm,Vector3(0,-0.63,0.51),Vector3(0.075,0.04,0.12),BRASS)
 			var gesture := arm.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-			gesture.tween_property(arm,"rotation:x",-1.46 if conduct else -0.69,0.46 if conduct else 1.3)
-			gesture.tween_property(arm,"rotation:x",-0.87 if conduct else -0.05,0.42 if conduct else 2.1)
+			gesture.tween_property(arm,"rotation:x",-0.69,1.3)
+			gesture.tween_property(arm,"rotation:x",-0.05,2.1)
 	var sway := body.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	var period := random.randf_range(1.4,2.3)
 	sway.tween_property(body,"rotation:x",0.064,period)
@@ -346,12 +339,17 @@ func _beach() -> void:
 		var flame := post(pit,Vector3(cos(a)*0.25,0.4,sin(a)*0.25),0.21,1,Color("#ff6f23"),0.01,2.7)
 		flames.append(flame)
 	firelight = light(pit,Vector3(0,0.95,0),Color("#ff903e"),5,7)
-	firelight.shadow_enabled = true
-	for i in 6:
+	firelight.shadow_enabled = location != "pim"
+	for i in range(2,6):
 		var bed := group(self,Vector3(-3.05+i*0.83,0,-4.58))
 		bed.rotation.y = random.randf_range(-0.16,0.16)
+		if location == "pim" and i == 3:
+			_pim(bed)
+			continue
 		box(bed,Vector3(0,0.09,0),Vector3(0.75,0.18,1.96),[TEAL,WOOD,LINEN][i%3])
 		rod(bed,Vector3(-0.42,0.24,-0.77),Vector3(0.42,0.24,-0.77),0.17,LINEN)
+	if location == "pim":
+		destination = Vector3(-0.66,0,-2.97)
 	for x in [-2.26,1.38]:
 		rod(self,Vector3(x,0.2,-1.39),Vector3(x,0.2,0.96),0.22,WOOD)
 		obstacles.append(Rect2(x-0.45,-1.6,0.9,2.85))
@@ -401,6 +399,12 @@ func start_conversation() -> void:
 	if in_dialogue or isa.position.distance_to(destination) > 0.94:
 		return
 	in_dialogue = true
+	if location == "linnet":
+		_engine_visit()
+	if location == "pim":
+		isa.rotation.y = PI
+		cam.position = Vector3(-2.15,2.18,-1.24)
+		cam.look_at(Vector3(-0.65,0.45,-4.18))
 	if location in INTERIORS:
 		cam.position = Vector3(-1.9,3.25,5.35)
 		cam.look_at(Vector3(-0.24,0.82,-1.25))
@@ -415,11 +419,13 @@ func start_conversation() -> void:
 	caption.hide()
 	marker.hide()
 	player.play("idle",0.18)
+	if location == "watchDawn":
+		kneel_by("June")
 	conversation_requested.emit()
 
 func kneel_by(sleeper: String) -> void:
 	var bed := get_node_or_null(NodePath(sleeper)) as Node3D
-	if location != "eight" or bed == null or isa.has_meta("kneeling"):
+	if location not in ["eight","watchDawn"] or bed == null or isa.has_meta("kneeling"):
 		return
 	var spot := Vector3(bed.position.x,0,-0.36)
 	var pose := preload("res://scripts/locations/bedside_pose.gd").new()
@@ -646,3 +652,46 @@ func _apron() -> void:
 	pose.weight = 1.0
 	delphine.find_children("*","Skeleton3D",true,false)[0].add_child(pose)
 	delphine.find_child("AnimationPlayer",true,false).play("idle")
+
+func _engine_visit() -> void:
+	# Cut from the beach to the aft deck, keeping the beached boat's list.
+	var mechanic := _extra(Vector3.ZERO,false,"Oskar")
+	mechanic.global_transform = boat.global_transform * Transform3D(Basis(Vector3.UP,1.94),Vector3(-0.74,1.04,-2.51))
+	isa.global_transform = boat.global_transform * Transform3D(Basis(Vector3.UP,-0.49),Vector3(0.36,1.04,-3.56))
+	var sk := isa.find_children("*","Skeleton3D",true,false)[0] as Skeleton3D
+	var hold := preload("res://scripts/locations/hold_torch.gd").new()
+	hold.target = boat.engine
+	sk.add_child(hold)
+	var grip := BoneAttachment3D.new()
+	sk.add_child(grip)
+	for i in sk.get_bone_count():
+		if sk.get_bone_name(i).ends_with("RightHand"):
+			grip.bone_idx = i
+			break
+	var torch := group(grip,Vector3(0,0.064,0))
+	rod(torch,Vector3(0,-0.08,0),Vector3(0,0.14,0),0.032,DARK)
+	post(torch,Vector3.UP*0.14,0.035,0.06,BRASS,0.055)
+	post(torch,Vector3.UP*0.175,0.05,0.012,GOLD,0.05,3.0)
+	light(boat,Vector3(0,1.96,-2.95),GOLD,1.65,3.4)
+	cam.global_position = boat.to_global(Vector3(1.35,3.81,-6.62))
+	cam.look_at(boat.to_global(Vector3(-0.09,1.77,-2.5)))
+
+
+func _pim(bed: Node3D) -> void:
+	bed.name = "Pim"
+	box(bed,Vector3(0,0.09,0),Vector3(0.76,0.18,1.93),TEAL)
+	round_piece(bed,Vector3(0,0.25,-0.53),Vector3(0.69,0.22,0.55),LINEN)
+	round_piece(bed,Vector3(0,0.38,-0.56),Vector3(0.32,0.28,0.34),DARK)
+	round_piece(bed,Vector3(0,0.44,-0.49),Vector3(0.24,0.2,0.26),Color("#b67c59"))
+	var blanket := group(bed,Vector3(0,0.19,0.21))
+	round_piece(blanket,Vector3.ZERO,Vector3(0.62,0.51,1.48),Color("#884c35"))
+	for side in [-1,1]:
+		var palm := Vector3(side*0.17,0.41,-0.24)
+		round_piece(blanket,palm-blanket.position,Vector3(0.14,0.1,0.12),Color("#b67c59"))
+		for i in 5:
+			var ridge := round_piece(blanket,palm-blanket.position+Vector3((i-2)*0.015,0.052,0),Vector3(0.024,0.028,0.081),LINEN)
+			ridge.rotation.y = (i-2)*0.22
+	light(bed,Vector3(-0.34,1.02,-0.36),GOLD,1.45,2.64)
+	var breath := blanket.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	breath.tween_property(blanket,"scale:y",1.09,1.06)
+	breath.tween_property(blanket,"scale:y",1.0,1.34)

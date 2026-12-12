@@ -104,3 +104,9 @@ godot/scripts/locations/shore.gd#_tea_tin,Godot 4.8 procedural mesh,painted tea 
 godot/scripts/locations/shore.gd#_islander,Godot 4.8 BoneAttachment3D,conducting spoon,0,2026-12-11,attached to Bram right hand
 godot/assets/characters/rafa/rafa_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-11,1.64 m from rafa_sheet_v1 with idle walk talk sit
 godot/assets/characters/rafa/rafa_rigged_v1_rafa_paint_albedo.png,Blender Cycles + Godot 4.8,1024 three-view projection,0,2026-12-11,extracted albedo
+godot/assets/characters/oskar/oskar_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-11,1.80 m from oskar_sheet_v1 with idle walk talk sit
+godot/assets/characters/oskar/oskar_rigged_v1_oskar_paint_albedo.png,Blender Cycles + Godot 4.8,1024 three-view projection,0,2026-12-11,extracted albedo
+godot/scripts/locations/shore.gd#_pim,Godot 4.8 procedural mesh,Pim with shells,0,2026-12-11,interim bedroll figure with breathing blanket
+godot/scripts/locations/shore.gd#_engine_visit,Godot 4.8 procedural mesh,hand torch,0,2026-12-11,attached to Isa right hand on the aft deck
+godot/scripts/locations/hold_torch.gd,Godot 4.8 SkeletonModifier3D,torch pose,0,2026-12-11,overlay on Isa idle
+godot/scripts/locations/bedside_pose.gd,Godot 4.8 SkeletonModifier3D,kneeling pose,0,2026-12-11,Isa and Delphine bedside overlay
