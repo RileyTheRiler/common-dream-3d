@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcdk338v00ypy"
-path="res://.godot/imported/sleeper_grace_v1_crowd_5d4a3a_2b2224.png-ac8050cf35ce7bd7ca7dbbc6891c4026.ctex"
+uid="uid://dvt8m44olix25"
+path="res://.godot/imported/sleeper_grace_v1_grace_paint_albedo.png-5417a291a9ef236532ea65eecf8d2395.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "1aa697c7912ea40e7829c831bb638571"
+"md5": "87fba98ed63dbebef8842da63ee11166"
 }
 
 [deps]
 
-source_file="res://assets/characters/sleepers/sleeper_grace_v1_crowd_5d4a3a_2b2224.png"
-dest_files=["res://.godot/imported/sleeper_grace_v1_crowd_5d4a3a_2b2224.png-ac8050cf35ce7bd7ca7dbbc6891c4026.ctex"]
+source_file="res://assets/characters/sleepers/sleeper_grace_v1_grace_paint_albedo.png"
+dest_files=["res://.godot/imported/sleeper_grace_v1_grace_paint_albedo.png-5417a291a9ef236532ea65eecf8d2395.ctex"]
 
 [params]
 

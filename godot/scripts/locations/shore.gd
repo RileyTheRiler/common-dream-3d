@@ -212,8 +212,9 @@ const CAST := {
 	"Bram":"res://assets/characters/bram/bram_rigged_v1.glb",
 	"Rafa":"res://assets/characters/rafa/rafa_rigged_v1.glb",
 	"Oskar":"res://assets/characters/oskar/oskar_rigged_v1.glb",
-	"Ilse":"res://assets/characters/crowd/ilse_v1.glb",
-	"Grace":"res://assets/characters/crowd/grace_v1.glb",
+	"Ilse":"res://assets/characters/ilse/ilse_rigged_v1.glb",
+	"Grace":"res://assets/characters/grace/grace_rigged_v1.glb",
+	"Pim":"res://assets/characters/pim/pim_rigged_v1.glb",
 	"Matti":"res://assets/characters/matti/matti_rigged_v1.glb"
 }
 # Anonymous islanders repainted from the cast rigs (tools/chars/make_variant.py).

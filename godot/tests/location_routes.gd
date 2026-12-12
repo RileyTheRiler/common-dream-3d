@@ -70,9 +70,10 @@ func check_route(i: int, sample: Dictionary, buttons: Array, record: PackedStrin
 			if not ui.play_box.visible:
 				var before: int = ui.st.transcript.size()
 				ui.approach.pressed.emit()
-				for frame in 160:
-					if ui.play_box.visible:
-						break
+				# Wait on the clock, not a frame count: the walk is time-based, and a free GPU
+				# can draw 160 frames before Isa reaches her mark.
+				var started := Time.get_ticks_msec()
+				while not ui.play_box.visible and Time.get_ticks_msec() - started < 12000:
 					await runner.process_frame
 				if not ui.play_box.visible or ui.st.transcript.size() != before:
 					error = "Walk failed or advanced story at " + ui.st.node

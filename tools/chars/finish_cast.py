@@ -5,7 +5,8 @@ import subprocess
 import sys
 from PIL import Image
 
-HEIGHT = {"delphine": 1.67, "bram": 1.76, "rafa": 1.64, "oskar": 1.8, "matti": 1.78}
+HEIGHT = {"delphine": 1.67, "bram": 1.76, "rafa": 1.64, "oskar": 1.8, "matti": 1.78,
+          "ilse": 1.66, "grace": 1.70, "pim": 1.25}
 
 
 def finish(name, blender):
@@ -13,13 +14,8 @@ def finish(name, blender):
     output = Path("godot/assets/characters", name).resolve()
     output.mkdir(parents=True, exist_ok=True)
     views = [work / f"sheet_{side}.png" for side in ("front", "side", "back")]
-    # All four inbox profiles face right. Normalize once before side projection.
-    record = work / "profile_mirrored.txt"
-    mirrored = record.read_text().strip() == "True"
-    if not mirrored:
-        with Image.open(views[1]) as profile:
-            views[1] = work / "profile_left.png"
-            profile.transpose(Image.Transpose.FLIP_LEFT_RIGHT).save(views[1])
+    # make_mesh.py already turns every profile to face image-left (--side-faces says
+    # which way the sheet drew it), so the side view needs no further flip here.
     subprocess.run([sys.executable, "-I", "tools/isa/fill_views.py", *views], check=True)
     front, side, back = [v.with_name(v.stem + "_fill.png") for v in views]
 

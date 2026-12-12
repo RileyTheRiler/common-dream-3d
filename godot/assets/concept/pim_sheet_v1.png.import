@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://camndri7jw50j"
-path="res://.godot/imported/sleeper_ilse_v1_crowd_334452_773b21.png-0312b952d1d08aec548d5f97c7d57fd3.ctex"
+uid="uid://dtkqbntd2bhp4"
+path="res://.godot/imported/pim_sheet_v1.png-2fdbe6890d9e44e53cdd799ed710569f.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "a09ed4fce3fcf0c574b0437ecd5d70b4"
 }
 
 [deps]
 
-source_file="res://assets/characters/sleepers/sleeper_ilse_v1_crowd_334452_773b21.png"
-dest_files=["res://.godot/imported/sleeper_ilse_v1_crowd_334452_773b21.png-0312b952d1d08aec548d5f97c7d57fd3.ctex"]
+source_file="res://assets/concept/pim_sheet_v1.png"
+dest_files=["res://.godot/imported/pim_sheet_v1.png-2fdbe6890d9e44e53cdd799ed710569f.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

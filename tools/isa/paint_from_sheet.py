@@ -71,10 +71,30 @@ zv = lambda p, bb: fit(p[:, 2], mn[2], mx[2], bb[2], bb[3])
 make_uv("p_front", lambda p: (fit(p[:, 0], mn[0], mx[0], bbf[0], bbf[1]), zv(p, bbf)))
 # back camera at +Y: image right = -X
 make_uv("p_back", lambda p: (fit(-p[:, 0], -mx[0], -mn[0], bbb[0], bbb[1]), zv(p, bbb)))
+# The whole-body side fit is set by the toes, hands and hair, so it can slide the profile's face a few
+# centimetres off the mesh's (a ghost face beside the real one). Above the shoulders, refit the side
+# view on the head alone: the mesh's head depth against the sheet's head depth, blended in over the neck.
+NECK0, NECK1 = 0.80, 0.84
+H0 = mx[2] - mn[2]
+head = co[:, 2] > mn[2] + NECK1 * H0
+hy0, hy1 = co[head, 1].min(), co[head, 1].max()
+_w, _h = ims.size
+_px = np.array(ims.pixels[:], dtype=np.float32).reshape(_h, _w, 4)
+_v = fit(mn[2] + NECK1 * H0, mn[2], mx[2], bbs[2], bbs[3])
+_ys, _xs = np.nonzero(_px[int(_v * _h):, :, 3] > 0.5)
+hb0, hb1 = _xs.min() / _w, (_xs.max() + 1) / _w
+print("side head fit: mesh y", round(hy0, 3), round(hy1, 3), "image u", round(hb0, 3), round(hb1, 3), flush=True)
+
+def side_u(p, sign):
+    body = fit(sign * p[:, 1], *( (mn[1], mx[1]) if sign > 0 else (-mx[1], -mn[1]) ), bbs[0], bbs[1])
+    hd = fit(sign * p[:, 1], *( (hy0, hy1) if sign > 0 else (-hy1, -hy0) ), hb0, hb1)
+    t = np.clip((p[:, 2] - mn[2] - NECK0 * H0) / ((NECK1 - NECK0) * H0), 0, 1)
+    return body * (1 - t) + hd * t
+
 # left side camera at +X: image right = +Y (character faces image-left)
-make_uv("p_side_pos", lambda p: (fit(p[:, 1], mn[1], mx[1], bbs[0], bbs[1]), zv(p, bbs)))
+make_uv("p_side_pos", lambda p: (side_u(p, 1), zv(p, bbs)))
 # right side: same image mirrored, image right = -Y  -> u mirrored about the bbox
-make_uv("p_side_neg", lambda p: (fit(p[:, 1], mx[1], mn[1], bbs[0], bbs[1]), zv(p, bbs)))
+make_uv("p_side_neg", lambda p: (side_u(p, -1), zv(p, bbs)))
 
 # Per-corner blend weights from vertex normals, stored as a colour attribute (front, back, +x, -x).
 nrm = np.array([v.normal[:] for v in me.vertices])
@@ -96,6 +116,15 @@ w[:, 2] *= keep
 w[:, 3] *= keep
 w[:, 0] += lost * (0.5 - 0.5 * n[:, 1])
 w[:, 1] += lost * (0.5 + 0.5 * n[:, 1])
+# The profile's eye and mouth land on the cheek wherever the mesh's face is broader than the drawn
+# profile, which reads as a second face. On the front of the head, give the side weight to the front view.
+fy = (co[vidx][:, 1] - hy0) / (hy1 - hy0)
+face = (pz > mn[2] + NECK1 * H0) & (fy < 0.5)
+fk = np.where(face, np.clip((fy - 0.32) / 0.18, 0.0, 1.0), 1.0)
+lost = (w[:, 2] + w[:, 3]) * (1.0 - fk)
+w[:, 2] *= fk
+w[:, 3] *= fk
+w[:, 0] += lost
 w += 1e-4  # top/bottom faces fall back to an even mix
 w /= w.sum(1, keepdims=True)
 ca = me.color_attributes.new("blend", "FLOAT_COLOR", "CORNER")

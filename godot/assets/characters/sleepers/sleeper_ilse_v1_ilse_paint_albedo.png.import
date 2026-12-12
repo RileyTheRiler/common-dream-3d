@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://enpga4fbt86n"
-path="res://.godot/imported/sleeper_ilse_v1_retint_334452.png-a2180ba6ffbbf4f4ba1a415ab309429c.ctex"
+uid="uid://dh7m044wwvyne"
+path="res://.godot/imported/sleeper_ilse_v1_ilse_paint_albedo.png-0ccf44c4d1ebb3045609be47ebc92ac6.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "023abedae12f05848fdab912074a978d"
+"md5": "ff3de0928918eb76f9c0003093e277e1"
 }
 
 [deps]
 
-source_file="res://assets/characters/sleepers/sleeper_ilse_v1_retint_334452.png"
-dest_files=["res://.godot/imported/sleeper_ilse_v1_retint_334452.png-a2180ba6ffbbf4f4ba1a415ab309429c.ctex"]
+source_file="res://assets/characters/sleepers/sleeper_ilse_v1_ilse_paint_albedo.png"
+dest_files=["res://.godot/imported/sleeper_ilse_v1_ilse_paint_albedo.png-0ccf44c4d1ebb3045609be47ebc92ac6.ctex"]
 
 [params]
 
