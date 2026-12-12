@@ -1,0 +1,16 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dhf1v7gayoj5f"
+
+[deps]
+
+source_file="res://tests/baseline/night_eleven_v0.2_runs.csv"
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

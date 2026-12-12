@@ -15,8 +15,15 @@ const Rng := preload("res://scripts/story/mulberry32.gd")
 const PORTRAIT_DIR := "res://assets/portraits/lamplight/"
 ## Lamplight portraits (ChatGPT; style in docs/art_bible_lamplight.md): neutral, plus one emotional
 ## variant on the nodes in PORTRAIT_MOODS. Anyone missing here gets a name card.
-const PORTRAITS := {"Isa": "isa_neutral", "Tomas": "tomas_neutral", "June": "june_neutral"}
+const PORTRAITS := {"Isa": "isa_neutral", "Tomas": "tomas_neutral", "June": "june_neutral",
+	"Delphine": "delphine_neutral", "Oskar": "oskar_neutral", "Rafa": "rafa_neutral",
+	"Bram": "bram_neutral", "Ilse": "ilse_neutral"}
 const PORTRAIT_MOODS := {
+	"Delphine": {"morning": "delphine_relief", "watchDawn": "delphine_relief"},
+	"Oskar": {"linnetTalk": "oskar_resolve"},
+	"Rafa": {"leantoTalk": "rafa_shame"},
+	"Bram": {"bedsideEnd": "bram_reassuring"},
+	"Ilse": {"dawn": "ilse_dismay"},
 	"Isa": {"dawn": "isa_hesitant_smile", "watchDawn": "isa_hesitant_smile", "morning": "isa_hesitant_smile"},
 	"Tomas": {"tomasChoice": "tomas_hurt"},
 	"June": {"juneAsk": "june_concerned", "juneAlone": "june_concerned"},
