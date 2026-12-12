@@ -100,8 +100,8 @@ var feed: VBoxContainer
 var scroll: ScrollContainer
 var actions: VBoxContainer
 var sheet: RichTextLabel
-var portrait_left: Control
-var portrait_right: Control
+const DialogueBox := preload("res://addons/gamekit/ui/dialogue_box.gd")
+var dialogue: DialogueBox
 var stat_rows: VBoxContainer
 var strength_rows: HBoxContainer
 var begin_btn: Button
@@ -327,19 +327,9 @@ func _build_play() -> void:
 	feed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	feed.add_theme_constant_override("separation", 10)
 	scroll.add_child(feed)
-	# The dialogue box: portrait slots either side of the actions.
-	var box := HBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	portrait_left = _portrait_slot()
-	box.add_child(portrait_left)
-	actions = VBoxContainer.new()
-	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	actions.add_theme_constant_override("separation", 6)
-	box.add_child(_panel(actions, Color("#202e35")))
-	box.get_child(1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	portrait_right = _portrait_slot()
-	box.add_child(portrait_right)
-	left.add_child(box)
+	dialogue = DialogueBox.new(Color("#202e35"), DIM)
+	actions = dialogue.actions
+	left.add_child(dialogue)
 	sheet = RichTextLabel.new()
 	sheet.bbcode_enabled = true
 	sheet.fit_content = false
@@ -353,36 +343,15 @@ func _build_play() -> void:
 	h.add_child(sp)
 
 
-func _portrait_slot() -> Control:
-	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(150, 190)
-	var tr := TextureRect.new()
-	tr.custom_minimum_size = Vector2(150, 160)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.name = "Face"
-	v.add_child(tr)
-	var card := _label("", 15, DIM)
-	card.name = "Name"
-	card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(card)
-	return v
-
-
-func _set_portrait(slot: Control, who: String) -> void:
-	var face := slot.get_node("Face") as TextureRect
-	var name := slot.get_node("Name") as Label
-	slot.visible = who != ""
-	name.text = who
+func _set_portrait(slot: VBoxContainer, who: String) -> void:
 	var file: String = PORTRAIT_MOODS.get(who, {}).get(str(st.get("node", "")), PORTRAITS.get(who, ""))
-	if file != "" and ResourceLoader.exists(PORTRAIT_DIR + file + ".png"):
-		face.texture = load(PORTRAIT_DIR + file + ".png")
+	var path := PORTRAIT_DIR + file + ".png"
+	if who.is_empty():
+		dialogue.speaker(slot, "")
+	elif not file.is_empty() and ResourceLoader.exists(path):
+		dialogue.speaker(slot, who, load(path))
 	else:
-		# No portrait painted yet: an initial on a plain card.
-		var img := Image.create(150, 160, false, Image.FORMAT_RGBA8)
-		img.fill(Color("#2a3a42"))
-		face.texture = ImageTexture.create_from_image(img)
-		name.text = who + " (portrait to come)" if who != "" else ""
+		dialogue.speaker(slot, who + " (portrait to come)")
 
 
 func _continue_arc() -> void:
@@ -460,8 +429,7 @@ func _sync_location() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	room_view.add_child(viewport)
 	# Fade each place up from the night instead of a hard cut.
-	room_view.modulate = Color.BLACK
-	room_view.create_tween().set_trans(Tween.TRANS_SINE).tween_property(room_view,"modulate",Color.WHITE,0.7)
+	DialogueBox.fade_in(room_view)
 	if next == "bakery":
 		location_scene = load("res://scenes/bakery_look.tscn").instantiate()
 		location_scene.story_mode = true
@@ -528,8 +496,8 @@ func _refresh() -> void:
 		other = "Tomas"
 	elif st["with"].size() > 0:
 		other = st["with"][0]
-	_set_portrait(portrait_left, "Isa")
-	_set_portrait(portrait_right, other)
+	_set_portrait(dialogue.left, "Isa")
+	_set_portrait(dialogue.right, other)
 	_render_sheet()
 	_render_actions()
 	_write_log()
@@ -632,26 +600,15 @@ func _pips(n: int, mx: int) -> String:
 # ---------------------------------------------------------------- actions in the dialogue box
 
 func _clear_actions() -> void:
-	for c in actions.get_children():
-		actions.remove_child(c)
-		c.queue_free()
+	dialogue.clear_actions()
 
 
 func _numbered(i: int, text: String, cb: Callable, color := "") -> Button:
-	var b := _button("%d.  %s" % [i + 1, text], cb)
-	if color != "":
-		b.add_theme_color_override("font_color", Color(color))
-	actions.add_child(b)
-	return b
+	return dialogue.numbered(i, text, cb, color)
 
 
 func _focus_first() -> void:
-	if not play_box.visible:
-		return
-	for c in actions.get_children():
-		if c is Button and not c.disabled:
-			c.grab_focus()
-			return
+	dialogue.focus_first()
 
 
 func _render_actions() -> void:
@@ -764,12 +721,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		location_scene.start_conversation()
 		get_viewport().set_input_as_handled()
 		return
-	if k >= KEY_1 and k <= KEY_9 and play_box.visible:
-		var idx := k - KEY_1
-		var buttons := actions.get_children().filter(func(c): return c is Button)
-		if idx < buttons.size():
-			(buttons[idx] as Button).pressed.emit()
-			get_viewport().set_input_as_handled()
+	if k >= KEY_1 and k <= KEY_9 and dialogue.activate(k - KEY_1):
+		get_viewport().set_input_as_handled()
 
 
 # ---------------------------------------------------------------- odds (display only; same maths as the browser build)

@@ -6,7 +6,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Draft days_12_14.json and continuation runner from the development draft and decisions, with 4,096 passing replay tests
 - [x] Builder · done · Connect four Night Eleven endings to eight 3D locations through the Day 14 vote. Windowed checks cover all three outcomes (review/arc).
 - [ ] Builder · todo · Reconcile the playable draft with the linked Phase 5 outline when accessible
-- [ ] Builder · doing · gamekit: talk camera, node flow, dialogue box, test harness into godot/addons/gamekit (docs/foundation.md)
+- [x] Builder · done · Move the camera helpers, node flow, dialogue box and seeded story walks into gamekit (docs/foundation.md)
 
 ## Open from earlier phases
 - [ ] Riley · todo · Play Night Eleven to an ending in Godot, two or three times (only Riley's own play counts as playtest evidence; earlier click-throughs were smoke tests)
