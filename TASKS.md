@@ -44,7 +44,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Three approved text fixes and v0.2 baseline verified in 27,000 automated runs with zero mismatches or engine errors.
 - [x] Builder · done · Five additional speakers wired, three turnarounds modeled and painted, five prop and two quay references imported and logged.
 - [x] Builder · done · Mixamo idle/walk/talk on Tomas and father. June seated on sacks with temporary Blender sit loop. Windowed still in review/chars/bakery_cast_v1.png.
-- [ ] Builder · waiting · June uploaded and auto-rig reviewed. Resume at Talking on June when Chrome capture recovers to select and export seated animation. Blender sit loop remains active.
+- [ ] Builder · waiting · June uploaded and auto-rig reviewed. Resume at Talking on June once Claude in Chrome reconnects (extension not connected on 2026-12-12). Blender sit loop remains active.
 - [x] Riley · done · Retain Spirit balance and document waking drift as unreachable (docs/drift_coverage.md).
 - [x] Builder · done · Bakery exploration, Reach Tomas roll, choice and return to dreamPick. Tested windowed with tests/bakery_story.gd. Use -- --preview for an isolated, unlogged visit.
 - [x] Builder · done · Tomas kneading loop and first painted prop pass (oven, lamp, loaves and bench). Verified windowed captures and 27,000 matching replays.
@@ -52,5 +52,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Added net shed, choir, lean-to, watch, first light and both caller approaches. Reviewed seven room setups, 12 walks, 18 UI location keys, five matching endings and 27,000 matching rules runs. See docs/location_checks.md.
 - [x] Builder · done · Delphine, Bram, Rafa and Oskar modeled from inbox sheets and rigged locally. Reviewed seventeen clips including Bram conducting. See docs/islander_builds.md.
 - [x] Builder · done · Staged three bedside choices, tea refusal, dose and theft, caller models, dawn kneel, Pim and Oskar on deck. Ten automated UI routes and all 27,000 rules replays matched. Eleven setups in the unlogged preview (docs/location_checks.md).
-- [ ] Builder · todo · Refine Ilse on the quay, Pim, sleepers and background cast. Animate hand contact and tea transfer. Review remaining staged encounters before Gate C.
+- [x] Builder · done · Sleepers, Pim, Ilse and the background cast now use islander meshes (cloth-simulated quilts, repainted crowd rigs). Bedside hand contact and the tea dose handoff are animated. 27,000 replays, ten UI routes, 13 walks, beds, tea and visits passed (2026-12-12).
+- [ ] ChatGPT · todo · Concept turnarounds for Ilse, Grace and Pim (current bodies are repaints of Rafa, Delphine and Isa)
+- [ ] Builder · todo · Review lighting, framing, scale and transitions across the whole slice; then prepare the Gate C candidate stills and windowed clip
 - [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.
