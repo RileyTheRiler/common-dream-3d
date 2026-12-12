@@ -6,6 +6,9 @@ Riley Reso is the creative director. Riley sets direction, approves gates and pl
 1. TASKS.md: pick the top unblocked task that you own.
 2. PLAN.md: the production plan and its gates.
 3. DECISION_LOG.md: what Riley has decided and authorized.
+4. Only the doc for the area you touch: docs/islander_builds.md (characters), docs/location_checks.md (3D places), docs/night_eleven_format.md (story data). Finished tasks live in docs/tasks_done.md; skip them unless you need history.
+
+Check your work with `sh tools/checks/run_checks.sh` (add `--replay` after any story change).
 
 ## Roles
 - **Claude (builder).** Runs in the Claude desktop app on Riley's PC: Code tab, computer use, Claude in Chrome. Owns the repo, the Godot project, Blender scripts, Meshy and Modly calls, tests, screenshots and TASKS.md upkeep. Claude is the only agent that uses computer use on this PC.

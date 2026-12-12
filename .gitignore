@@ -18,3 +18,5 @@ Thumbs.db
 
 # Local build output
 tools/**/.build/
+# Raw movie renders: keep the encoded .mp4 only
+review/**/*.avi

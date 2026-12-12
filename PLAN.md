@@ -1,6 +1,6 @@
 # Common Dream 3D: production plan
 
-As of December 10, 2026. Living copy: the "Common Dream 3D: production plan" doc in Riley's island game project.
+As of December 10, 2026; decisions table updated December 12 to match the route actually used. Living copy: the "Common Dream 3D: production plan" doc in Riley's island game project.
 
 AI agents build the Night Eleven slice of Common Dream in Godot 4 on Riley's PC, with as little hand-holding as possible. Claude builds, ChatGPT makes the 2D art and reviews, and Riley sets direction, approves three gates and plays.
 
@@ -17,8 +17,8 @@ AI agents build the Night Eleven slice of Common Dream in Godot 4 on Riley's PC,
 | Faces | Painted 2D portraits in the dialogue box | Auto-rigged bodies have no facial animation. |
 | Art direction | Stylized, soft, painterly, low detail | AI meshes read better stylized; the dream can drift further from reality. |
 | Waking and dream | Same meshes, different light, color grade and shader | Echoes the dream's dice rearrangement and halves asset work. |
-| Characters | Meshy API: image to 3D, rigging, animation | Fully scriptable. Mixamo has no API. |
-| Places and props | Modly or Hunyuan3D by script on the GPU | Free and unlimited for objects without skeletons. |
+| Characters | Local Hunyuan3D-2mv mesh, Blender paint and rig, free Mixamo clips (tools/chars, tools/isa) | Riley set the Meshy cap to zero; this route costs nothing and runs on the 8 GB GPU. |
+| Places and props | Godot procedural meshes with painted textures; Hunyuan3D where a prop needs a real shape | Free, fast to change, and matches the Lamplight look. |
 | Cleanup | Blender in background mode via Python | Fixes scale, origin and polygon count with no window. |
 | Story data | `godot/data/night_eleven.json` plus a GDScript rules engine | One story file for both builds. |
 
