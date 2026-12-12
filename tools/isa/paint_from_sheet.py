@@ -20,6 +20,9 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 mesh_in, f_png, s_png, sm_png, b_png, out_glb, rdir = argv[:7]
 tex_size = int(argv[7]) if len(argv) > 7 else 2048
 os.makedirs(rdir, exist_ok=True)
+HEAD_Z = 0.86            # fraction of height above which the head blend is sharpened
+HAND_X0, HAND_X1 = 0.40, 0.415
+HAND_MIX = 0.7         # keep some of the projected detail (knuckles, nails) under the flat skin tone  # metres from the centre line where the hands fade to one skin tone
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=mesh_in)
@@ -27,10 +30,12 @@ ob = [o for o in bpy.context.scene.objects if o.type == "MESH"][0]
 bpy.context.view_layer.objects.active = ob
 ob.select_set(True)
 me = ob.data
+KEEP_UV = "--keep-uv" in argv  # repaint onto the mesh's existing UVMap (so a rigged copy can take the new albedo)
 for m in list(me.materials):
     me.materials.clear()
-while me.uv_layers:
-    me.uv_layers.remove(me.uv_layers[0])
+for uv in list(me.uv_layers):
+    if not (KEEP_UV and uv.name == "UVMap"):
+        me.uv_layers.remove(uv)
 
 def load(p):
     im = bpy.data.images.load(p)
@@ -75,7 +80,10 @@ make_uv("p_side_neg", lambda p: (fit(p[:, 1], mx[1], mn[1], bbs[0], bbs[1]), zv(
 nrm = np.array([v.normal[:] for v in me.vertices])
 vidx = np.array([l.vertex_index for l in me.loops])
 n = nrm[vidx]
-P = 4.0
+pz = co[vidx][:, 2]
+H = mx[2] - mn[2]
+# Sharper view transitions on the head, so the face isn't a blur of front and profile.
+P = np.where(pz > HEAD_Z * H, 10.0, 4.0)
 ARM_X0, ARM_X1 = 0.15, 0.22  # metres from the centre line where the side views stop applying
 w = np.stack([np.clip(-n[:, 1], 0, None) ** P, np.clip(n[:, 1], 0, None) ** P,
               np.clip(n[:, 0], 0, None) ** P, np.clip(-n[:, 0], 0, None) ** P], 1)
@@ -93,14 +101,36 @@ w /= w.sum(1, keepdims=True)
 ca = me.color_attributes.new("blend", "FLOAT_COLOR", "CORNER")
 ca.data.foreach_set("color", w.astype(np.float32).ravel())
 
+# Hands: the projections smear across the small, angled fingers, so paint them one skin tone,
+# sampled from the front view where the backs of the hands face the camera.
+hx = np.abs(co[:, 0])
+hand_v = hx > HAND_X1
+fpx = np.array(imf.pixels[:], dtype=np.float32).reshape(imf.size[1], imf.size[0], 4)
+sel = hand_v & (nrm[:, 1] < -0.4)
+u = fit(co[sel, 0], mn[0], mx[0], bbf[0], bbf[1])
+v = fit(co[sel, 2], mn[2], mx[2], bbf[2], bbf[3])
+samp = fpx[np.clip((v * imf.size[1]).astype(int), 0, imf.size[1] - 1), np.clip((u * imf.size[0]).astype(int), 0, imf.size[0] - 1)]
+samp = samp[samp[:, 3] > 0.5][:, :3]
+skin = np.median(samp, axis=0) if len(samp) else np.array([0.6, 0.42, 0.32])
+print("hand skin (linear)", skin.round(3), "from", len(samp), "samples")
+hw = np.clip((np.abs(co[vidx][:, 0]) - HAND_X0) / (HAND_X1 - HAND_X0), 0, 1)
+hw = np.where(co[vidx][:, 2] < HEAD_Z * H, hw, 0.0) * HAND_MIX
+ha = me.color_attributes.new("hand", "FLOAT_COLOR", "CORNER")
+ha.data.foreach_set("color", np.repeat(hw[:, None], 4, 1).astype(np.float32).ravel())
+
 # Bake target UV
-bake_uv = me.uv_layers.new(name="UVMap")
-me.uv_layers.active = bake_uv
-bake_uv.active_render = True
-bpy.ops.object.mode_set(mode="EDIT")
-bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.uv.smart_project(angle_limit=math.radians(80), island_margin=0.006, area_weight=1.0)
-bpy.ops.object.mode_set(mode="OBJECT")
+if KEEP_UV:
+    bake_uv = me.uv_layers["UVMap"]
+    me.uv_layers.active = bake_uv
+    bake_uv.active_render = True
+else:
+    bake_uv = me.uv_layers.new(name="UVMap")
+    me.uv_layers.active = bake_uv
+    bake_uv.active_render = True
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(80), island_margin=0.006, area_weight=1.0)
+    bpy.ops.object.mode_set(mode="OBJECT")
 
 mat = bpy.data.materials.new("isa_proj")
 mat.use_nodes = True
@@ -129,7 +159,13 @@ for uvname, img, wsock in chans:
         add = nt.nodes.new("ShaderNodeVectorMath"); add.operation = "ADD"
         nt.links.new(acc, add.inputs[0]); nt.links.new(mul.outputs[0], add.inputs[1])
         acc = add.outputs[0]
-nt.links.new(acc, emit.inputs["Color"])
+skin_lin = np.where(skin <= 0.04045, skin / 12.92, ((skin + 0.055) / 1.055) ** 2.4)  # pixels are sRGB
+rgb = nt.nodes.new("ShaderNodeRGB"); rgb.outputs[0].default_value = (*skin_lin.tolist(), 1.0)
+hattr = nt.nodes.new("ShaderNodeVertexColor"); hattr.layer_name = "hand"
+mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
+nt.links.new(hattr.outputs["Alpha"], mix.inputs["Factor"])
+nt.links.new(acc, mix.inputs[6]); nt.links.new(rgb.outputs[0], mix.inputs[7])
+nt.links.new(mix.outputs[2], emit.inputs["Color"])
 target = bpy.data.images.new("isa_albedo", tex_size, tex_size, alpha=False)
 tnode = nt.nodes.new("ShaderNodeTexImage"); tnode.image = target
 nt.nodes.active = tnode
@@ -151,6 +187,7 @@ print("baked", tex_path)
 for name in ["p_front", "p_back", "p_side_pos", "p_side_neg"]:
     me.uv_layers.remove(me.uv_layers[name])
 me.color_attributes.remove(me.color_attributes["blend"])
+me.color_attributes.remove(me.color_attributes["hand"])
 me.materials.clear()
 fm = bpy.data.materials.new("isa")
 fm.use_nodes = True

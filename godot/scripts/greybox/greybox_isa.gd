@@ -3,7 +3,7 @@ extends Node3D
 ## WASD / arrows to walk, Shift to stroll slower, T to play the talk clip.
 ## Run with `-- --demo` to have Isa walk a fixed loop by herself (used for the Gate A clip).
 
-const ISA_SCENE := "res://assets/characters/isa/isa_mixamo_v1.glb" # fallback: isa_rigged_v1.glb
+const ISA_SCENE := "res://assets/characters/isa/isa_mixamo_v2.glb" # fallback: isa_rigged_v1.glb
 const WALK_SPEED := 1.35 # m/s, an unhurried walk
 const TURN_RATE := 8.0
 const CAM_OFFSET := Vector3(0.0, 1.9, 3.6)
@@ -54,23 +54,23 @@ func _build_room() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.62, 0.64, 0.68)
+	e.background_color = Color(0.36, 0.38, 0.43)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.75, 0.76, 0.8)
-	e.ambient_light_energy = 0.6
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.ambient_light_color = Color(0.55, 0.58, 0.66)
+	e.ambient_light_energy = 0.35
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.environment = e
 	add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, -35, 0)
-	sun.light_energy = 1.2
+	sun.light_energy = 1.0
 	sun.shadow_enabled = true
 	add_child(sun)
 	var grey := StandardMaterial3D.new()
-	grey.albedo_color = Color(0.55, 0.55, 0.57)
+	grey.albedo_color = Color(0.32, 0.32, 0.34)
 	_box(Vector3(0, -0.05, 0), Vector3(20, 0.1, 20), grey)
 	var block := StandardMaterial3D.new()
-	block.albedo_color = Color(0.7, 0.7, 0.72)
+	block.albedo_color = Color(0.45, 0.45, 0.47)
 	_box(Vector3(-3, 0.5, -3), Vector3(1.2, 1.0, 1.2), block) # counter-height block
 	_box(Vector3(3.5, 1.25, -2), Vector3(0.6, 2.5, 3.0), block) # wall piece
 	_box(Vector3(0, 0.45, 4), Vector3(2.0, 0.9, 0.5), block) # bench

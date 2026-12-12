@@ -28,7 +28,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] ChatGPT · done · Isa concept sheet (take A v2, in godot/assets/concept/)
 - [x] Claude · done · Isa through a free local pipeline (no Meshy): mesh, paint, Mixamo rig with idle/walk/talk done (isa_mixamo_v1.glb; Blender fallback rig isa_rigged_v1.glb kept)
 - [x] Claude · done · Blender cleanup script (tools/isa/); Godot grey-box scene with follow camera (scenes/greybox_isa.tscn)
-- [x] Claude · done · Screenshots vs concept sheet; Gate A clip v2 sent (review/isa/isa_gate_a_v2.avi, Mixamo rig)
+- [x] Claude · done · Screenshots vs concept sheet; Gate A clip v3 sent (review/isa/isa_gate_a_v3.avi: Mixamo rig, cleaner face and hands, darker room)
 
 ## Gate A (Riley)
 - [ ] Riley · waiting (Phase 1) · Approve Isa in Godot
