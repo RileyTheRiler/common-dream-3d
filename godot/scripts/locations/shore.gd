@@ -6,6 +6,7 @@ var caller := ""
 var encounter := ""
 var has_tea := false
 var tea_lid: Node3D
+var dose: Node3D
 var location := "dream"
 var in_dialogue := false
 var path: PackedVector3Array
@@ -389,6 +390,7 @@ func start_conversation() -> void:
 			lift.tween_property(tea_lid,"position:y",0.52,0.32)
 			lift.tween_property(tea_lid,"position:x",0.36,0.26)
 			lift.tween_property(tea_lid,"position:y",-0.17,0.3)
+			lift.tween_callback(_hand_dose)
 	caption.hide()
 	marker.hide()
 	player.play("idle",0.18)
@@ -396,26 +398,91 @@ func start_conversation() -> void:
 		kneel_by("June")
 	conversation_requested.emit()
 
+func _grip(actor: Node3D) -> BoneAttachment3D:
+	var sk := actor.find_children("*","Skeleton3D",true,false)[0] as Skeleton3D
+	var grip := BoneAttachment3D.new()
+	sk.add_child(grip)
+	for i in sk.get_bone_count():
+		if sk.get_bone_name(i).ends_with("RightHand"):
+			grip.bone_idx = i
+			break
+	return grip
+
+
+func _reach(actor: Node3D) -> Node:
+	var arm := preload("res://scripts/locations/reach.gd").new()
+	actor.find_children("*","Skeleton3D",true,false)[0].add_child(arm)
+	return arm
+
+
+func _hand_dose() -> void:
+	# Delphine scoops a twist of tea from the tin, crosses to Isa and puts it in her palm.
+	var delphine := get_node_or_null("Delphine") as Node3D
+	if delphine == null:
+		return
+	var anim := delphine.find_child("AnimationPlayer",true,false) as AnimationPlayer
+	var hers := _grip(delphine)
+	dose = group(hers,Vector3(0,0.07,0.03))
+	dose.name = "Dose"
+	round_piece(dose,Vector3.ZERO,Vector3(0.1,0.07,0.1),LINEN.lightened(0.1))
+	rod(dose,Vector3(0,0.03,0),Vector3(0,0.1,0),0.016,LINEN.darkened(0.12))
+	# Meet across the camera's view so the hands read in profile, not behind Isa.
+	var across := cam.global_basis.x
+	across.y = 0
+	var spot := isa.position + across.normalized()*0.72
+	var face := spot.direction_to(isa.position)
+	var turn := isa.create_tween().set_trans(Tween.TRANS_SINE)
+	turn.tween_property(isa,"rotation:y",atan2(-face.x,-face.z),0.5)
+	var walk := delphine.create_tween().set_trans(Tween.TRANS_SINE)
+	walk.tween_callback(anim.play.bind("walk",0.2))
+	walk.tween_property(delphine,"rotation:y",atan2(face.x,face.z),0.25)
+	walk.tween_property(delphine,"position",spot,delphine.position.distance_to(spot)/1.1)
+	walk.tween_callback(anim.play.bind("idle",0.2))
+	var give := _reach(delphine)
+	var take := _reach(isa)
+	var meet := (spot + isa.position)*0.5 + Vector3.UP*1.0
+	give.target = meet
+	take.target = meet + Vector3.UP*0.02
+	walk.tween_property(give,"weight",1.0,0.55)
+	walk.parallel().tween_property(take,"weight",1.0,0.6)
+	walk.tween_callback(func():
+		dose.reparent(_grip(isa),false)
+		dose.position = Vector3(0,0.07,0.03))
+	walk.tween_interval(0.25)
+	walk.tween_property(give,"weight",0.0,0.6)
+	walk.parallel().tween_property(take,"weight",0.35,0.7)
+	walk.tween_callback(anim.play.bind("talk",0.3))
+
+
 func kneel_by(sleeper: String) -> void:
 	var bed := get_node_or_null(NodePath(sleeper)) as Node3D
 	if location not in ["eight","watchDawn"] or bed == null or isa.has_meta("kneeling"):
 		return
-	var spot := Vector3(bed.position.x,0,-0.36)
+	# Kneel at the sleeper's side, level with the chest; June's right side is Tomas's bed.
+	var side := -1.0 if sleeper == "June" else 1.0
+	var spot := Vector3(bed.position.x+side*0.64,0,bed.position.z-0.36)
 	var pose := preload("res://scripts/locations/bedside_pose.gd").new()
 	isa.set_meta("kneeling",true)
 	isa.find_children("*","Skeleton3D",true,false)[0].add_child(pose)
+	var touch := _reach(isa)
+	touch.target = bed.to_global(Vector3(side*0.1,0.36,-0.42))
 	var toward := isa.position.direction_to(spot)
 	isa.rotation.y = atan2(toward.x,toward.z)
 	player.play("walk",0.15)
 	var move := isa.create_tween().set_trans(Tween.TRANS_SINE)
 	move.tween_property(isa,"position",spot,isa.position.distance_to(spot)/2.0)
 	move.tween_callback(player.play.bind("idle",0.16))
-	move.tween_property(isa,"rotation:y",PI if toward.x >= 0 else -PI,0.2)
+	move.tween_property(isa,"rotation:y",-side*PI/2,0.3)
 	move.tween_property(pose,"weight",1.0,0.54)
 	move.parallel().tween_property(isa,"position:y",-0.44,0.54)
+	# Then a hand on the quilt over the sleeper's hands.
+	move.tween_property(touch,"weight",0.9,0.8)
+	var view := Vector3(bed.position.x+side*0.3,0.4,spot.z-0.05)
+	# Bram conducts just right of Grace's bed, so frame her from the left.
+	var offset := Vector3(-0.7 if sleeper == "Grace" else side*0.5,1.85,2.6)
 	var camera_move := cam.create_tween().set_trans(Tween.TRANS_SINE)
-	camera_move.tween_property(cam,"position",Vector3(spot.x-1.62,2.56,3.5),1.25)
-	camera_move.parallel().tween_property(cam,"rotation",Basis.looking_at(Vector3(1.62,-2,-4.8)).get_euler(),1.25)
+	camera_move.tween_property(cam,"position",view+offset,1.25)
+	camera_move.parallel().tween_property(cam,"rotation",Basis.looking_at(-offset).get_euler(),1.25)
 
 
 func _clear(p: Vector3) -> bool:
@@ -563,7 +630,7 @@ func _shelter() -> void:
 		post(self,Vector3(-2.105,0.463,-0.86),0.29,0.036,WOOD)
 		_tea_tin(self,Vector3(-2.22,0.614,-0.86),0.7)
 		if location=="eight":
-			_extra(Vector3(2.9,0,-0.94),false,"Bram").rotation.y = -1.1
+			_extra(Vector3(3.45,0,-2.35),false,"Bram").rotation.y = -1.25
 			for i in 4:
 				_extra(Vector3(3.36,0,0.25+i*0.86),false).rotation.y = -2.45
 		else:

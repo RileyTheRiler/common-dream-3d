@@ -63,6 +63,13 @@ func run():
 			await create_timer(4.2).timeout
 			assert(preview.in_dialogue)
 			assert((preview.tea_lid.position.x > 0.3) == (entry == "given"))
+			if entry == "given":
+				# Delphine crosses and hands the dose over; it must end in Isa's hand.
+				for frame in 8:
+					await create_timer(0.45).timeout
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../tools/chars/.build/shore_given_hand%d.png" % frame).simplify_path())
+				assert(preview.dose != null and preview.isa.is_ancestor_of(preview.dose))
 			await RenderingServer.frame_post_draw
 			var path := "res://../tools/chars/.build/shore_%s.png" % entry
 			root.get_texture().get_image().save_png(ProjectSettings.globalize_path(path).simplify_path())
@@ -75,10 +82,10 @@ func run():
 			preview.isa.position = preview.destination
 			preview.start_conversation()
 			preview.kneel_by(sleeper)
-			await create_timer(2.4).timeout
+			await create_timer(3.4).timeout
 			await RenderingServer.frame_post_draw
 			var file := ProjectSettings.globalize_path("res://../tools/chars/.build/shore_"+sleeper+".png").simplify_path()
-			assert(is_equal_approx(preview.isa.position.x,preview.get_node(sleeper).position.x))
+			assert(is_equal_approx(preview.isa.position.x,preview.get_node(sleeper).position.x+0.64))
 			assert(is_equal_approx(preview.isa.position.y,-0.44))
 			root.get_texture().get_image().save_png(file)
 			print("PASS bedside ",sleeper)

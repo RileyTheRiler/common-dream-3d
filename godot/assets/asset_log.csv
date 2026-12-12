@@ -122,3 +122,4 @@ godot/assets/characters/crowd/crowd_d_v1.glb,Blender 5.3.1 repaint (tools/chars/
 godot/assets/characters/crowd/crowd_e_v1.glb,Blender 5.3.1 repaint (tools/chars/make_variant.py),from oskar_rigged_v1.glb; cloth #654639 hair #694133,0,2026-12-12,animated background islander; interim until concept sheets exist
 godot/assets/characters/crowd/crowd_f_v1.glb,Blender 5.3.1 repaint (tools/chars/make_variant.py),from delphine_rigged_v1.glb; cloth #315855 hair #352729,0,2026-12-12,animated background islander; interim until concept sheets exist
 godot/assets/characters/crowd/ilse_v1.glb,Blender 5.3.1 repaint (tools/chars/make_variant.py),from rafa_rigged_v1.glb; cloth #334452 hair #773b21,0,2026-12-12,animated background islander; interim until concept sheets exist
+godot/scripts/locations/reach.gd,Godot 4.8 SkeletonModifier3D,two-bone arm reach,0,2026-12-12,bedside hand contact and tea dose handoff
