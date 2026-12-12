@@ -60,7 +60,7 @@ func run() -> void:
 		var buttons = ui.actions.get_children().filter(func(c): return c is Button)
 		if buttons.is_empty():
 			return fail("No actions at " + ui.st.node)
-		if target == "scout" and ui.st.node in ["turning","hall","scout"]:
+		if target == "scout" and ui.st.node in ["turning","hall","cliff","scout"]:
 			for frame in 4:
 				await process_frame
 			await RenderingServer.frame_post_draw

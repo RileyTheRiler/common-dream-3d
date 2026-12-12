@@ -161,3 +161,6 @@ godot/assets/textures/round3/cliff.png,ChatGPT (Riley),Lamplight round 3,0,2026-
 godot/assets/textures/round3/floorboards.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,tileable 1024 px from art/lamplight/round3/05_tiles; edge check 0/0 per round3 09_review/edges.md
 godot/assets/textures/round3/plaster.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,tileable 1024 px from art/lamplight/round3/05_tiles; edge check 0/0 per round3 09_review/edges.md
 godot/assets/textures/round3/wet_sand.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,tileable 1024 px from art/lamplight/round3/05_tiles; edge check 0/0 per round3 09_review/edges.md
+godot/assets/portraits/lamplight/femi_neutral.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,887 px dialogue portrait from art/lamplight/round3/02_faces
+godot/assets/portraits/lamplight/femi_anxiety.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,887 px dialogue portrait from art/lamplight/round3/02_faces
+godot/assets/portraits/lamplight/femi_relief.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,887 px dialogue portrait from art/lamplight/round3/02_faces

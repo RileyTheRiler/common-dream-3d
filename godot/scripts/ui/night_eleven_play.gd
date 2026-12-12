@@ -17,7 +17,7 @@ const PORTRAIT_DIR := "res://assets/portraits/lamplight/"
 ## variant on the nodes in PORTRAIT_MOODS. Anyone missing here gets a name card.
 const PORTRAITS := {"Isa": "isa_neutral", "Tomas": "tomas_neutral", "June": "june_neutral",
 	"Delphine": "delphine_neutral", "Oskar": "oskar_neutral", "Rafa": "rafa_neutral",
-	"Bram": "bram_neutral", "Ilse": "ilse_neutral"}
+	"Bram": "bram_neutral", "Ilse": "ilse_neutral", "Femi": "femi_neutral"}
 const PORTRAIT_MOODS := {
 	"Delphine": {"morning": "delphine_relief", "watchDawn": "delphine_relief"},
 	"Oskar": {"linnetTalk": "oskar_resolve"},
@@ -26,6 +26,7 @@ const PORTRAIT_MOODS := {
 	"Ilse": {"dawn": "ilse_dismay"},
 	"Isa": {"dawn": "isa_hesitant_smile", "watchDawn": "isa_hesitant_smile", "morning": "isa_hesitant_smile"},
 	"Tomas": {"tomasChoice": "tomas_hurt"},
+	"Femi": {"cliff": "femi_anxiety", "watch": "femi_relief"},
 	"June": {"juneAsk": "june_concerned", "juneAlone": "june_concerned"},
 }
 const TOMAS_NODES := ["bakery", "tomasChoice"]
@@ -490,7 +491,7 @@ func _refresh() -> void:
 		bg.color = Color(bg.color, 0.81)
 	var other := ""
 	if rules is Arc:
-		other = {"broadcast":"Rafa","firelight":"Oskar",
+		other = {"broadcast":"Rafa","firelight":"Oskar","bedside":"Femi","cliff":"Femi","watch":"Femi",
 			"vote":"Rafa","last_word":"Rafa"}.get(st.node,"")
 	elif st.node in TOMAS_NODES:
 		other = "Tomas"
