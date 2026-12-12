@@ -32,3 +32,20 @@ Pim, the sleepers, Ilse and the unnamed extras now use islander meshes (see isla
 ## Gangway
 
 The gangway stages the dream line from the story file: Matti talks to the clerk (Rafa, holding the list) at the foot of the gangway while Grace waits and her two children climb aboard. At this location the Linnet lies 2.9 m further along the quay, with its own bollard, so the group stands between lamp posts. Matti is built from his turnaround. Grace and the children are temporary repaints until concept art arrives. The walk suite covers it as `gangway`.
+
+## Days 12–14 · 3D continuation
+
+At the end of Said Aloud, What Did He Say?, She Asked You or Turning Hours, choose **Continue to Day 12**. The two sleeper endings stay terminal. WASD or arrows walk, E opens the encounter at the ring, and the approach button also walks there. Numbers select dialogue actions. The Day 14 replay buttons restore the Night Eleven rules.
+
+Run from the repo root with the Godot console executable in $g.
+
+```powershell
+foreach ($route in 'scout', 'crossing', 'broken_vote') {
+    & $g --path godot --windowed --resolution 1152x648 --fixed-fps 15 -s res://tests/arc_walk.gd -- $route
+    if ($LASTEXITCODE) { throw "Arc walk failed on $route" }
+}
+```
+
+The fixture enters a Night Eleven ending directly, checks all six menus, then presses the UI buttons through the vote and back to setup. The broken vote fixture sets Spirit to one just before the last watch cost. The separate 4,096-run rules test builds actual prior states. These are automated checks, with no human playtest log. The scout run saves stage and UI captures to review/arc.
+
+New sets cover the school hall, cliff path, dream beach and vote. The radio, bedside, supper and watch adapt island sets. Femi and the Okonjo children use temporary islander rigs. The ending descriptions play over the vote location.

@@ -75,7 +75,7 @@ The replay compares 27,000 seeded runs with the browser baseline. A deliberate s
 
 ## Days 12–14 continuation
 
-The provisional arc in `godot/data/days_12_14.json` uses the December 8 development draft (sections on the Linnet dispute and radio), the December 12 decision log and the Lamplight references. Compare the scene order and new dialogue with the linked Phase 5 outline when accessible. The 3D staging and player-facing transition are still pending.
+The provisional arc in `godot/data/days_12_14.json` uses the December 8 development draft (sections on the Linnet dispute and radio), the December 12 decision log and the Lamplight references. Compare the scene order and new dialogue with the linked Phase 5 outline when accessible. The playable 3D handoff and its windowed tests are documented in `docs/location_checks.md`.
 
 Instantiate `res://scripts/story/days_12_14.gd` separately and pass the completed Night Eleven state to `continue_from(previous)`. An empty result means the ending stays final. Otherwise use the returned state's view and the new instance's choose, roll and accept methods. The snapshot preserves the old transcript, bonds, fragments, secrets and promises. The previous ending is available as `flag('night_eleven_ending')`.
 

@@ -4,6 +4,8 @@ const ISA := preload("res://assets/characters/isa/isa_mixamo_v2.glb")
 signal conversation_requested
 var caller := ""
 var encounter := ""
+var awakened := []
+var june_asleep := false
 var has_tea := false
 var tea_lid: Node3D
 var dose: Node3D
@@ -40,12 +42,20 @@ var at_camp := false
 var leaving := false
 var base_position: Vector3
 
+func custom_stage() -> bool:
+	return false
+
+
+func place_title() -> String:
+	return PLACE[location]
+
+
 func _ready() -> void:
 	area.limits = Rect2(-3.5,-4.4,4.65,9.4)
 	random.seed = 1140
-	at_camp = location in INTERIORS or location in ["fire","night","morning","pim"]
+	at_camp = custom_stage() or location in INTERIORS or location in ["fire","night","morning","pim"]
 	shore = at_camp or location == "linnet"
-	morning = location in ["morning","dawn","watchDawn"]
+	morning = location in ["morning","dawn","watchDawn"] or encounter == "watch" and location == "pim"
 	_environment()
 	if location in INTERIORS:
 		_shelter()
@@ -78,13 +88,15 @@ func _ready() -> void:
 	CameraMoves.shot(cam,Vector3(-2.6,4.9,11.15),Vector3(0.2 if at_camp else 1.1,1.0,-0.55))
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	if not shore:
+	if not shore or location in ["hall","pale"]:
 		var grade := ColorRect.new()
 		grade.set_anchors_preset(Control.PRESET_FULL_RECT)
 		grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var shader := ShaderMaterial.new()
 		shader.shader = preload("res://shaders/dream.gdshader")
 		shader.set_shader_parameter("paint_radius",1.0)
+		if location == "pale":
+			shader.set_shader_parameter("strength",0.42)
 		grade.material = shader
 		layer.add_child(grade)
 	caption = Label.new()
@@ -388,6 +400,7 @@ func _beach() -> void:
 	if location == "fire":
 		var june := preload("res://assets/characters/june/june_mixamo_v1.glb").instantiate()
 		add_child(june)
+		june.visible = not june_asleep
 		june.position = Vector3(-2.26,0.06,0.46)
 		june.rotation.y = PI/2
 		june.find_child("AnimationPlayer",true,false).play("sit")
@@ -545,7 +558,11 @@ func _physics_process(delta: float) -> void:
 		return
 	marker.scale = Vector3.ONE * (1.0 + 0.045 * sin(elapsed*3))
 	var near := isa.position.distance_to(destination) < 0.94
-	caption.text = PLACE[location] + "    /    " + ("E to continue" if near else "Walk to the ring with WASD or arrows")
+	caption.text = place_title() + "    /    " + ("E to continue" if near else "Walk to the ring with WASD or arrows")
+	_follow_isa(delta)
+
+
+func _follow_isa(delta: float) -> void:
 	var aim := isa.position*0.58 + Vector3(0.1 if at_camp else 1.0,0.85,-0.85)
 	CameraMoves.follow(cam,aim,Vector3(-2.9,4.25,8.15),delta)
 
@@ -615,10 +632,31 @@ func _shelter() -> void:
 		box(self,Vector3(-0.4,0.9,-0.77),Vector3(0.46,0.02,0.61),LINEN)
 		for i in 11:
 			box(self,Vector3(-0.42,0.914,-1+i*0.042),Vector3(random.randf_range(0.17,0.35),0.005,0.009),DARK)
+		if encounter == "broadcast":
+			_extra(Vector3(-1.72,0,-1.72),false,"Oskar").rotation.y = 0.8
+			var radio := group(self,Vector3(0.36,1.08,-0.72))
+			box(radio,Vector3.ZERO,Vector3(0.68,0.41,0.31),DARK)
+			box(radio,Vector3(0,0.08,0.16),Vector3(0.55,0.09,0.02),GOLD,1.8)
+			for x in [-0.21,0.21]:
+				round_piece(radio,Vector3(x,-0.08,0.16),Vector3.ONE*0.11,BRASS)
+			rod(radio,Vector3(0.21,0.2,0),Vector3(0.54,0.94,0),0.012,LINEN)
 		area.obstacles.append(Rect2(-1.92,-1.5,3,1.45))
 		return
 	for i in 3:
+		if ["Tomas","Ilse","Grace"][i] in awakened or (i == 1 and "IlseShip" in awakened):
+			continue
 		_sleeper(Vector3(-1.8+i*1.8,0,-1.8),i)
+	if encounter == "day12_bedside":
+		if june_asleep:
+			_sleeper(Vector3(-2.6,0,-1.8),3)
+		var femi := _extra(Vector3(1.0,0,-1.15),false,"Bass")
+		femi.rotation.y = -0.64
+		femi.scale = Vector3(0.79,1.0,0.79)
+		for i in 2:
+			var child := _extra(Vector3(1.52+i*0.52,0,-0.56),false,["Mender","Apprentice"][i])
+			child.scale = Vector3.ONE*(0.72-i*0.12)
+			child.rotation.y = -1.15
+		return
 	if encounter == "teaSteal":
 		_apron()
 		return

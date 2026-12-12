@@ -59,6 +59,14 @@ var started_at := ""
 var auto_steps := 0
 
 const Shore := preload("res://scripts/locations/shore.gd")
+const Arc := preload("res://scripts/story/days_12_14.gd")
+const ArcStage := preload("res://scripts/locations/arc_stage.gd")
+const ARC_PLACES := {
+	"broadcast":"leanto", "bedside":"eight", "hall":"hall", "page":"hall",
+	"cliff":"cliff", "firelight":"fire", "pale_shore":"pale", "shells":"pale",
+	"watch":"pim", "vote":"assembly", "last_word":"assembly",
+	"broken_vote":"assembly", "scout":"assembly", "crossing":"assembly"
+}
 const LOCATIONS := {
 	"shed":"shed", "shedTalk":"shed", "teaAsk":"shed", "teaSteal":"shed",
 	"eight":"eight", "bedside":"eight", "bedsideWords":"eight", "bedsideEnd":"eight",
@@ -72,6 +80,7 @@ const LOCATIONS := {
 	"morning": "morning", "vowroll": "morning", "tell": "morning"
 }
 const WALKS := {
+	"hall":"Read the register", "cliff":"Walk to the lookout", "pale":"Go to Pim", "assembly":"Join the vote",
 	"shed":"Go to Delphine", "eight":"Join the singers", "leanto":"Go to Rafa",
 	"watch":"Take watch", "watchDawn":"Go to June", "side":"Go to Tomas", "hand":"Join your caller",
 	"fire": "Join the fire", "linnet": "Walk to the Linnet", "pim": "Go to the bedrolls",
@@ -284,6 +293,8 @@ func _toggle_strength(k: String) -> void:
 
 
 func _show_setup() -> void:
+	if rules is Arc:
+		rules = Rules.new()
 	_clear_location()
 	bg.color = BG_WAKE
 	play_box.visible = false
@@ -374,7 +385,19 @@ func _set_portrait(slot: Control, who: String) -> void:
 		name.text = who + " (portrait to come)" if who != "" else ""
 
 
+func _continue_arc() -> void:
+	var arc := Arc.new()
+	var next_state := arc.continue_from(st)
+	if next_state.is_empty():
+		return
+	rules = arc
+	st = next_state
+	_refresh()
+
+
 func _begin() -> void:
+	if rules is Arc:
+		rules = Rules.new()
 	_clear_location()
 	if strengths.size() < 2:
 		begin_btn.text = "Pick two strengths first"
@@ -415,7 +438,7 @@ func _clear_location() -> void:
 
 
 func _sync_location() -> void:
-	var next: String = LOCATIONS.get(st.node, "")
+	var next: String = ARC_PLACES[st.node] if rules is Arc else LOCATIONS.get(st.node, "")
 	if location_key == next:
 		if st.node == "bedsideWords":
 			location_scene.kneel_by(st.flags.bedsideAt)
@@ -443,10 +466,15 @@ func _sync_location() -> void:
 		location_scene = load("res://scenes/bakery_look.tscn").instantiate()
 		location_scene.story_mode = true
 	else:
-		location_scene = Shore.new()
+		location_scene = ArcStage.new() if next in ArcStage.SETS else Shore.new()
 		location_scene.location = next
 		location_scene.encounter = st.node
 		location_scene.has_tea = st.hasTea
+		if rules is Arc:
+			if st.node == "bedside":
+				location_scene.encounter = "day12_bedside"
+			location_scene.awakened = st.woke.duplicate()
+			location_scene.june_asleep = st.flags.night_eleven_ending == "asked" and "June" not in st.woke
 		if st.caller != null:
 			location_scene.caller = str(st.caller)
 		location_scene.leaving = st.node == "boarding"
@@ -454,7 +482,12 @@ func _sync_location() -> void:
 	viewport.add_child(location_scene)
 	bg.hide()
 	play_box.hide()
-	approach = _button("Go to the apron" if st.node == "teaSteal" else WALKS[next], location_scene.approach_target)
+	var prompt: String = WALKS[next]
+	if st.node == "teaSteal":
+		prompt = "Go to the apron"
+	elif rules is Arc:
+		prompt = {"broadcast":"Listen to the radio", "bedside":"Join the family", "watch":"Check on Pim"}.get(st.node,prompt)
+	approach = _button(prompt, location_scene.approach_target)
 	approach.custom_minimum_size.x = 228
 	approach.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(approach)
@@ -462,7 +495,7 @@ func _sync_location() -> void:
 	approach.position -= Vector2(24, 24)
 	approach.pressed.connect(approach.hide)
 	# Keep repeat visits and short transitions flowing without another walk.
-	if auto_steps > 0 or st.node in ["tomasChoice", "dreamPick", "boarding", "morning", "night", "pim"]:
+	if auto_steps > 0 or st.ending != null or st.node in ["tomasChoice", "dreamPick", "boarding", "morning", "night", "pim"]:
 		location_scene.isa.global_position = location_scene.destination
 		location_scene.start_conversation()
 
@@ -488,7 +521,10 @@ func _refresh() -> void:
 	if location_scene != null and location_scene.in_dialogue:
 		bg.color = Color(bg.color, 0.81)
 	var other := ""
-	if st.node in TOMAS_NODES:
+	if rules is Arc:
+		other = {"broadcast":"Rafa","firelight":"Oskar",
+			"vote":"Rafa","last_word":"Rafa"}.get(st.node,"")
+	elif st.node in TOMAS_NODES:
 		other = "Tomas"
 	elif st["with"].size() > 0:
 		other = st["with"][0]
@@ -648,13 +684,18 @@ func _render_actions() -> void:
 			actions.add_child(_label("PROGRESS ROLL · VOW   %s\n%d filled boxes against 2d10.  Strong %s%%  Weak %s%%  Miss %s%%" % [p.name, p.boxes, _pct(od.strong), _pct(od.weak), _pct(od.miss)], 17, AMBER))
 			_numbered(0, "Roll", _on_progress)
 		"ending":
-			actions.add_child(_label("MORNING · ENDING OF THE SLICE:  " + v.name, 22, AMBER))
+			actions.add_child(_label(("DAY 14 · " if rules is Arc else "NIGHT ELEVEN · ") + v.name, 22, AMBER))
 			if v.growth != "":
 				actions.add_child(_label(v.growth, 17))
 			actions.add_child(_label(_summary_line(), 15, DIM))
-			actions.add_child(_label("Playtest log saved: " + log_path, 14, DIM))
-			_numbered(0, "Play again, same Isa", _begin)
-			_numbered(1, "Rearrange Isa", _show_setup)
+			if not log_path.is_empty():
+				actions.add_child(_label("Playtest log saved: " + log_path, 14, DIM))
+			var offset := 0
+			if not rules is Arc and st.ending in Arc.new().data.continues:
+				_numbered(0, "Continue to Day 12", _continue_arc)
+				offset = 1
+			_numbered(offset, "Play again, same Isa", _begin)
+			_numbered(offset + 1, "Rearrange Isa", _show_setup)
 	_focus_first.call_deferred()
 
 
@@ -803,7 +844,7 @@ func _write_log() -> void:
 		proms.append("%s: %s %s" % [p.to, p.what, "[kept]" if p.kept == true else ("[broken]" if p.kept == false else "[open]")])
 	var woke: Array = st.woke.map(func(w): return "Ilse (white ship)" if w == "IlseShip" else w)
 	var head := [
-		"THE COMMON DREAM · NIGHT ELEVEN · playtest log",
+		"THE COMMON DREAM · %s · playtest log" % ("DAYS 11–14" if rules is Arc else "NIGHT ELEVEN"),
 		"Build: Godot dialogue box (scenes/night_eleven_play.tscn) · started %s · dice seed %d%s" % [started_at, seed, " · AUTO SMOKE TEST, not a human playtest" if auto_steps > 0 else ""],
 		"Rules: ties %s, explode %s, token cap %s" % [st.settings.ties, st.settings.explode, "none" if int(st.settings.cap) >= 99 else str(st.settings.cap)],
 		"Awake: " + ", ".join(PackedStringArray(rules.data.stats.map(func(k): return "%s d%d" % [k, st.wake[k]]))),
