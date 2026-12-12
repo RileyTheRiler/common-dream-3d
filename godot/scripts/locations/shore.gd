@@ -54,7 +54,7 @@ func _ready() -> void:
 		boat = Boat.new()
 		add_child(boat)
 		boat.build(shore)
-		base_position = Vector3(4.3,-0.6,-0.6) if shore else Vector3(4.72,-0.87,0)
+		base_position = Vector3(4.3,-0.6,-0.6) if shore else Vector3(4.72,-0.87,BERTH_SHIFT if location == "gangway" else 0.0)
 		boat.position = base_position
 		if shore:
 			boat.rotation.y = -0.77
@@ -194,6 +194,8 @@ func _quay() -> void:
 		destination = Vector3(-0.4,0,1.8)
 	if location == "dawn":
 		destination = Vector3(0.63,0,-1)
+	if location == "gangway":
+		_gangway_scene()
 
 	if location == "quay":
 		_extra(Vector3(-0.85,0,0.7),false,"Ilse").rotation.y = 0
@@ -210,7 +212,9 @@ const CAST := {
 	"Bram":"res://assets/characters/bram/bram_rigged_v1.glb",
 	"Rafa":"res://assets/characters/rafa/rafa_rigged_v1.glb",
 	"Oskar":"res://assets/characters/oskar/oskar_rigged_v1.glb",
-	"Ilse":"res://assets/characters/crowd/ilse_v1.glb"
+	"Ilse":"res://assets/characters/crowd/ilse_v1.glb",
+	"Grace":"res://assets/characters/crowd/grace_v1.glb",
+	"Matti":"res://assets/characters/matti/matti_rigged_v1.glb"
 }
 # Anonymous islanders repainted from the cast rigs (tools/chars/make_variant.py).
 const CROWD := ["a","b","c","d","e","f"]
@@ -256,8 +260,44 @@ func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	return person
 
 
+func _gangway_scene() -> void:
+	# Matti asks the clerk to board Grace's family in his place while her children climb past.
+	var z := BERTH_SHIFT
+	destination = Vector3(-0.95,0,-1.15+z)
+	var matti := _extra(Vector3(0.3,0,-3.05+z),false,"Matti")
+	matti.rotation.y = -2.2
+	var clerk := _extra(Vector3(-0.55,0,-3.35+z),false,"Rafa")
+	clerk.rotation.y = 1.0
+	var list := group(clerk,Vector3(0.05,1.02,0.3))
+	box(list,Vector3.ZERO,Vector3(0.24,0.012,0.32),LINEN)
+	for i in 6:
+		box(list,Vector3(0,0.008,-0.11+i*0.045),Vector3(0.17,0.002,0.008),DARK)
+	list.rotation.x = -0.5
+	var grace := _extra(Vector3(-0.05,0,-1.7+z),false,"Grace")
+	grace.rotation.y = PI/2
+	grace.find_child("AnimationPlayer",true,false).play("idle")
+	# Grace's children: temporary small islanders until their concept art arrives.
+	for i in 2:
+		var x := 0.95+i*0.55
+		var child := group(self,Vector3(x,0.01+0.171*(x-0.52),-2.1+z+(i-0.5)*0.24))
+		child.rotation.y = PI/2
+		var kid := (load("res://assets/characters/crowd/child_%s_v1.glb" % ["a","b"][i]) as PackedScene).instantiate()
+		child.add_child(kid)
+		kid.find_child("AnimationPlayer",true,false).play("walk",-1,0.45)
+	obstacles.append(Rect2(-1.0,-3.8+z,1.8,1.2))
+	obstacles.append(Rect2(-0.45,-2.1+z,0.8,0.8))
+
+
+# At the gangway the Linnet lies further along the quay so the scene sits between lamp posts.
+const BERTH_SHIFT := 2.9
+
 func _line() -> void:
-	tether = group(self,Vector3.ZERO)
+	var shift := BERTH_SHIFT if location == "gangway" else 0.0
+	tether = group(self,Vector3(0,0,shift))
+	if shift > 0:
+		post(tether,Vector3(1.29,0.31,-3.7),0.19,0.62,DARK)
+		post(tether,Vector3(1.29,0.61,-3.7),0.25,0.13,BRASS)
+		obstacles.append(Rect2(0.88,-3.7+shift-0.42,0.82,0.84))
 	tether.name = "SternLine"
 	var prev := Vector3(1.29,0.48,-3.7)
 	for i in range(1,13):
@@ -265,7 +305,7 @@ func _line() -> void:
 		var end := Vector3(1.29+2.24*t,0.48-0.36*sin(PI*t),-3.7+0.36*t)
 		rod(tether,prev,end,0.036,Color("#dfaa61"))
 		prev = end
-	light(self,Vector3(1.67,1.55,-3.95),GOLD,1.25,3.2)
+	light(tether,Vector3(1.67,1.55,-3.95),GOLD,1.25,3.2)
 
 func _beach() -> void:
 	box(self,Vector3(-6,-0.55,0),Vector3(16,1.1,17),Color("#776050"))

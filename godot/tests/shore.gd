@@ -93,7 +93,7 @@ func run():
 			print("PASS bedside ",sleeper)
 		quit()
 		return
-	for key in ["shed","eight","leanto","watch","watchDawn","side","hand","fire","linnet","dream","quay","morning","dawn"]:
+	for key in ["shed","eight","leanto","watch","watchDawn","side","hand","fire","linnet","dream","quay","gangway","morning","dawn"]:
 		var scene = Shore.new()
 		scene.location = key
 		root.add_child(scene)
@@ -109,7 +109,7 @@ func run():
 			assert(scene._clear(point))
 		await create_timer(3.6).timeout
 		assert(scene.in_dialogue)
-		if key in scene.INTERIORS or key == "quay":
+		if key in scene.INTERIORS or key in ["quay","gangway"]:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(path.replace(".png","_close.png"))
 		if key == "dream":

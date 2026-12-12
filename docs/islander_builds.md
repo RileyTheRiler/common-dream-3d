@@ -1,13 +1,13 @@
 ## Local islander builds
 
-Run from the repository root. The four inbox turnarounds (Delphine, Bram, Rafa, Oskar) are three-view sheets with right-facing profiles. The scripts use the installed Hunyuan3D-2mv checkpoint, Python environment and Blender. Only the final rig and its imported textures belong in the game. Working files and comparison renders stay under tools/chars/.build.
+Run from the repository root. The five inbox turnarounds (Delphine, Bram, Rafa, Oskar, Matti) are three-view sheets with right-facing profiles. The scripts use the installed Hunyuan3D-2mv checkpoint, Python environment and Blender. Only the final rig and its imported textures belong in the game. Working files and comparison renders stay under tools/chars/.build.
 
 ```powershell
 $env:HY3DGEN_MODELS = "$HOME/Tools/hy3d-models"
 $env:HF_HUB_OFFLINE = "1"
 $py = "$HOME/Tools/hy3d-venv/Scripts/python.exe"
 $g = "$HOME/Downloads/Godot_v4.8-stable_win64.exe/Godot_v4.8-stable_win64_console.exe"
-foreach ($name in "delphine","bram","rafa","oskar") {
+foreach ($name in "delphine","bram","rafa","oskar","matti") {
     & $py -I tools/chars/make_mesh.py "godot/assets/concept/${name}_sheet_v1.png" "tools/chars/.build/$name" $name --side-faces right
     if ($LASTEXITCODE) { throw "Shape failed for $name" }
     & $py -I tools/chars/finish_cast.py $name
@@ -28,7 +28,7 @@ Compare the front, profile and painted views against the sheets. Inspect shoulde
 ```sh
 sh tools/chars/sleeper_review.sh godot/assets/characters/tomas/tomas_mixamo_v1.glb tomas 385955
 sh tools/chars/sleeper_review.sh godot/assets/characters/crowd/ilse_v1.glb ilse 4a596b
-sh tools/chars/sleeper_review.sh godot/assets/characters/delphine/delphine_rigged_v1.glb grace 924839 --tint 5d4a3a
+sh tools/chars/sleeper_review.sh godot/assets/characters/crowd/grace_v1.glb grace 924839
 sh tools/chars/sleeper_review.sh godot/assets/characters/june/june_rigged_v1.glb june 535474
 sh tools/chars/sleeper_review.sh godot/assets/characters/isa/isa_mixamo_v2.glb pim 884c35 --tint 7a5a3c --scale 0.88 --bed 0.18 1.93
 blender -b --factory-startup -P tools/chars/make_variant.py -- godot/assets/characters/rafa/rafa_rigged_v1.glb godot/assets/characters/crowd/ilse_v1.glb 334452 773b21

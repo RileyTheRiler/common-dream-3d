@@ -5,7 +5,7 @@ import subprocess
 import sys
 from PIL import Image
 
-HEIGHT = {"delphine": 1.67, "bram": 1.76, "rafa": 1.64, "oskar": 1.8}
+HEIGHT = {"delphine": 1.67, "bram": 1.76, "rafa": 1.64, "oskar": 1.8, "matti": 1.78}
 
 
 def finish(name, blender):

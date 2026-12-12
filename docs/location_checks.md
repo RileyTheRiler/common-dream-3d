@@ -28,3 +28,7 @@ Append one of these argument pairs to the windowed shore.gd command above.
 The preview uses Oskar for the caller. Normal play uses the story choice. See [islander builds](islander_builds.md) for the clip checks. All four local rigs have 14,500 triangles. Bram has a fifth conducting animation. Oskar's initial rig stretched his boots during gestures, so the final bind restricts vertices below the knee to the shin and foot. Reviewed the corrected walk, seated and talking poses in Godot.
 
 Pim, the sleepers, Ilse and the unnamed extras now use islander meshes (see islander builds). At the bedside Isa kneels at the sleeper's chest and lays a hand on the quilt over their hands. When Delphine gives a dose she crosses to Isa and hands over a twist of tea, which ends in Isa's hand (checked by `--tea`). The walk suite now includes the quay with Ilse. The apron scene shows the tin and pocket while Delphine kneels. June sits with Mixamo's Sitting Idle at the bakery and the fire (june_mixamo_v1.glb, built with tools/isa/mixamo_sit.py). The Blender rig june_rigged_v1.glb remains as the fallback.
+
+## Gangway
+
+The gangway stages the dream line from the story file: Matti talks to the clerk (Rafa, holding the list) at the foot of the gangway while Grace waits and her two children climb aboard. At this location the Linnet lies 2.9 m further along the quay, with its own bollard, so the group stands between lamp posts. Matti is built from his turnaround. Grace and the children are temporary repaints until concept art arrives. The walk suite covers it as `gangway`.

@@ -53,6 +53,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Delphine, Bram, Rafa and Oskar modeled from inbox sheets and rigged locally. Reviewed seventeen clips including Bram conducting. See docs/islander_builds.md.
 - [x] Builder · done · Staged three bedside choices, tea refusal, dose and theft, caller models, dawn kneel, Pim and Oskar on deck. Ten automated UI routes and all 27,000 rules replays matched. Eleven setups in the unlogged preview (docs/location_checks.md).
 - [x] Builder · done · Sleepers, Pim, Ilse and the background cast now use islander meshes (cloth-simulated quilts, repainted crowd rigs). Bedside hand contact and the tea dose handoff are animated. 27,000 replays, ten UI routes, 13 walks, beds, tea and visits passed (2026-12-12).
-- [ ] ChatGPT · todo · Concept turnarounds for Ilse, Grace and Pim (current bodies are repaints of Rafa, Delphine and Isa)
+- [x] Builder · done · Matti modeled from his turnaround; gangway staged with Matti, the clerk, Grace and her children. Fade-in between places. 14 walks, ten UI routes, beds, tea and visits passed (2026-12-12).
+- [ ] ChatGPT · todo · Concept turnarounds for Ilse, Grace, Pim and Grace's children (brief: review/chatgpt_brief_20261212.md) (current bodies are repaints of Rafa, Delphine and Isa)
 - [ ] Builder · todo · Review lighting, framing, scale and transitions across the whole slice; then prepare the Gate C candidate stills and windowed clip
 - [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.
