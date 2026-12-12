@@ -9,3 +9,5 @@ Only Riley's decisions go here. Agents record what Riley decided, with the date.
 - 2026-12-11: Riley chose to spend no money. The monthly Meshy credit cap is **zero**: no paid API calls of any kind. The character pipeline uses free local tools instead, starting with Blender, which Riley installed.
 - Mesh route for places and props: GPU check on 2026-12-11 found an NVIDIA GeForce RTX 5050 Laptop GPU with 8 GB, so the PLAN.md table gives the 6 to 15 GB route: Modly runs shapes with the smaller Hunyuan3D model, and Blender scripts add painted materials. With the Meshy cap at zero, characters need a free route too; that choice is still Riley's.
 - 2026-12-12: Gate B look test: Riley played the bakery scene and picked look A, Lamplight (amber lamp and oven against deep teal night, with the dream shader), as the best of A, B and C.
+- 2026-12-11: Riley assigned the builder role and Mixamo session to Codex.
+- 2026-12-11: Riley chose to retain existing Spirit balance after reviewing the unreachable waking Fourth Sleeper variant. Keep drift documented and test the dream route for this ending.

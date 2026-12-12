@@ -6,4 +6,5 @@ The waking route has a strict lower bound of one Spirit. In godot/data/night_ele
 
 The dream floor is one. Dawn and morning are exempt from collapse, and there is no later waking loss. In night_eleven_rules.gd, enter routes to drift only for waking collapse at zero or below.
 
-Riley needs to decide whether the waking variant belongs in slice coverage or a waking choice should carry an additional cost. Keep v0.2 unchanged pending that decision. Automated coverage does not count as a human read.
+Riley chose to retain the current balance on 2026-12-11. Count the dream route toward Fourth Sleeper coverage and keep drift listed as unreachable. Automated coverage does not count as a human read.
+

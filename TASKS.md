@@ -44,6 +44,6 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Three approved text fixes and v0.2 baseline verified in 27,000 automated runs with zero mismatches or engine errors.
 - [x] Builder · done · Five additional speakers wired, three turnarounds modeled and painted, five prop and two quay references imported and logged.
 - [ ] Builder · doing · Tomas and father use temporary idle rigs. June needs a seated loop. Confirm existing Mixamo downloads before replacing any active character.
-- [ ] Riley · waiting · Decide whether to include the waking Fourth Sleeper variant in required coverage or revise Spirit costs (docs/drift_coverage.md).
+- [x] Riley · done · Retain Spirit balance and document waking drift as unreachable (docs/drift_coverage.md).
 - [ ] Builder · todo · Connect the 3D locations to story nodes and verify all approved endings before Gate C.
 - [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.
