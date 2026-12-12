@@ -13,3 +13,5 @@ reference/previews/night_eleven_isa_tomas_clickable_preview_v5.html,unrecorded,u
 reference/previews/night_eleven_isa_tomas_clickable_preview_v6.html,unrecorded,unrecorded,0,2026-12-10,copied from art/inbox; origin not logged at the time
 reference/previews/night_eleven_isa_tomas_clickable_preview_v7.html,unrecorded,unrecorded,0,2026-12-10,copied from art/inbox; origin not logged at the time
 reference/previews/night_eleven_isa_tomas_dialogue_mockup_v1.png,unrecorded,unrecorded,0,2026-12-10,copied from art/inbox; origin not logged at the time
+godot/assets/concept/isa_A_sheet_v2.png,unrecorded,unrecorded,0,2026-12-11,Isa take A v2 turnaround sheet; copied from art/inbox (Drive 1gMeX6md8OIPujX4xvwkrEPLFREdfOvFp); origin not logged at the time
+godot/assets/characters/isa/isa_mesh_v1.glb,Hunyuan3D-2 (local) + Blender 5.3.1,Hunyuan3D-2mv hunyuan3d-dit-v2-mv fp16,0,2026-12-11,from front+back views of isa_A_sheet_v2; seed 12345; 30 steps; octree 256; tools/isa/cleanup_mesh.py to 15k tris and 1.68 m; untextured
