@@ -50,5 +50,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Tomas kneading loop and first painted prop pass (oven, lamp, loaves and bench). Verified windowed captures and 27,000 matching replays.
 - [x] Builder · done · First playable camp, tea tin, inlet, Fishmarket Quay, gangway, Linnet departure and dawn. Windowed UI routes matched all five ending transcripts (docs/location_checks.md). Full replay passed 27,000/27,000.
 - [x] Builder · done · Added net shed, choir, lean-to, watch, first light and both caller approaches. Reviewed seven room setups, 12 walks, 18 UI location keys, five matching endings and 27,000 matching rules runs. See docs/location_checks.md.
-- [ ] Builder · doing · Replace interim procedural figures with full models using inbox sheets for Delphine, Bram, Rafa and Oskar. Refine sleeper-specific blocking, tea actions, caller and quay encounters before Gate C.
+- [x] Builder · done · Delphine, Bram, Rafa and Oskar modeled from inbox sheets and rigged locally. Reviewed seventeen clips including Bram conducting. See docs/islander_builds.md.
+- [x] Builder · done · Staged three bedside choices, tea refusal, dose and theft, caller models, dawn kneel, Pim and Oskar on deck. Ten automated UI routes and all 27,000 rules replays matched. Eleven setups in the unlogged preview (docs/location_checks.md).
+- [ ] Builder · todo · Refine Ilse on the quay, Pim, sleepers and background cast. Animate hand contact and tea transfer. Review remaining staged encounters before Gate C.
 - [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.
