@@ -1,0 +1,126 @@
+THE COMMON DREAM · NIGHT ELEVEN · playtest log
+Build: Godot dialogue box (scenes/night_eleven_play.tscn) · started 2026-12-11 20:29:06 · dice seed 1749817868
+Rules: ties challenge, explode chain, token cap 5
+Awake: Brains d8, Brawn d10, Fight d6, Flight d12, Charm d4, Grit d20
+Dream: Brains d10, Brawn d8, Fight d12, Flight d6, Charm d20, Grit d4
+Strengths: Weather Eye, Steady Hands
+Ending: Turning Hours
+Secret lines chosen 0x · Bennies earned 0, spent 0, lost to telling 0 · Tokens earned 1, spent 0 · Momentum burns 1 · Islander dice rolled 0
+Vow 0/10 · Spirit 5/5 · Pull at end 1 · Caller none · Woke: nobody
+Bonds: Delphine 2, June 4, Oskar 6, Rafa 1, Bram 5
+Secrets: Cast Off Early (told), June's Nights (held)
+Promises: June: call her at first light [kept]; Rafa: leave page 3 alone tonight [open]
+
+== Day 11 · 6:00 p.m. · The fire on the beach ==
+Fourteen people left Merrow on the Linnet. Eleven of you sit around the fire tonight. Tomas Arce lay down after supper on day 9 and didn't wake. Ilse Lind went on day 10. This morning it was Grace Okonjo.
+Delphine hands out flatbread from the hot stones and calls out who earned it. "Bread, me. Fish, Oskar and Femi, six. Water, June, who says four trips and made two."
+"Three," says June.
+Oskar wipes engine grease off his hands with sand. "She runs. Not far, but she runs. There's fuel for one crossing. We could be on the coast by Thursday." He looks at you, because you're the one who can steer her.
+Femi Okonjo, whose wife fell asleep this morning, puts his bread down. Rafa keeps her eyes on the radio. "The radio says the harbor's open. It said that the night before they took the harbor."
+GRIT (d20): Eleven days. You can steer for eleven more if somebody tells you where.
+BRAINS (d8): Three sleepers in three days. Something chooses the order.
+BRAWN (d10): Your hands want the wheel. They've wanted it since the reef.
+FLIGHT (d12): Say Thursday. Thursday ends this conversation.
+GRIT (d20): Keep your eyes on the fire. Nobody here saw the gangway but you.
+CHARM (d4, quiet): Femi's children are watching you. They know your face from the wheelhouse.
+> "Ask me after I've been in."
+Everyone hears that you mean to enter the dream. Bram says "Good" into his cup. Across the fire, Pim looks at June, and June looks at her bread.
+
+== Day 11 · 6:40 p.m. · The path from the fire ==
+As people stand, June falls into step beside you. She's fifteen and walks like she's late for something.
+"Pim calls me back. Every morning. Did you know that?" She doesn't wait. "He's burning up tonight and he won't wake for anything. Will you sit with me and say my name at first light?"
+"I sit in Dad's bakery. He's making bread with Grandad. He's happy." Her jaw sets. "Don't tell my mum."
+GRIT (d20): You know how to keep a thing quiet. Help her keep hers.
+CHARM (d4, quiet): She asked you to be there. That's all she asked.
+> "I'll call you. I won't tell her." [June's Nights]
+[SECRET TAKEN ON: June's Nights. Keeping it pays Bennies. It pulls in the dream.]
+June lets out a breath she's been holding since supper. "Okay. Okay. Thank you." She goes off toward the spring without the water jug.
+Now you carry her secret too.
+
+== Day 11 · 7:00 p.m. · Where do you go? ==
+Four hours until the night. Each hour, you can be in one place. Bram's bedside evening starts at eight in the net shed.
+BRAWN (d10): The engine needs hands. So do the sleepers.
+FLIGHT (d12): The lean-to is at the far end of the beach. Nobody will follow you there.
+> The Linnet, at the inlet. Oskar is bleeding the fuel line.
+
+== Day 11 · 7:00 p.m. · The Linnet, at the inlet ==
+The Linnet sits in the inlet with her bow on the sand and a scar along her keel from the reef. Oskar has the engine cover off and a torch in his teeth.
+You hold the torch for him. Your hands remember the boat before you do: the throttle's stiffness, the wheel's quarter turn of play.
+"Air in the fuel line," Oskar says. "Every time I bleed it, it comes back."
+BRAWN (d10): You know this engine's noises better than your own voice.
+FLIGHT (d12): One crossing. You could be the one at the wheel, leaving.
+GRIT (d20): Don't look at the wheelhouse. Look at the engine.
+CHARM (d4, quiet): Oskar talks about fuel so he doesn't have to talk about Ilse.
+[CHECK Bleed the fuel line | Brains d8 rolled 3 +1 vs Standard 5 & 2 | score 4 = WEAK HIT | momentum +1]
+You find the filter gasket, and it takes you the whole hour of listening with your head inside the engine. Oskar fixes it. Your ears ring with the old knock.
+"Fourteen sitting up," Oskar says, wiping his hands, "or eleven lying down. Do the sums."
+"They're people," you say. "Count them that way."
+"Then they're people who need a doctor. Teddy needs a school." He doesn't say Ilse.
+"Here's a deal. If you go in, I'll sit up and say your name at first light. And you take her out Thursday. That's fair."
+GRIT (d20): He'll keep his end. He's the kind who returns every borrowed tool.
+GRIT (d20): He thinks you're the best pilot on the island. Let him.
+> "Oskar. When the sirens started, I cast off early. People were still running."
+[SECRET TOLD: Cast Off Early. Outgrown; its Bennies are gone and it no longer pulls.]
+Oskar is quiet for a long time. The tide moves the boat a little in the sand.
+"Fourteen made it," he says finally. "I was on the gangway with Teddy on my shoulders. If you'd waited another minute, nobody makes it." He puts the cover back on the engine. "Tell the others, when you can. It isn't only yours."
+
+== Day 11 · 8:00 p.m. · The bedside evening ==
+In the net shed, Bram Kessel gathers his choir: four voices that can't agree on a key. After the singing, anyone can speak at a sleeper's side. Bram believes the sleepers hear every word.
+FLIGHT (d12): Everyone will be in the shed. The rest of the beach will be empty.
+> Stay for the bedside evening.
+The choir sings something about a harbor. Bram conducts with a spoon. Delphine sits by Tomas and mouths every word.
+Then people speak at the bedsides, one at a time. Femi kneels by Grace and tells her what the children ate. Oskar stands by Ilse for a long time and says nothing, then goes outside.
+Bram nods at you. You may speak at one bedside.
+> Kneel by Ilse.
+Ilse's eyes move under the lids, left and right, the way eyes move searching a crowd.
+> Comfort: "A rescue ship is coming. Rest."
+Bram kneels by Tomas last, as he does every evening, and pats his hand. "We're all well here, old friend. The bread's good. Rest easy." Delphine closes her eyes.
+The choir sings one more verse, badly. People drift out toward their beds.
+> Go.
+
+== Day 11 · 9:00 p.m. · Last arrangements ==
+The fire is down to coals. One more hour before the night.
+You have no tea. Without it you won't sleep, and without sleep you can't enter the dream.
+GRIT (d20): One more thing. Then the night.
+FLIGHT (d12): Delphine's tin sits in her apron, and her apron hangs on a nail when she turns the sleepers.
+> Go to Rafa's lean-to.
+
+== Day 11 · 9:00 p.m. · Rafa's lean-to ==
+Rafa Moss kept the harbor's boarding list at the foot of the gangway. She still keeps it, in an oilskin, and tonight she's drying it by her fire one page at a time, pegged to a string like washing.
+Wildflowers lie pressed between the blank pages at the back. Page 3 stays folded in her lap.
+"Your uncle was on page 3," she says without looking up. "Ask me what happened, or don't. I'll sit up and call you tonight either way, if you leave that page alone."
+BRAINS (d8): Page 3 is folded once. Through the fold you can see the ink bleeding through.
+FLIGHT (d12): Take her deal. Some pages should stay folded.
+CHARM (d4, quiet): Rafa admires you. She keeps calling you "the pilot" like it's a title.
+[CHECK Learn what page 3 says | Charm d4 rolled 2 vs Standard 6 & 8 | spent: burned momentum 3 | score 3 = MISS | Adversity Token +1]
+You ask one question too many about the gangway. Rafa's face closes like a door. "It's late, pilot."
+Rafa folds the page away. "My offer stands. Leave it alone tonight and I'll sit up for you till dawn."
+> "Deal. I'll leave it alone."
+"Good," Rafa says. "I'll be at the shed at ten."
+
+== Day 11 · 10:00 p.m. · The night ==
+The camp goes to its bedrolls. In the net shed, three people breathe slowly under the nets.
+You have no tea. Tonight you can watch, and that's all.
+June is already in the shed, lying down by her father's feet with her eyes open, waiting for you.
+GRIT (d20): You could sit up all night. You've done it ten nights running.
+BRAWN (d10): Your body wants sleep more than it has ever wanted anything.
+CHARM (d4, quiet): Every person in that dream is waiting for someone to come.
+> Keep watch in the shed. Turn the sleepers, and call June at first light.
+
+== Night 11 · The net shed · Keeping watch ==
+You sit up in the net shed with a lamp turned low. Every two hours you turn the sleepers: Tomas, Ilse, Grace, and June curled against her father's back with her eyes moving under the lids.
+Nothing happens. At two the tide turns and the shed creaks. Counting breaths becomes a kind of rest.
+GRIT (d20): This, you can do. Sitting up is what you're good at.
+> Count breaths until dawn.
+
+== Day 12 · First light · The net shed ==
+The sun clears the water. You kneel by June and say her name, the way Pim showed you. "June."
+She opens her eyes, furious and relieved. "He made the bread with the seeds on," she whispers. "Grandad told the duck joke four times."
+> Go out to the fire.
+
+== Day 12 · Morning · The fire ==
+> Sit down by the fire.
+You never entered the dream. You turned the sleepers every two hours, and you said June's name at first light, and she woke.
+And you said the thing you carry, to someone awake, at three in the morning. You feel lighter. The dream will feel it too.
+Tea left in Delphine's tin: 6. Tonight the choice comes round again.
+[ENDING: Turning Hours]

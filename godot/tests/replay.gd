@@ -11,7 +11,10 @@ extends SceneTree
 
 const Rules := preload("res://scripts/story/night_eleven_rules.gd")
 const Rng := preload("res://scripts/story/mulberry32.gd")
-const BASELINE := "res://tests/baseline/night_eleven_v0.1_runs.csv"
+## v0.1 is the browser build itself. v0.2 is v0.1 with the text-only story fixes of 2026-12-11 (tea hint at
+## 7 p.m., ending line, Ilse reactions); it was written with --write and checked to differ from v0.1 only
+## in the transcript hash of runs that show the changed lines.
+const BASELINE := "res://tests/baseline/night_eleven_v0.2_runs.csv"
 const REPORT := "res://tests/reports/replay_report.md"
 
 const POLICIES := ["random", "honest", "hider"]
@@ -23,11 +26,11 @@ const SETTINGS := [
 const RUNS_PER_CELL := 3000
 
 var rules
+var args := {}
 
 
 func _init() -> void:
 	rules = Rules.new()
-	var args := {}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
@@ -171,6 +174,7 @@ func compare(limit: int) -> int:
 		var f := line.split(",")
 		base[int(f[0])] = f
 	var total := mini(limit, base.size())
+	var rows := []
 	var ok := 0
 	var mismatches := []
 	var err_runs := 0
@@ -194,6 +198,7 @@ func compare(limit: int) -> int:
 		endings[cell][r.st.ending] = endings[cell].get(r.st.ending, 0) + 1
 		var sha: String = "\n".join(PackedStringArray(r.st.transcript)).sha256_text()
 		var got := [str(i), r.policy, str(r.setting), str(r.st.ending), str(r.steps), str(r.spends), summary(r.st), sha]
+		rows.append(",".join(PackedStringArray(got)))
 		var want: PackedStringArray = base[i]
 		var diff := []
 		var names := ["run", "policy", "setting", "ending", "steps", "spends", "summary", "sha256"]
@@ -204,6 +209,16 @@ func compare(limit: int) -> int:
 			ok += 1
 		elif mismatches.size() < 25:
 			mismatches.append("run %d (%s): %s differ; browser `%s` vs Godot `%s`" % [i, cell, ", ".join(PackedStringArray(diff)), ",".join(want.slice(3, 7)), ",".join(PackedStringArray(got.slice(3, 7)))])
+	if args.has("write"):
+		# A new baseline from this engine, same format (header lines kept from the current one).
+		var head := []
+		for line in FileAccess.get_file_as_string(BASELINE).split("\n"):
+			if line.begins_with("#") or line.begins_with("run,"):
+				head.append(line)
+		var fw := FileAccess.open(args.write, FileAccess.WRITE)
+		fw.store_string("\n".join(PackedStringArray(head + rows)) + "\n")
+		fw.close()
+		print("wrote ", args.write)
 	var secs := (Time.get_ticks_msec() - t0) / 1000.0
 	var out := []
 	out.append("# Night Eleven replay: Godot vs browser baseline")

@@ -180,7 +180,8 @@
     },
     "seven": {
       "scene": "Day 11 · 7:00 p.m. · Where do you go?",
-      "text": ["Four hours until the night. Each hour, you can be in one place. Bram's bedside evening starts at eight in the net shed."],
+      "text": ["Four hours until the night. Each hour, you can be in one place. Bram's bedside evening starts at eight in the net shed.",
+        {"if": "not hasTea", "t": "The sleeping tea is in a tin in Delphine's apron. Without a dose tonight you won't sleep, and you won't reach the dream."}],
       "voices": [
         {"stat": "Brawn", "min": 10, "t": "The engine needs hands. So do the sleepers."},
         {"stat": "Brains", "min": 10, "t": "Rafa has the list. The list has the gangway on it."},
@@ -444,8 +445,8 @@
           {"t": "Comfort: \"We're all right here. Rest.\"", "fx": [["flag", "comfortTomas"]], "next": "bedsideEnd"}
         ]},
         {"if": "flag('bedsideAt') == 'Ilse'", "choices": [
-          {"t": "The truth: \"Oskar got the engine running. Teddy asks for you every night.\"", "fx": [["flag", "truthIlse"]], "next": "bedsideEnd"},
-          {"t": "Comfort: \"A rescue ship is coming. Rest.\"", "fx": [["flag", "rescueShip"]], "next": "bedsideEnd"}
+          {"t": "The truth: \"Oskar got the engine running. Teddy asks for you every night.\"", "fx": [["flag", "truthIlse"]], "reply": ["At Teddy's name Ilse's eyes stop searching. Her lips part, as if she's about to answer him."], "next": "bedsideEnd"},
+          {"t": "Comfort: \"A rescue ship is coming. Rest.\"", "fx": [["flag", "rescueShip"]], "reply": ["Ilse's breathing slows. Her eyes keep moving under the lids, searching the crowd for the ship."], "next": "bedsideEnd"}
         ]},
         {"choices": [
           {"t": "A question: \"Grace. Did Matti choose to stay?\"", "fx": [["flag", "askedGrace"]], "next": "bedsideEnd"},
@@ -1037,7 +1038,7 @@
       "name": "Turning Hours",
       "text": [
         "You never entered the dream. You turned the sleepers every two hours, and you said June's name at first light, and she woke.",
-        {"if": "told('castoff')", "t": "And you said the thing you carry, to someone awake, at three in the morning. You feel lighter. The dream will feel it too.", "else": {"if": "has('toldSleepers')", "t": "You told the sleepers. Somewhere a loudspeaker carried it across a quay. That made the dream louder and left you just as heavy.", "else": "The thing you carry is still yours. You carried it through a whole night, and that is all keeping watch can do."}},
+        {"if": "told('castoff')", "t": "And you said the thing you carry out loud, to someone awake. You feel lighter. The dream will feel it too.", "else": {"if": "has('toldSleepers')", "t": "You told the sleepers. Somewhere a loudspeaker carried it across a quay. That made the dream louder and left you just as heavy.", "else": "The thing you carry is still yours. You carried it through a whole night, and that is all keeping watch can do."}},
         "Tea left in Delphine's tin: {{tea}}. Tonight the choice comes round again."
       ],
       "growth": {"if": "told('castoff')", "t": "You outgrew Cast Off Early."}
