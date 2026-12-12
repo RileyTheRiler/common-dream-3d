@@ -3,7 +3,7 @@ const Shore := preload("res://scripts/locations/shore.gd")
 var preview: Node3D
 var current := 0
 
-func show_room(index: int):
+func show_room(index: int, encounter := "", has_tea := false):
 	if preview:
 		root.remove_child(preview)
 		preview.queue_free()
@@ -11,6 +11,8 @@ func show_room(index: int):
 	preview = Shore.new()
 	preview.location = Shore.INTERIORS[current]
 	preview.caller = "Oskar"
+	preview.encounter = encounter
+	preview.has_tea = has_tea
 	root.add_child(preview)
 	root.title = Shore.PLACE[preview.location] + "   |   Tab: next room    Space: approach    R: restart"
 
@@ -19,7 +21,9 @@ func _input(event):
 	if preview and event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_TAB: show_room(current+1)
-			KEY_R: show_room(current)
+			KEY_R: show_room(current,preview.encounter,preview.has_tea)
+			KEY_T: show_room(0,"teaSteal")
+			KEY_Y: show_room(0,"teaAsk",true)
 			KEY_SPACE: preview.approach_target()
 			KEY_E: preview.start_conversation()
 			KEY_1, KEY_2, KEY_3:
@@ -33,6 +37,19 @@ func _initialize():
 func run():
 	if "--preview" in OS.get_cmdline_user_args():
 		show_room(0)
+		return
+	if "--tea" in OS.get_cmdline_user_args():
+		for entry in ["given","refused","steal"]:
+			show_room(0,"teaSteal" if entry == "steal" else "teaAsk",entry == "given")
+			preview.approach_target()
+			await create_timer(4.2).timeout
+			assert(preview.in_dialogue)
+			assert((preview.tea_lid.position.x > 0.3) == (entry == "given"))
+			await RenderingServer.frame_post_draw
+			var path := "res://../tools/chars/.build/shore_%s.png" % entry
+			root.get_texture().get_image().save_png(ProjectSettings.globalize_path(path).simplify_path())
+			print("PASS tea ",entry)
+		quit()
 		return
 	if "--beds" in OS.get_cmdline_user_args():
 		for sleeper in ["Tomas","Ilse","Grace"]:

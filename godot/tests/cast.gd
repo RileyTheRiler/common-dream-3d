@@ -30,6 +30,8 @@ func run() -> void:
 			clips.append("conduct")
 		for clip in clips:
 			assert(player.has_animation(clip))
+			for prop in actor.find_children("*","BoneAttachment3D",true,false):
+				prop.visible = clip == "conduct"
 			player.play(clip)
 			player.seek(0.46,true)
 			player.pause()

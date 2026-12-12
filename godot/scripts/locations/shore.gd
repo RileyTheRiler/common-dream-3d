@@ -3,6 +3,9 @@ const Boat := preload("res://scripts/locations/linnet.gd")
 const ISA := preload("res://assets/characters/isa/isa_mixamo_v2.glb")
 signal conversation_requested
 var caller := ""
+var encounter := ""
+var has_tea := false
+var tea_lid: Node3D
 var location := "dream"
 var in_dialogue := false
 var path: PackedVector3Array
@@ -234,7 +237,7 @@ func _islander(person: Node3D, role: String, seated: bool) -> void:
 func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	var person := group(self,pos)
 	person.rotation.y = atan2(-0.4-pos.x, -pos.z) if seated else random.randf_range(-PI,PI)
-	if role == "Delphine":
+	if role in ["Delphine","Bram","Rafa","Oskar"] and ResourceLoader.exists("res://assets/characters/%s/%s_rigged_v1.glb" % [role.to_lower(),role.to_lower()]):
 		_islander(person,role,seated)
 		return person
 	var palette: Array = CAST.get(role,[
@@ -356,13 +359,7 @@ func _beach() -> void:
 	box(chest,Vector3(0,0.29,0),Vector3(0.81,0.58,0.62),WOOD)
 	box(chest,Vector3(0,0.58,0),Vector3(0.88,0.06,0.68),BRASS)
 	obstacles.append(Rect2(-2.56,1.36,1.4,1.18))
-	var tin := post(chest,Vector3(-0.14,0.8,0),0.15,0.38,TEAL)
-	var paint := StandardMaterial3D.new()
-	paint.albedo_texture = preload("res://assets/concept/props_tea_tin_v1.png")
-	paint.uv1_scale = Vector3(0.26,0.49,1)
-	paint.uv1_offset = Vector3(0.13,0.39,0)
-	tin.material_override = paint
-	post(chest,Vector3(-0.14,1,0),0.16,0.04,BRASS)
+	_tea_tin(chest,Vector3(-0.14,0.8,0),1.0)
 	post(chest,Vector3(0.22,0.7,0),0.086,0.18,LINEN)
 	post(chest,Vector3(0.22,0.793,0),0.077,0.009,DARK)
 	if location == "fire":
@@ -407,6 +404,14 @@ func start_conversation() -> void:
 	if location in INTERIORS:
 		cam.position = Vector3(-1.9,3.25,5.35)
 		cam.look_at(Vector3(-0.24,0.82,-1.25))
+	if encounter in ["teaAsk","teaSteal"]:
+		cam.position = Vector3(-0.46,2.24,2.65)
+		cam.look_at(Vector3(-2.03,0.76,-0.94))
+		if encounter == "teaAsk" and has_tea:
+			var lift := tea_lid.create_tween().set_trans(Tween.TRANS_SINE)
+			lift.tween_property(tea_lid,"position:y",0.52,0.32)
+			lift.tween_property(tea_lid,"position:x",0.36,0.26)
+			lift.tween_property(tea_lid,"position:y",-0.17,0.3)
 	caption.hide()
 	marker.hide()
 	player.play("idle",0.18)
@@ -454,7 +459,7 @@ func _physics_process(delta: float) -> void:
 			boat.position.z = move_toward(boat.position.z,13.0,delta*1.05)
 			boat.position.x += delta*0.42
 	if firelight:
-		var intensity := 0.32 if morning else 1.0
+		var intensity := 0.32 if morning or encounter == "nine" else 1.0
 		firelight.light_energy = intensity*(4.7+0.4*sin(elapsed*9)+0.28*sin(elapsed*14))
 		for i in flames.size():
 			var f: Node3D = flames[i]
@@ -565,6 +570,9 @@ func _shelter() -> void:
 		return
 	for i in 3:
 		_sleeper(Vector3(-1.8+i*1.8,0,-1.8),i)
+	if encounter == "teaSteal":
+		_apron()
+		return
 	if location == "hand":
 		_extra(Vector3(-1.15,0,-0.84),true,caller).rotation.y = 0.38
 	elif location in ["watch","watchDawn","side"]:
@@ -573,8 +581,8 @@ func _shelter() -> void:
 	else:
 		_extra(Vector3(-2.83,0,-1.28),location=="eight","Delphine").rotation.y = 1.1
 		post(self,Vector3(-2.22,0.24,-0.86),0.21,0.48,WOOD)
-		post(self,Vector3(-2.22,0.61,-0.86),0.11,0.26,TEAL)
-		post(self,Vector3(-2.22,0.75,-0.86),0.12,0.04,BRASS)
+		post(self,Vector3(-2.105,0.463,-0.86),0.29,0.036,WOOD)
+		_tea_tin(self,Vector3(-2.22,0.614,-0.86),0.7)
 		if location=="eight":
 			_extra(Vector3(2.9,0,-0.94),false,"Bram").rotation.y = -1.1
 			for i in 4:
@@ -597,3 +605,44 @@ func _sleeper(at: Vector3, index: int) -> void:
 	var breath := quilt.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	breath.tween_property(quilt,"scale:y",1.09,1.75+index*0.15)
 	breath.tween_property(quilt,"scale:y",1.0,2.1)
+
+
+func _tea_tin(parent: Node3D, at: Vector3, size: float) -> void:
+	var container := group(parent,at)
+	container.scale = Vector3.ONE*size
+	var tin := post(container,Vector3.ZERO,0.15,0.38,TEAL)
+	var paint := StandardMaterial3D.new()
+	paint.albedo_texture = preload("res://assets/concept/props_tea_tin_v1.png")
+	paint.uv1_scale = Vector3(0.26,0.49,1)
+	paint.uv1_offset = Vector3(0.13,0.39,0)
+	tin.material_override = paint
+	post(container,Vector3.UP*0.182,0.154,0.024,BRASS)
+	post(container,Vector3.UP*0.196,0.132,0.008,DARK)
+	for i in 17:
+		var leaf := box(container,Vector3(sin(i*4.1)*0.08,0.205,cos(i*1.86)*0.08),Vector3(0.038,0.012,0.014),WOOD.lightened(0.14))
+		leaf.rotation.y = i*2.4
+	tea_lid = post(container,Vector3.UP*0.212,0.16,0.04,BRASS)
+
+
+func _apron() -> void:
+	destination.x = -2.36
+	var hook := group(self,Vector3(-2.69,0,-0.78))
+	box(hook,Vector3(0,0.86,0),Vector3(0.11,1.72,0.12),WOOD)
+	rod(hook,Vector3(0,1.49,0),Vector3(0,1.53,0.23),0.022,DARK)
+	for side in [-1,1]:
+		rod(hook,Vector3(side*0.21,1.14,0.16),Vector3(0,1.54,0.16),0.021,LINEN)
+	for i in 11:
+		var fold := box(hook,Vector3((i-5)*0.047,0.82,0.16+sin(i*1.75)*0.014),Vector3(0.061,0.68,0.044),LINEN.darkened(0.045*(i%3)))
+		fold.rotation.z = (i-5)*0.016
+	_tea_tin(hook,Vector3(0,0.9,0.27),0.6)
+	box(hook,Vector3(0,0.77,0.37),Vector3(0.27,0.29,0.032),LINEN.darkened(0.14))
+	light(hook,Vector3(0,1.34,0.6),GOLD,0.52,1.6)
+	var delphine := _extra(Vector3(-0.72,0,-1.76),false,"Delphine")
+	delphine.rotation.y = 1.72
+	delphine.position.y = -0.46
+	delphine.get_child(0).rotation.x = 0.14
+	delphine.set_meta("kneeling",true)
+	var pose := preload("res://scripts/locations/bedside_pose.gd").new()
+	pose.weight = 1.0
+	delphine.find_children("*","Skeleton3D",true,false)[0].add_child(pose)
+	delphine.find_child("AnimationPlayer",true,false).play("idle")

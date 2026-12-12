@@ -442,6 +442,8 @@ func _sync_location() -> void:
 	else:
 		location_scene = Shore.new()
 		location_scene.location = next
+		location_scene.encounter = st.node
+		location_scene.has_tea = st.hasTea
 		if st.caller != null:
 			location_scene.caller = str(st.caller)
 		location_scene.leaving = st.node == "boarding"
@@ -449,7 +451,7 @@ func _sync_location() -> void:
 	viewport.add_child(location_scene)
 	bg.hide()
 	play_box.hide()
-	approach = _button(WALKS[next], location_scene.approach_target)
+	approach = _button("Go to the apron" if st.node == "teaSteal" else WALKS[next], location_scene.approach_target)
 	approach.custom_minimum_size.x = 228
 	approach.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(approach)
