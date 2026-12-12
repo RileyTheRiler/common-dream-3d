@@ -37,7 +37,7 @@ func run() -> void:
 			player.pause()
 			stool.visible = clip == "sit"
 			actor.rotation.y = 0.92 if clip in ["sit","walk"] else 0.0
-			actor.get_child(0).position.y = -0.38 if clip == "sit" else 0.0
+			actor.get_child(0).position.y = Shore.seat_offset(role) if clip == "sit" else 0.0
 			await process_frame
 			await RenderingServer.frame_post_draw
 			var output: String = "res://../tools/chars/.build/shore_"+role+"_"+clip+".png"

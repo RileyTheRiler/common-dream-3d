@@ -24,6 +24,9 @@ bpy.ops.import_scene.gltf(filepath=src)
 ob = [o for o in bpy.context.scene.objects if o.type == "MESH"][0]
 V = np.array([ob.matrix_world @ v.co for v in ob.data.vertices])
 H = V[:, 2].max()
+child = "--child" in argv
+coat = "--long-coat" in argv
+shoulder_z = (0.775 if child else 0.815) * H
 
 
 def slab(z, side=0, half=0.012, xmin=None, xmax=None):
@@ -67,8 +70,8 @@ for side, tag in ((1, "Left"), (-1, "Right")):
                        Foot=Vector((ankle.x, ankle.y, 0.055 * H)), Toes=toe)
 
     # Arm: fit a line to vertices clearly outside the torso on this side, above the hips.
-    arm = V[(side * V[:, 0] > 0.24) & (V[:, 2] > 0.45 * H)]
-    shoulder = Vector((side * 0.17, upper_chest.y, 0.815 * H))
+    arm = V[(side * V[:, 0] > (0.175 * H if child else 0.24)) & (V[:, 2] > (0.395 if child else 0.45) * H)]
+    shoulder = Vector((side * (0.104 * H if child else 0.17), upper_chest.y, shoulder_z))
     tip = Vector(arm[np.argmax(side * arm[:, 0] - arm[:, 2])])  # outermost-lowest point = fingertip
     d = (tip - shoulder)
     L = d.length
@@ -77,7 +80,7 @@ for side, tag in ((1, "Left"), (-1, "Right")):
         p = shoulder + d * (L * t)
         near = V[np.linalg.norm(V - np.array(p), axis=1) < 0.05]
         return Vector(near.mean(0)) if len(near) else p
-    joints[tag].update(Shoulder=Vector((side * 0.05, upper_chest.y, 0.815 * H)), UpperArm=shoulder,
+    joints[tag].update(Shoulder=Vector((side * 0.05, upper_chest.y, shoulder_z)), UpperArm=shoulder,
                        LowerArm=on_arm(0.44), Hand=on_arm(0.80), HandTip=tip)
 
 arm_data = bpy.data.armatures.new("IsaRig")
@@ -144,7 +147,57 @@ for i, n in enumerate(names):
     allow[below_knee, i] = (side * V[below_knee, 0] >= 0) & n.endswith(("LowerLeg", "Foot"))
     if n in ("Neck", "Head"):
         allow[:, i] &= V[:, 2] > 0.80 * H
+if child:
+    # Below the armpits each hand and sleeve is a separate connected region.
+    # Trace inward from both fingertips without crossing the shoulder bridge.
+    z = V[:, 2] / H
+    _, index = np.unique(np.round(V, 5), axis=0, return_inverse=True)
+    index = index.reshape(-1)
+    edges = index[np.array([list(edge.vertices) for edge in ob.data.edges])]
+    a, b = np.unique(np.vstack((edges, edges[:, ::-1])), axis=0).T
+    links = [[] for _ in range(index.max() + 1)]
+    for u, v in zip(a, b):
+        links[u].append(v)
+    free = np.zeros(len(links), dtype=bool)
+    free[index[z < (0.57 if coat else 0.55)]] = True
+    sleeves = np.zeros_like(free)
+    pending = [index[np.argmax(side * V[:, 0] - V[:, 2] * 0.05)] for side in (-1, 1)]
+    while pending:
+        u = pending.pop()
+        if free[u] and not sleeves[u]:
+            sleeves[u] = True
+            pending.extend(links[u])
+    outside = sleeves[index]
+    assert outside.any() and z[outside].min() > 0.30, "check the gap below the armpits"
+    for i, n in enumerate(names):
+        if n.endswith(("Arm", "Hand")):
+            allow[outside, i] = (V[outside, 0] > 0) == n.startswith("Left")
+            allow[(~outside) & (z < (0.57 if coat else 0.55)), i] = False
+        else:
+            allow[outside, i] = False
 w = np.where(allow, 1.0 / (dist + 0.01) ** 5, 0.0)
+if coat:
+    # Blend the two thighs across the hem. In a sit both legs lift the cloth,
+    # while opposite strides share the middle of the panel.
+    panel = (z > 0.335) & (z < 0.54) & ~outside
+    lift = np.clip((0.515 - z[panel]) / 0.095, 0, 1)
+    left = np.clip(0.5 + V[panel, 0] / (0.16 * H), 0.0, 1.0)
+    w[panel] = 0
+    w[panel, names.index("LeftUpperLeg")] = lift * left
+    w[panel, names.index("RightUpperLeg")] = lift * (1 - left)
+    w[panel, names.index("Hips")] = 1 - lift
+if child:
+    # Smooth the cuff and hip transitions across connected faces. Weld duplicate
+    # UV seam positions for weighting only, leaving the painted mesh intact.
+    weights = np.zeros((index.max() + 1, w.shape[1]))
+    np.add.at(weights, index, w / w.sum(1, keepdims=True))
+    weights /= np.bincount(index)[:, None]
+    degree = np.bincount(a, minlength=len(weights))[:, None]
+    for _ in range(10):
+        neighbors = np.zeros_like(weights)
+        np.add.at(neighbors, a, weights[b])
+        weights = (weights * 4 + neighbors) / (degree + 4)
+    w = weights[index]
 top = np.argsort(-w, axis=1)[:, :3]
 mask = np.zeros_like(w, dtype=bool)
 np.put_along_axis(mask, top, True, axis=1)
@@ -208,6 +261,8 @@ S = lambda t, k=1, ph=0: math.sin(2 * math.pi * (k * t + ph))
 
 
 def arms_down(amount=1.0):
+    if coat:
+        amount *= 0.62
     # Lower the A-pose arms toward the sides (relaxed pose for the clips).
     rot("LeftUpperArm", Y, 15 * amount)
     rot("RightUpperArm", Y, -15 * amount)

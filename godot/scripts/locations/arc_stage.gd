@@ -179,9 +179,7 @@ func _cliffs() -> void:
 	_scatter(1.25)
 	for i in 26:
 		round_piece(self,Vector3(random.randf_range(2.4,6),0,random.randf_range(-7,9)),Vector3(3,random.randf_range(1,4),3),TEAL.darkened(0.38))
-	var femi := _extra(Vector3(0.32,0,-3.1),false,"Bass")
-	femi.rotation.y = -0.52
-	femi.scale = Vector3(0.79,1.0,0.79)
+	_extra(Vector3(0.32,0,-3.1),false,"Femi").rotation.y = -0.52
 
 
 func _scatter(width: float) -> void:
@@ -201,6 +199,11 @@ func _vote() -> void:
 	for i in people.size():
 		var p := Vector3((i-2)*1.25,0,-3.75+abs(i-2)*0.68)
 		_extra(p,false,people[i]).rotation.y = atan2(-p.x,-1.4-p.z)
+	_extra(Vector3(3.5,0,-1.65),false,"Femi").rotation.y = -1.4
+	for i in OKONJO_CHILDREN.size():
+		var child := _extra(Vector3(2.65+i*0.57,0,-0.96),false,OKONJO_CHILDREN[i])
+		child.rotation.y = -1.95
+		child.find_child("AnimationPlayer",true,false).play("idle")
 	post(self,Vector3(0,0.25,-2.86),0.36,0.5,WOOD,0.29)
 	post(self,Vector3(0,0.515,-2.86),0.29,0.03,BRASS)
 	box(self,Vector3(0,0.55,-2.86),Vector3(0.28,0.04,0.06),GOLD,1.4)

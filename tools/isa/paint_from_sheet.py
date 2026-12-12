@@ -111,6 +111,12 @@ w = np.stack([np.clip(-n[:, 1], 0, None) ** P, np.clip(n[:, 1], 0, None) ** P,
 # projection would sample trousers. Past the shoulders, hand the side weight to front/back instead.
 ax = np.abs(co[vidx][:, 0])
 keep = np.clip(1.0 - (ax - ARM_X0) / (ARM_X1 - ARM_X0), 0.0, 1.0)
+# A lowered sleeve can obscure the entire side seam in a turnaround.
+# Keep the profile for the head, collar and shoes, but use front/back
+# cloth below the shoulder so a hand or elbow patch cannot land on the ribs.
+if "--occluded-torso" in argv:
+    height = (pz - mn[2]) / H0
+    keep *= np.clip(np.maximum((height - 0.76) / 0.06, (0.46 - height) / 0.07), 0.0, 1.0)
 lost = (w[:, 2] + w[:, 3]) * (1.0 - keep)
 w[:, 2] *= keep
 w[:, 3] *= keep

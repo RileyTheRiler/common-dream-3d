@@ -48,4 +48,4 @@ foreach ($route in 'scout', 'crossing', 'broken_vote') {
 
 The fixture enters a Night Eleven ending directly, checks all six menus, then presses the UI buttons through the vote and back to setup. The broken vote fixture sets Spirit to one just before the last watch cost. The separate 4,096-run rules test builds actual prior states. These are automated checks, with no human playtest log. The scout run saves stage and UI captures to review/arc.
 
-New sets cover the school hall, cliff path, dream beach and vote. The radio, bedside, supper and watch adapt island sets. Femi and the Okonjo children use temporary islander rigs. The ending descriptions play over the vote location.
+New sets cover the school hall, cliff path, dream beach and vote. The radio, bedside, supper and watch adapt island sets. Femi and the Okonjo children use individual rigs. See `docs/islander_builds.md` for the family checks. The ending descriptions play over the vote location.

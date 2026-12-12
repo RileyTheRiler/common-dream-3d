@@ -10,7 +10,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 
 ## Open from earlier phases
 - [ ] Riley · todo · Play Night Eleven to an ending in Godot, two or three times (only Riley's own play counts as playtest evidence; earlier click-throughs were smoke tests)
-- [ ] Builder · todo · Replace temporary Femi and child rigs using the Lamplight v1 turnarounds in the shared art folder
+- [x] Builder · done · Replace Femi and both child rigs from the Lamplight turnarounds. Four scene checks and all twelve character clip checks passed (review/okonjo).
 
 ## Setup (Riley, optional)
 - [ ] Riley · todo · Separate Windows account for the agents

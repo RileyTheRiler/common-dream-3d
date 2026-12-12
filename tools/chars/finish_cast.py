@@ -5,7 +5,8 @@ import subprocess
 import sys
 from PIL import Image
 
-HEIGHT = {"delphine": 1.67, "bram": 1.76, "rafa": 1.64, "oskar": 1.8, "matti": 1.78,
+HEIGHT = {"femi": 1.87, "okonjo_girl": 1.34, "okonjo_boy": 1.17,
+          "delphine": 1.67, "bram": 1.76, "rafa": 1.64, "oskar": 1.8, "matti": 1.78,
           "ilse": 1.66, "grace": 1.70, "pim": 1.25,
           "alto": 1.62, "apprentice": 1.72, "bass": 1.85, "diver": 1.80, "fisher": 1.70, "mender": 1.52}
 
@@ -32,8 +33,12 @@ def finish(name, blender):
     rig = output / f"{name}_rigged_v1.glb"
     stage("cleanup_mesh", mesh, work / f"{name}_raw_mv.glb", mesh, work,
           "14500", str(HEIGHT[name]))
-    stage("paint_from_sheet", paint, mesh, front, side, side, back, paint, work, "1024")
-    stage("autorig", rig, paint, rig, work, "--sit", *(["--conduct"] if name == "bram" else []))
+    stage("paint_from_sheet", paint, mesh, front, side, side, back, paint, work, "1024",
+          *(["--occluded-torso"] if name == "femi" else []))
+    stage("autorig", rig, paint, rig, work, "--sit",
+          *(["--child"] if name.startswith("okonjo_") else []),
+          *(["--long-coat"] if name == "okonjo_girl" else []),
+          *(["--conduct"] if name == "bram" else []))
 
 
 if __name__ == "__main__":

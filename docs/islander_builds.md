@@ -35,3 +35,17 @@ blender -b --factory-startup -P tools/chars/make_variant.py -- godot/assets/char
 ```
 
 Ilse, Grace and Pim have no concept sheets yet. Their bodies are repaints of Rafa, Delphine and Isa and should be replaced once ChatGPT supplies turnarounds.
+
+## Okonjo family
+
+Use the local build commands above with names `femi`, `okonjo_girl`, `okonjo_boy` and **--side-faces left**. The three sheets are in `godot/assets/concept`. Femi is 1.87 m, the girl is 1.34 m and the boy is 1.17 m including his hat. These are art-direction estimates.
+
+`finish_cast.py` selects the child pass automatically. It traces sleeves from both hands below the armpits and smooths weights across UV seams. The long coat blends the two thighs across the hem. If changing the sheet, check that both wrists remain clear of the torso in the A-pose. Femi uses front and back cloth at the side seams to avoid copying an elbow patch onto his ribs.
+
+```powershell
+& $g --path godot --headless --import
+& $g --path godot --windowed --resolution 900x680 --fixed-fps 30 -s res://tests/cast.gd -- Femi OkonjoGirl OkonjoBoy
+& $g --path godot --windowed --resolution 1152x648 --fixed-fps 20 -s res://tests/okonjo_cast.gd
+```
+
+The first windowed check renders four animation poses per character. The second walks Isa through the gangway, net shed, cliff and vote, verifies the actual scene paths and unscaled actors, and saves gameplay captures to `review/okonjo`. Run windowed tests after the local model build releases GPU memory.

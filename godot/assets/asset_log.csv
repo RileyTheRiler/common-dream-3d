@@ -148,3 +148,12 @@ godot/assets/concept/extra_fisher_sheet_v1.png,ChatGPT (Lamplight art pass),four
 godot/assets/characters/fisher/fisher_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.70 m background islander from extra_fisher_sheet_v1 with idle walk talk sit
 godot/assets/concept/extra_mender_sheet_v1.png,ChatGPT (Lamplight art pass),four-view background turnaround,0,2026-12-12,copied from art/lamplight/09_extras/mender.png; SHA-1 matches
 godot/assets/characters/mender/mender_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.52 m background islander from extra_mender_sheet_v1 with idle walk talk sit
+godot/assets/concept/femi_sheet_v1.png,ChatGPT image generation,Lamplight turnaround,0,2026-12-12,Left-facing profile from art/Lamplight_v1 verified by SHA-256
+godot/assets/characters/femi/femi_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.87 m from femi_sheet_v1 with idle walk talk sit
+godot/assets/characters/femi/femi_rigged_v1_femi_paint_albedo.png,Blender 5.3.1 + Godot 4.8,projected sheet albedo,0,2026-12-12,Extracted from godot/assets/characters/femi/femi_rigged_v1.glb
+godot/assets/concept/okonjo_girl_sheet_v1.png,ChatGPT image generation,Lamplight turnaround,0,2026-12-12,Left-facing profile from art/Lamplight_v1 verified by SHA-256
+godot/assets/characters/okonjo_girl/okonjo_girl_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.34 m from okonjo_girl_sheet_v1 with idle walk talk sit
+godot/assets/characters/okonjo_girl/okonjo_girl_rigged_v1_okonjo_girl_paint_albedo.png,Blender 5.3.1 + Godot 4.8,projected sheet albedo,0,2026-12-12,Extracted from godot/assets/characters/okonjo_girl/okonjo_girl_rigged_v1.glb
+godot/assets/concept/okonjo_boy_sheet_v1.png,ChatGPT image generation,Lamplight turnaround,0,2026-12-12,Left-facing profile from art/Lamplight_v1 verified by SHA-256
+godot/assets/characters/okonjo_boy/okonjo_boy_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.17 m from okonjo_boy_sheet_v1 with idle walk talk sit
+godot/assets/characters/okonjo_boy/okonjo_boy_rigged_v1_okonjo_boy_paint_albedo.png,Blender 5.3.1 + Godot 4.8,projected sheet albedo,0,2026-12-12,Extracted from godot/assets/characters/okonjo_boy/okonjo_boy_rigged_v1.glb

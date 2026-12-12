@@ -221,7 +221,11 @@ func _quay() -> void:
 			_extra(Vector3(x,0,z),false)
 
 
+const OKONJO_CHILDREN := ["OkonjoGirl","OkonjoBoy"]
 const CAST := {
+	"Femi":"res://assets/characters/femi/femi_rigged_v1.glb",
+	"OkonjoGirl":"res://assets/characters/okonjo_girl/okonjo_girl_rigged_v1.glb",
+	"OkonjoBoy":"res://assets/characters/okonjo_boy/okonjo_boy_rigged_v1.glb",
 	"Delphine":"res://assets/characters/delphine/delphine_rigged_v1.glb",
 	"Bram":"res://assets/characters/bram/bram_rigged_v1.glb",
 	"Rafa":"res://assets/characters/rafa/rafa_rigged_v1.glb",
@@ -242,6 +246,10 @@ const CROWD := ["alto/alto_rigged_v1","apprentice/apprentice_rigged_v1","bass/ba
 	"diver/diver_rigged_v1","fisher/fisher_rigged_v1","mender/mender_rigged_v1",
 	"crowd/crowd_a_v1","crowd/crowd_b_v1","crowd/crowd_c_v1","crowd/crowd_d_v1"]
 
+static func seat_offset(role: String) -> float:
+	return {"OkonjoGirl": -0.16, "OkonjoBoy": -0.09, "Femi": -0.43}.get(role,-0.38)
+
+
 func _islander(person: Node3D, role: String, seated: bool) -> void:
 	var scene := load(CAST[role]) as PackedScene
 	var model := scene.instantiate() as Node3D
@@ -250,7 +258,7 @@ func _islander(person: Node3D, role: String, seated: bool) -> void:
 	var animation := model.find_child("AnimationPlayer",true,false) as AnimationPlayer
 	var clip := "sit" if seated else "talk"
 	if seated:
-		model.position.y = -0.38
+		model.position.y = seat_offset(role)
 		rod(person,Vector3(-0.38,0.21,0),Vector3(0.38,0.21,0),0.21,WOOD)
 	elif role == "Bram" and location == "eight":
 		clip = "conduct"
@@ -274,7 +282,7 @@ func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	var model := (load("res://assets/characters/%s.glb" % CROWD[random.randi_range(0,CROWD.size()-1)]) as PackedScene).instantiate() as Node3D
 	person.add_child(model)
 	if seated:
-		model.position.y = -0.38
+		model.position.y = seat_offset(role)
 		rod(person,Vector3(-0.38,0.21,0),Vector3(0.38,0.21,0),0.21,WOOD)
 	var animation := model.find_child("AnimationPlayer",true,false) as AnimationPlayer
 	var clip := "sit" if seated else ("talk" if random.randf() < 0.35 else "idle")
@@ -299,14 +307,12 @@ func _gangway_scene() -> void:
 	var grace := _extra(Vector3(-0.05,0,-1.7+z),false,"Grace")
 	grace.rotation.y = PI/2
 	grace.find_child("AnimationPlayer",true,false).play("idle")
-	# Grace's children: temporary small islanders until their concept art arrives.
-	for i in 2:
-		var x := 0.95+i*0.55
-		var child := group(self,Vector3(x,0.01+0.171*(x-0.52),-2.1+z+(i-0.5)*0.24))
+	for i in OKONJO_CHILDREN.size():
+		var x := 0.95+i*0.64
+		var at := Vector3(x,0.01+0.171*(x-0.52),-2.1+z+(i-0.5)*0.24)
+		var child := _extra(at,false,OKONJO_CHILDREN[i])
 		child.rotation.y = PI/2
-		var kid := (load("res://assets/characters/crowd/child_%s_v1.glb" % ["a","b"][i]) as PackedScene).instantiate()
-		child.add_child(kid)
-		kid.find_child("AnimationPlayer",true,false).play("walk",-1,0.45)
+		child.find_child("AnimationPlayer",true,false).play("walk",-1,0.65)
 	area.obstacles.append(Rect2(-1.0,-3.8+z,1.8,1.2))
 	area.obstacles.append(Rect2(-0.45,-2.1+z,0.8,0.8))
 
@@ -649,13 +655,11 @@ func _shelter() -> void:
 	if encounter == "day12_bedside":
 		if june_asleep:
 			_sleeper(Vector3(-2.6,0,-1.8),3)
-		var femi := _extra(Vector3(1.0,0,-1.15),false,"Bass")
-		femi.rotation.y = -0.64
-		femi.scale = Vector3(0.79,1.0,0.79)
-		for i in 2:
-			var child := _extra(Vector3(1.52+i*0.52,0,-0.56),false,["Mender","Apprentice"][i])
-			child.scale = Vector3.ONE*(0.72-i*0.12)
+		_extra(Vector3(0.98,0,-1.15),false,"Femi").rotation.y = -0.64
+		for i in OKONJO_CHILDREN.size():
+			var child := _extra(Vector3(1.55+i*0.58,0,-0.52),false,OKONJO_CHILDREN[i])
 			child.rotation.y = -1.15
+			child.find_child("AnimationPlayer",true,false).play("idle")
 		return
 	if encounter == "teaSteal":
 		_apron()
