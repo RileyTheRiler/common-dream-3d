@@ -48,5 +48,6 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Riley · done · Retain Spirit balance and document waking drift as unreachable (docs/drift_coverage.md).
 - [x] Builder · done · Bakery exploration, Reach Tomas roll, choice and return to dreamPick. Tested windowed with tests/bakery_story.gd. Use -- --preview for an isolated, unlogged visit.
 - [x] Builder · done · Tomas kneading loop and first painted prop pass (oven, lamp, loaves and bench). Verified windowed captures and 27,000 matching replays.
-- [ ] Builder · todo · Build camp, quay and Linnet, integrate remaining characters and tea tin, then verify all approved endings before Gate C.
+- [x] Builder · done · First playable camp, tea tin, inlet, Fishmarket Quay, gangway, Linnet departure and dawn. Windowed UI routes matched all five ending transcripts (docs/location_checks.md). Full replay passed 27,000/27,000.
+- [ ] Builder · todo · Replace crowd and islander stand-ins, animate named encounters, and stage the remaining text-only locations before Gate C.
 - [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.
