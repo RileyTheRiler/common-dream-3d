@@ -1,6 +1,6 @@
 extends SceneTree
 const Shore := preload("res://scripts/locations/shore.gd")
-const ROOMS := ["shed","eight","leanto","watch","watchDawn","side","hand","linnet","pim","fire","quay"]
+const ROOMS := ["shed","eight","leanto","watch","watchDawn","side","hand","linnet","pim","fire","quay","gangway"]
 var preview: Node3D
 var current := 0
 

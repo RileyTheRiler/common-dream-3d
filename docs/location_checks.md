@@ -23,7 +23,7 @@ Append one of these argument pairs to the windowed shore.gd command above.
 | `-- --beds` | Isa reaches the chosen bed and kneels. Captures Tomas, Ilse and Grace. |
 | `-- --tea` | Walk to Delphine for a dose or refusal, or to the apron. Verify the lid moves only for a dose. |
 | `-- --visits` | Capture the engine, Pim, June at dawn, choir, lean-to, caller and fire. |
-| `-- --preview` | Unlogged room viewer. Tab cycles eleven setups, Space approaches and R restarts. T opens the apron scene and Y the offered dose. After approaching the choir, 1, 2 and 3 choose Tomas, Ilse and Grace. Restart between beds. |
+| `-- --preview` | Unlogged room viewer. Tab cycles twelve setups, Space approaches and R restarts. T opens the apron scene and Y the offered dose. After approaching the choir, 1, 2 and 3 choose Tomas, Ilse and Grace. Restart between beds. |
 
 The preview uses Oskar for the caller. Normal play uses the story choice. See [islander builds](islander_builds.md) for the clip checks. All four local rigs have 14,500 triangles. Bram has a fifth conducting animation. Oskar's initial rig stretched his boots during gestures, so the final bind restricts vertices below the knee to the shin and foot. Reviewed the corrected walk, seated and talking poses in Godot.
 
