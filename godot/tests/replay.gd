@@ -10,7 +10,7 @@ extends SceneTree
 ## of its whole transcript equal the browser's. Exit code 0 only if all runs match with no errors.
 
 const Rules := preload("res://scripts/story/night_eleven_rules.gd")
-const Rng := preload("res://scripts/story/mulberry32.gd")
+const Rng := preload("res://addons/gamekit/story/mulberry32.gd")
 ## v0.1 is the browser build itself. v0.2 is v0.1 with the text-only story fixes of 2026-12-11 (tea hint at
 ## 7 p.m., ending line, Ilse reactions); it was written with --write and checked to differ from v0.1 only
 ## in the transcript hash of runs that show the changed lines.

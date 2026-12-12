@@ -1,0 +1,35 @@
+# Foundation: gamekit under Common Dream
+
+Riley's priority (2026-12-12): every system built for Common Dream should also be the start of his
+next game. Godot stays the engine. The reusable layer is a Godot addon, `godot/addons/gamekit/`,
+with Common Dream as its first game on top.
+
+## The split
+
+| Layer | Holds | Lives in |
+| --- | --- | --- |
+| Kit | Story runner core, dialogue box, location staging, pose modifiers, set-piece builders, test harness, character pipeline | `godot/addons/gamekit/`, `tools/` |
+| Game rules | Common Dream's dice, Spirit, bonds, secrets, vow, endings | `godot/scripts/story/` as a rules module the runner loads |
+| Game content | Story JSON, places, cast, palette, art, portraits | `godot/data/`, `godot/scripts/locations/`, `godot/assets/` |
+
+The kit never names a Common Dream character, place or rule. A new game copies the addon and the
+tools, adds its own story file and rules module, and gets dialogue, walking, staging and tests on day one.
+
+## Order of moves
+
+Each move is one commit. It is kept only if the 27,000-run replay and the windowed checks
+(`sh tools/checks/run_checks.sh --replay`) still pass.
+
+1. Already generic: seeded random numbers and the pose modifiers (done 2026-12-12).
+2. Story runner core: node graph, choices, conditions, the expression and template language, effect dispatch. Common Dream's dice, Spirit and bonds become a rules module that registers its effects and functions with the runner.
+3. Dialogue box and portraits: speaker slots, choice buttons, fade between places, mood portraits keyed by node.
+4. Location staging: walk-to-mark pathing, approach and talk camera, kneel and reach staging, crowd extras from a list of models.
+5. Set-piece builders: box, post, rod and light helpers, with the palette passed in by the game.
+6. Test harness: seeded replay against a baseline CSV, UI route coverage, windowed captures.
+7. Character pipeline: sheet to rigged, painted model to sleeper, already in `tools/chars` and `tools/isa`, renamed and documented as kit tools.
+
+## Full 3D arc on the kit
+
+Days 12 to 14 are built as kit users: new places are location scenes on the staging layer, and new
+story nodes go through the same runner and tests. Outline for Riley's review:
+https://claude.ai/artifact/2NuePCihoS2B3YVUU3cY8v

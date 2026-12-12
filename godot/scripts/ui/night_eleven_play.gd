@@ -11,7 +11,7 @@ extends Control
 ## and says AUTO), --shot=PATH saves a screenshot afterwards, --quit quits.
 
 const Rules := preload("res://scripts/story/night_eleven_rules.gd")
-const Rng := preload("res://scripts/story/mulberry32.gd")
+const Rng := preload("res://addons/gamekit/story/mulberry32.gd")
 const PORTRAIT_DIR := "res://assets/portraits/lamplight/"
 ## Lamplight portraits (ChatGPT; style in docs/art_bible_lamplight.md): neutral, plus one emotional
 ## variant on the nodes in PORTRAIT_MOODS. Anyone missing here gets a name card.

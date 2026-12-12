@@ -459,7 +459,7 @@ func _grip(actor: Node3D) -> BoneAttachment3D:
 
 
 func _reach(actor: Node3D) -> Node:
-	var arm := preload("res://scripts/locations/reach.gd").new()
+	var arm := preload("res://addons/gamekit/staging/reach.gd").new()
 	actor.find_children("*","Skeleton3D",true,false)[0].add_child(arm)
 	return arm
 
@@ -510,7 +510,7 @@ func kneel_by(sleeper: String) -> void:
 	# Kneel at the sleeper's side, level with the chest; June's right side is Tomas's bed.
 	var side := -1.0 if sleeper == "June" else 1.0
 	var spot := Vector3(bed.position.x+side*0.64,0,bed.position.z-0.36)
-	var pose := preload("res://scripts/locations/bedside_pose.gd").new()
+	var pose := preload("res://addons/gamekit/staging/kneel_pose.gd").new()
 	isa.set_meta("kneeling",true)
 	isa.find_children("*","Skeleton3D",true,false)[0].add_child(pose)
 	var touch := _reach(isa)
@@ -773,7 +773,7 @@ func _apron() -> void:
 	delphine.position.y = -0.46
 	delphine.get_child(0).rotation.x = 0.14
 	delphine.set_meta("kneeling",true)
-	var pose := preload("res://scripts/locations/bedside_pose.gd").new()
+	var pose := preload("res://addons/gamekit/staging/kneel_pose.gd").new()
 	pose.weight = 1.0
 	delphine.find_children("*","Skeleton3D",true,false)[0].add_child(pose)
 	delphine.find_child("AnimationPlayer",true,false).play("idle")
@@ -784,7 +784,7 @@ func _engine_visit() -> void:
 	mechanic.global_transform = boat.global_transform * Transform3D(Basis(Vector3.UP,1.94),Vector3(-0.74,1.04,-2.51))
 	isa.global_transform = boat.global_transform * Transform3D(Basis(Vector3.UP,-0.49),Vector3(0.36,1.04,-3.56))
 	var sk := isa.find_children("*","Skeleton3D",true,false)[0] as Skeleton3D
-	var hold := preload("res://scripts/locations/hold_torch.gd").new()
+	var hold := preload("res://addons/gamekit/staging/hold_prop.gd").new()
 	hold.target = boat.engine
 	sk.add_child(hold)
 	var grip := BoneAttachment3D.new()

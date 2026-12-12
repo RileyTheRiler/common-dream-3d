@@ -1,5 +1,6 @@
 extends SkeletonModifier3D
-## Fold Isa's legs under the existing idle while preserving breathing.
+## Fold a character's legs into a kneel on top of the idle clip, keeping its breathing.
+## Raise `weight` from 0 to 1 to kneel. Expects Mixamo-style bone names.
 var chains := []
 var weight := 0.0
 

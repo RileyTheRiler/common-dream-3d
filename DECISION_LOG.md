@@ -11,3 +11,6 @@ Only Riley's decisions go here. Agents record what Riley decided, with the date.
 - 2026-12-12: Gate B look test: Riley played the bakery scene and picked look A, Lamplight (amber lamp and oven against deep teal night, with the dream shader), as the best of A, B and C.
 - 2026-12-11: Riley assigned the builder role and Mixamo session to Codex.
 - 2026-12-11: Riley chose to retain existing Spirit balance after reviewing the unreachable waking Fourth Sleeper variant. Keep drift documented and test the dream route for this ending.
+- 2026-12-12: Riley approved Gate C after watching tour v2.
+- 2026-12-12: Riley chose full 3D for every scene of the full arc (days 12 to the sailing vote), not hybrid or text.
+- 2026-12-12: Riley made a reusable foundation a priority: build on Godot so his other games start from shared systems instead of from scratch. Common Dream content stays separate from that layer.

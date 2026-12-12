@@ -1,5 +1,6 @@
 extends SkeletonModifier3D
-## Point the light at the exposed engine while the idle clip shifts Isa's weight.
+## Aim the right arm and hand at a target node (a torch, a lamp) while the idle clip plays underneath.
+## Set `target` before adding it under a Skeleton3D. Expects Mixamo-style bone names.
 var target: Node3D
 var chain: Array[int] = []
 

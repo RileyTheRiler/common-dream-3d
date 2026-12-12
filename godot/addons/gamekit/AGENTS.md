@@ -1,0 +1,29 @@
+# gamekit: instructions for an AI starting a new game
+
+You are building one of Riley's games on gamekit, a reusable layer for Godot 4.8 (GDScript).
+Read this file first, then README.md for the module list. Common Dream 3D is the reference game
+built on the kit: https://github.com/RileyTheRiler/common-dream-3d (local copy:
+C:\Users\riley\Documents\common-dream-3d).
+
+## Start a new game
+1. Make a Godot 4.8 project. Copy this whole folder to `<project>/addons/gamekit/`. Do not edit
+   the copy in place for one game; improve the kit in Common Dream's repo and copy it again.
+2. Put game content outside `addons/`: story data in `data/`, scripts in `scripts/`, art in `assets/`.
+3. Use the kit's modules (README.md) instead of writing new versions of them.
+4. Check every step the way Common Dream does: seeded replays for story logic, windowed captures
+   for anything visual, and a commit per finished step with how it was checked.
+
+## Rules
+- Spend nothing: free local tools only (Godot, Blender, local Hunyuan3D, free Mixamo), unless
+  Riley records a budget.
+- Nothing in `addons/gamekit/` may name a specific game's characters, places or rules.
+- Rigs are Mixamo-style (Hips, Spine, Neck, Head, LeftArm/LeftForeArm/LeftHand ...). The
+  character pipeline in Common Dream's `tools/chars` and `tools/isa` makes rigs with these names.
+- Render movies windowed, never headless.
+
+## Status (2026-12-12)
+The kit is being split out of Common Dream one module at a time. Present now: `story/mulberry32.gd`
+and the pose modifiers in `staging/`. The story runner, dialogue box, location staging, set-piece
+builders and test harness are still in Common Dream's `godot/scripts/` and move here next
+(order in Common Dream's docs/foundation.md). Until they arrive, copy them from Common Dream and
+keep game-specific names out.
