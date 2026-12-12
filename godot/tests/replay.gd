@@ -14,9 +14,10 @@ const Rng := preload("res://scripts/story/mulberry32.gd")
 ## v0.1 is the browser build itself. v0.2 is v0.1 with the text-only story fixes of 2026-12-11 (tea hint at
 ## 7 p.m., ending line, Ilse reactions); it was written with --write and checked to differ from v0.1 only
 ## in the transcript hash of runs that show the changed lines.
-## v0.3 is v0.2 with the story consistency fixes of 2026-12-12 (docs/story_review_night_eleven.md); written with
-## --write and checked to match v0.2 in ending, steps, spends and final state for all 27,000 runs.
-const BASELINE := "res://tests/baseline/night_eleven_v0.3_runs.csv"
+## v0.3 is v0.2 with the story consistency fixes of 2026-12-12; v0.4 adds the text-only upgrades Riley chose the
+## same day (docs/story_review_night_eleven.md). Each was written with --write and checked to match the one before
+## in ending, steps, spends and final state for all 27,000 runs.
+const BASELINE := "res://tests/baseline/night_eleven_v0.4_runs.csv"
 const REPORT := "res://tests/reports/replay_report.md"
 
 const POLICIES := ["random", "honest", "hider"]
