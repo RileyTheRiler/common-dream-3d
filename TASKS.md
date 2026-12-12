@@ -3,8 +3,8 @@
 One line per task. Status is one of: todo, doing, waiting (say on what), done. Read this first and update it last. Finished tasks are archived in docs/tasks_done.md.
 
 ## Phase 5: Full arc (Gate C approved by Riley, 2026-12-12)
-- [ ] Riley · waiting · Choose the format for days 12 to the sailing vote: full 3D, hybrid (3D places, text scenes) or text (PLAN.md Phase 5)
-- [ ] Riley · waiting · Review the draft outline of days 12 to the sailing vote (Claude Doc "Common Dream: days 12 to the sailing vote", https://claude.ai/artifact/2NuePCihoS2B3YVUU3cY8v)
+- [ ] Builder · todo · Write days_12_14.json from the outline (full 3D, Riley 2026-12-12), with replay tests
+- [ ] Builder · doing · gamekit: talk camera, node flow, dialogue box, test harness into godot/addons/gamekit (docs/foundation.md)
 
 ## Open from earlier phases
 - [ ] Riley · todo · Play Night Eleven to an ending in Godot, two or three times (only Riley's own play counts as playtest evidence; earlier click-throughs were smoke tests)

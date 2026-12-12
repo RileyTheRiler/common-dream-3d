@@ -14,3 +14,4 @@ Only Riley's decisions go here. Agents record what Riley decided, with the date.
 - 2026-12-12: Riley approved Gate C after watching tour v2.
 - 2026-12-12: Riley chose full 3D for every scene of the full arc (days 12 to the sailing vote), not hybrid or text.
 - 2026-12-12: Riley made a reusable foundation a priority: build on Godot so his other games start from shared systems instead of from scratch. Common Dream content stays separate from that layer.
+- 2026-12-12: Riley left the Phase 5 outline questions to the builder ("you decide what's best"). Builder's calls, changeable by Riley: three days and two dream nights with the vote at dawn on day 14; the arc's dark ending is reachable only at zero Spirit on the vote day (Night Eleven's drift stays unreachable); days 12 to 14 go in a second story file, days_12_14.json, sharing Night Eleven's rules. Outline: https://claude.ai/artifact/2NuePCihoS2B3YVUU3cY8v
