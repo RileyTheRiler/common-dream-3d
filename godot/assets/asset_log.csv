@@ -73,3 +73,5 @@ godot/assets/characters/tomas/tomas_mixamo_v1.glb,Mixamo + Blender 5.3.1 (tools/
 godot/assets/characters/tomas/tomas_mixamo_v1_tomas_textured_v1_albedo.png,Godot 4.8,embedded Mixamo GLB texture,0,2026-12-11,extracted original tomas paint
 godot/assets/characters/father/father_mixamo_v1.glb,Mixamo + Blender 5.3.1 (tools/isa/merge_mixamo.py),father_textured_v1 idle/walk/talk,0,2026-12-11,with skin and original albedo
 godot/assets/characters/father/father_mixamo_v1_father_textured_v1_albedo.png,Godot 4.8,embedded Mixamo GLB texture,0,2026-12-11,extracted original father paint
+godot/assets/characters/june/june_rigged_v1.glb,Blender 5.3.1 (tools/isa/autorig.py --sit),june_textured_v1 procedural seated loop,0,2026-12-11,temporary rig pending Mixamo
+godot/assets/characters/june/june_rigged_v1_june_textured_v1_albedo.png,Godot 4.8,embedded Blender GLB texture,0,2026-12-11,extracted original June paint

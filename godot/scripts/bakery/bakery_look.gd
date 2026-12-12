@@ -222,6 +222,13 @@ func _build_environment() -> void:
 	room_root.add_child(lamp)
 
 	# Soft fill so the cast never goes to pure black.
+	var bounce := OmniLight3D.new()
+	bounce.position = Vector3(-2.95, 2.0, 1.1)
+	bounce.light_color = oven_light.light_color
+	bounce.light_energy = 0.65
+	bounce.omni_range = 2.1
+	room_root.add_child(bounce)
+
 	var fill := OmniLight3D.new()
 	fill.position = Vector3(2.0, 2.6, 2.4)
 	fill.light_color = _c("ambient")
@@ -648,28 +655,32 @@ func _build_cast() -> void:
 		father_head = father["head"]
 		(father["root"] as Node3D).rotation.x = 0.06 # a little stooped
 	# June, fifteen, on the flour sacks, watching her father.
-	var june := Node3D.new()
-	june.position = Vector3(-3.45, 0.98, 1.95)
-	june.rotation.y = deg_to_rad(150)
-	room_root.add_child(june)
-	var jacket := Color("#7d4f52")
-	_blob(june, Vector3(0, 0.3, 0), Vector3(0.36, 0.55, 0.25), jacket)
-	var jh := Node3D.new()
-	jh.position = Vector3(0, 0.72, 0.02)
-	june.add_child(jh)
-	_blob(jh, Vector3(0, 0, 0), Vector3(0.2, 0.24, 0.21), Color("#c08f74"))
-	_blob(jh, Vector3(0, 0.05, -0.04), Vector3(0.22, 0.2, 0.23), Color("#2e2222"))
-	_blob(jh, Vector3(0, -0.08, -0.13), Vector3(0.1, 0.25, 0.08), Color("#2e2222"))
-	for side in [-1, 1]:
-		_blob(june, Vector3(side * 0.09, 0.04, 0.17), Vector3(0.14, 0.13, 0.36), Color("#3b3c4a"))
-		var knee := Node3D.new()
-		knee.position = Vector3(side * 0.09, 0.04, 0.34)
-		june.add_child(knee)
-		_blob(knee, Vector3(0, -0.18, 0), Vector3(0.12, 0.38, 0.13), Color("#3b3c4a"))
-		_blob(knee, Vector3(0, -0.38, 0.05), Vector3(0.11, 0.07, 0.2), Color("#2a2426"))
-		june_shins.append(knee)
-		var arm := _blob(june, Vector3(side * 0.2, 0.25, 0.08), Vector3(0.1, 0.4, 0.12), jacket.darkened(0.1))
-		arm.rotation.x = -0.5
+	const JUNE_SCENE := "res://assets/characters/june/june_rigged_v1.glb"
+	if ResourceLoader.exists(JUNE_SCENE):
+		_model(JUNE_SCENE, Vector3(-3.52, 0.29, 1.86), deg_to_rad(145), "sit", 1.0)
+	else:
+		var june := Node3D.new()
+		june.position = Vector3(-3.45, 0.98, 1.95)
+		june.rotation.y = deg_to_rad(150)
+		room_root.add_child(june)
+		var jacket := Color("#7d4f52")
+		_blob(june, Vector3(0, 0.3, 0), Vector3(0.36, 0.55, 0.25), jacket)
+		var jh := Node3D.new()
+		jh.position = Vector3(0, 0.72, 0.02)
+		june.add_child(jh)
+		_blob(jh, Vector3(0, 0, 0), Vector3(0.2, 0.24, 0.21), Color("#c08f74"))
+		_blob(jh, Vector3(0, 0.05, -0.04), Vector3(0.22, 0.2, 0.23), Color("#2e2222"))
+		_blob(jh, Vector3(0, -0.08, -0.13), Vector3(0.1, 0.25, 0.08), Color("#2e2222"))
+		for side in [-1, 1]:
+			_blob(june, Vector3(side * 0.09, 0.04, 0.17), Vector3(0.14, 0.13, 0.36), Color("#3b3c4a"))
+			var knee := Node3D.new()
+			knee.position = Vector3(side * 0.09, 0.04, 0.34)
+			june.add_child(knee)
+			_blob(knee, Vector3(0, -0.18, 0), Vector3(0.12, 0.38, 0.13), Color("#3b3c4a"))
+			_blob(knee, Vector3(0, -0.38, 0.05), Vector3(0.11, 0.07, 0.2), Color("#2a2426"))
+			june_shins.append(knee)
+			var arm := _blob(june, Vector3(side * 0.2, 0.25, 0.08), Vector3(0.1, 0.4, 0.12), jacket.darkened(0.1))
+			arm.rotation.x = -0.5
 
 	prompt = Label3D.new()
 	prompt.text = "[ E ]  Talk to Tomas"

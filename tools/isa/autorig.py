@@ -1,7 +1,7 @@
 """No-login fallback rig: fit a humanoid armature to an A-posed character, skin it, and add simple clips.
 
 Usage:
-  blender -b --factory-startup -P tools/isa/autorig.py -- IN.glb OUT.glb RENDER_DIR
+  blender -b --factory-startup -P tools/isa/autorig.py -- IN.glb OUT.glb RENDER_DIR [--sit]
 
 The mesh must face -Y with feet at z=0 (as cleanup_mesh.py / paint_from_sheet.py leave it).
 Joints are placed at centroids of thin slices of the mesh at standard height ratios; the arm line is
@@ -248,6 +248,19 @@ def talk(t):
     rot("Chest", Z, 3 * S(t, 1))
 
 
+def sit(t):
+    arms_down(1.05)
+    rot("Chest", X, 6 + S(t))
+    rot("Head", Z, 3 * S(t, ph=0.25))
+    for side, phase in (("Left", 0), ("Right", 0.5)):
+        rot(side + "UpperLeg", X, -84)
+        rot(side + "LowerLeg", X, 88 + 8 * S(t, 2, phase))
+        rot(side + "UpperArm", X, -10)
+        rot(side + "LowerArm", X, -36)
+
+
+if "--sit" in argv:
+    key("sit-loop", 108, sit)
 key("idle-loop", 90, idle)
 key("walk-loop", 30, walk)
 key("talk-loop", 60, talk)
@@ -265,7 +278,10 @@ sc.render.resolution_x, sc.render.resolution_y = 600, 1024
 sc.world = bpy.data.worlds.new("w"); sc.world.color = (0.8, 0.8, 0.82)
 cd = bpy.data.cameras.new("cam"); cd.type = "ORTHO"; cd.ortho_scale = H * 1.12
 cam = bpy.data.objects.new("cam", cd); sc.collection.objects.link(cam); sc.camera = cam
-for clip, frame, deg in (("idle-loop", 0, 0), ("walk-loop", 8, 90), ("walk-loop", 8, 35), ("talk-loop", 15, 20)):
+poses = [("idle-loop", 0, 0), ("walk-loop", 8, 90), ("walk-loop", 8, 35), ("talk-loop", 15, 20)]
+if "--sit" in argv:
+    poses.extend([("sit-loop", 10, 70), ("sit-loop", 30, 15)])
+for clip, frame, deg in poses:
     for tr in rig.animation_data.nla_tracks:
         tr.mute = tr.name != clip
     sc.frame_set(frame)
