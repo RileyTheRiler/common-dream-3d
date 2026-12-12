@@ -59,3 +59,10 @@ godot/assets/characters/father/father_textured_v1_albedo.png,Blender 5.3.1 (Cycl
 godot/assets/concept/father_turnaround_v1.png,ChatGPT (Riley's subscription),Lamplight 03_turnarounds,0,2026-12-11,front/side/back/three-quarter sheet
 godot/assets/characters/tomas/tomas_rigged_v1.glb,Blender 5.3.1 (tools/isa/autorig.py),fallback 20-bone rig; procedural idle/walk/talk,0,2026-12-11,stopgap until the Mixamo rig; only idle is clean (talk pulls the apron edge)
 godot/assets/characters/father/father_rigged_v1.glb,Blender 5.3.1 (tools/isa/autorig.py),fallback 20-bone rig; procedural idle/walk/talk,0,2026-12-11,stopgap until the Mixamo rig; only idle is clean (talk pulls the apron edge)
+godot/assets/concept/props_lamp_v1.png,ChatGPT,Lamplight 04_props,0,2026-12-11,concept reference from 04_props/lamp.png
+godot/assets/concept/props_loaves_v1.png,ChatGPT,Lamplight 04_props,0,2026-12-11,concept reference from 04_props/loaves.png
+godot/assets/concept/props_oven_v1.png,ChatGPT,Lamplight 04_props,0,2026-12-11,concept reference from 04_props/oven.png
+godot/assets/concept/props_tea_tin_v1.png,ChatGPT,Lamplight 04_props,0,2026-12-11,concept reference from 04_props/tea_tin.png
+godot/assets/concept/props_workbench_v1.png,ChatGPT,Lamplight 04_props,0,2026-12-11,concept reference from 04_props/workbench.png
+godot/assets/concept/quay_mooring_v1.png,ChatGPT,Lamplight 05_quay,0,2026-12-11,concept reference from 05_quay/mooring.png
+godot/assets/concept/quay_steps_v1.png,ChatGPT,Lamplight 05_quay,0,2026-12-11,concept reference from 05_quay/steps.png
