@@ -58,6 +58,10 @@ var log_path := ""
 var started_at := ""
 var auto_steps := 0
 
+var bakery
+var bakery_line := 0
+var room_view: SubViewportContainer
+var approach: Button
 var bg: ColorRect
 var setup_box: Control
 var play_box: Control
@@ -373,6 +377,54 @@ func _begin() -> void:
 
 # ---------------------------------------------------------------- rendering the transcript
 
+func _sync_bakery() -> void:
+	if st.node not in TOMAS_NODES:
+		if bakery != null:
+			room_view.queue_free()
+			approach.queue_free()
+			bakery = null
+			bg.show()
+			play_box.show()
+		return
+	if bakery != null:
+		return
+	room_view = SubViewportContainer.new()
+	room_view.stretch = true
+	room_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	room_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(room_view)
+	move_child(room_view, 0)
+	var viewport := SubViewport.new()
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	room_view.add_child(viewport)
+	bakery = load("res://scenes/bakery_look.tscn").instantiate()
+	bakery.story_mode = true
+	bakery.conversation_requested.connect(_talk_to_tomas)
+	viewport.add_child(bakery)
+	bg.hide()
+	play_box.hide()
+	approach = _button("Walk to Tomas", bakery.approach_tomas)
+	approach.custom_minimum_size.x = 180
+	approach.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(approach)
+	approach.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	approach.position -= Vector2(24, 24)
+	approach.pressed.connect(approach.hide)
+	if auto_steps > 0 or st.node == "tomasChoice":
+		bakery.isa.global_position = bakery.DEMO_PATH[-1]
+		bakery.start_conversation()
+
+
+func _talk_to_tomas() -> void:
+	approach.hide()
+	_scroll_to.call_deferred(bakery_line)
+	bg.show()
+	bg.color = Color(BG_DREAM, 0.79)
+	play_box.show()
+	_focus_first.call_deferred()
+
+
 func _refresh() -> void:
 	var lines: Array = st.transcript
 	var first_new := feed.get_child_count()
@@ -380,6 +432,10 @@ func _refresh() -> void:
 		_add_line(str(lines[shown]))
 		shown += 1
 	bg.color = BG_DREAM if st.dreaming else BG_WAKE
+	bakery_line = first_new
+	_sync_bakery()
+	if bakery != null and bakery.in_dialogue:
+		bg.color = Color(BG_DREAM, 0.79)
 	var other := ""
 	if st.node in TOMAS_NODES:
 		other = "Tomas"
@@ -503,6 +559,8 @@ func _numbered(i: int, text: String, cb: Callable, color := "") -> Button:
 
 
 func _focus_first() -> void:
+	if not play_box.visible:
+		return
 	for c in actions.get_children():
 		if c is Button and not c.disabled:
 			c.grab_focus()
@@ -610,6 +668,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var k: int = event.physical_keycode
+	if bakery != null and not bakery.in_dialogue and k == KEY_E:
+		bakery.start_conversation()
+		get_viewport().set_input_as_handled()
+		return
 	if k >= KEY_1 and k <= KEY_9 and play_box.visible:
 		var idx := k - KEY_1
 		var buttons := actions.get_children().filter(func(c): return c is Button)

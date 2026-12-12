@@ -94,6 +94,10 @@ var demo := false
 var stills_dir := ""
 var quit_after := 0.0
 var clock := 0.0
+signal conversation_requested
+var story_mode := false
+var in_dialogue := false
+var approaching := false
 var talking := 0.0
 var shots_taken := 0
 # Solid footprints on the floor (x, z, w, d) that Isa walks around.
@@ -131,7 +135,9 @@ func _ready() -> void:
 	cam = Camera3D.new()
 	cam.fov = 46.0
 	add_child(cam)
-	if demo:
+	if story_mode:
+		caption.text = "THE BAKERY   /   WASD or arrows to move   /   E at the bench"
+	if demo or story_mode:
 		cam.global_position = WIDE_CAM
 		cam.look_at(WIDE_LOOK)
 	else:
@@ -709,6 +715,8 @@ func _find_anim(n: Node) -> AnimationPlayer:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if story_mode:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_1: _apply_look("a")
@@ -743,7 +751,7 @@ const DEMO_START := 2.4
 var demo_leg := 1
 
 func _demo_dir() -> Vector3:
-	if clock < DEMO_START or demo_leg >= DEMO_PATH.size():
+	if (not approaching and clock < DEMO_START) or demo_leg >= DEMO_PATH.size():
 		return Vector3.ZERO
 	var target: Vector3 = DEMO_PATH[demo_leg]
 	var to := target - isa.global_position
@@ -766,14 +774,37 @@ func _blocked(p: Vector3) -> bool:
 	return false
 
 
+func approach_tomas() -> void:
+	# Rejoin the clear route from the doorway even after exploring the room.
+	isa.global_position = DEMO_PATH[0]
+	demo_leg = 1
+	approaching = true
+
+
+func start_conversation() -> void:
+	if in_dialogue or not _near_tomas():
+		return
+	in_dialogue = true
+	approaching = false
+	isa.rotation.y = PI
+	talking = 3.0
+	caption.hide()
+	prompt.hide()
+	conversation_requested.emit()
+
+
 func _physics_process(delta: float) -> void:
 	clock += delta
 	_animate_cast()
 	if isa == null:
 		return
-	if Input.is_physical_key_pressed(KEY_T) and talking <= 0.0:
+	if not story_mode and Input.is_physical_key_pressed(KEY_T) and talking <= 0.0:
 		talking = 3.0
-	var dir := _demo_dir() if demo else _input_dir()
+	var dir := Vector3.ZERO
+	if not in_dialogue:
+		dir = _demo_dir() if demo or approaching else _input_dir()
+	if approaching and demo_leg >= DEMO_PATH.size():
+		start_conversation()
 	var speed := WALK_SPEED * (0.6 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0)
 	if dir.length() > 0.01:
 		talking = 0.0
@@ -793,9 +824,9 @@ func _physics_process(delta: float) -> void:
 		_play("talk", 1.0)
 	else:
 		_play("idle", 1.0)
-	prompt.visible = _near_tomas() and talking <= 0.0 and not demo
+	prompt.visible = not in_dialogue and _near_tomas() and talking <= 0.0 and not demo
 	# Follow camera (from greybox_isa.gd). In the demo it holds a wide establishing view first.
-	if not (demo and clock < DEMO_START):
+	if not ((demo or story_mode) and clock < DEMO_START and dir.is_zero_approx() and not in_dialogue):
 		var want := isa.global_position + CAM_OFFSET
 		cam.global_position = cam.global_position.lerp(want, clamp(1.6 * delta, 0.0, 1.0))
 		var look := isa.global_position + Vector3(0, CAM_LOOK_HEIGHT, 0)
