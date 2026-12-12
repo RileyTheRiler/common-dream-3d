@@ -91,11 +91,28 @@ func _headland(layer: int) -> void:
 	piece(self,ridge.commit(),Vector3.ZERO,TEAL.lightened(layer*0.12))
 
 
+## Lamplight round 3 tiles (art/lamplight/round3/05_tiles), projected in world space so any box tiles evenly.
+var _tiles := {}
+
+func _tile(mi: MeshInstance3D, file: String, metres: float, tint := Color.WHITE) -> MeshInstance3D:
+	var key := file + tint.to_html()
+	if not _tiles.has(key):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = load("res://assets/textures/round3/%s.png" % file)
+		mat.albedo_color = tint
+		mat.uv1_triplanar = true
+		mat.uv1_world_triplanar = true
+		mat.uv1_scale = Vector3.ONE / metres
+		mat.roughness = 0.92
+		_tiles[key] = mat
+	mi.material_override = _tiles[key]
+	return mi
+
+
 func _school() -> void:
 	area.limits = Rect2(-0.93,-2.9,1.86,8.0)
-	for i in 40:
-		box(self,Vector3(0,-0.08,-5+i*0.32),Vector3(13,0.16,0.314),WOOD.lightened(random.randf_range(0,0.12)))
-	box(self,Vector3(0,3,-5.2),Vector3(13,6,0.2),Color("#63514a"))
+	_tile(box(self,Vector3(0,-0.08,1.4),Vector3(13,0.16,12.8),WOOD),"floorboards",1.6,Color("#a89a92"))
+	_tile(box(self,Vector3(0,3,-5.2),Vector3(13,6,0.2),Color("#63514a")),"plaster",2.4,Color("#8f7f78"))
 	for i in 5:
 		var x := -5.6+i*1.52
 		box(self,Vector3(x,2.5,-5.05),Vector3(1.4,3.1,0.06),Color("#204854"),0.5)
@@ -110,7 +127,7 @@ func _school() -> void:
 	for i in 17:
 		box(self,Vector3(-5.8+i*0.72,0.5,-4.85),Vector3(0.7,1.0,0.1),WOOD.darkened(0.28))
 	for side in [-1,1]:
-		box(self,Vector3(6.3*side,2.8,0),Vector3(0.2,5.6,14),TEAL)
+		_tile(box(self,Vector3(6.3*side,2.8,0),Vector3(0.2,5.6,14),TEAL),"plaster",2.4,Color("#4f7f80"))
 		for i in 6:
 			var bench := group(self,Vector3(side*3.15,0,-1.6+i*1.3))
 			box(bench,Vector3(0,0.47,0),Vector3(4.1,0.11,0.49),WOOD.lightened(0.14))
@@ -132,12 +149,33 @@ func _school() -> void:
 	round_piece(lamp,Vector3(0,0.35,0),Vector3(0.21,0.4,0.21),GOLD,5)
 	post(lamp,Vector3(0,0.57,0),0.13,0.06,BRASS)
 	light(lamp,Vector3(0,0.55,0.28),GOLD,6,7)
+	_slate()
 	_extra(Vector3(-1.6,0,-1.6),true,"Matti").rotation.y = 1.2
+
+
+## The school slate, chalked with the day of the vote.
+func _slate() -> void:
+	var slate := group(self,Vector3(-2.3,1.25,-4.3))
+	box(slate,Vector3.ZERO,Vector3(2.5,1.5,0.1),WOOD)
+	box(slate,Vector3(0,0,0.06),Vector3(2.32,1.32,0.03),Color("#2b3532"))
+	box(slate,Vector3(0,-0.8,0.12),Vector3(2.5,0.06,0.16),WOOD)
+	for x in [-1.0,1.0]:
+		rod(slate,Vector3(x,0.9,-0.05),Vector3(x*1.05,-1.25,0.35),0.035,WOOD)
+		rod(slate,Vector3(x,0.9,-0.08),Vector3(x*1.05,-1.25,-0.5),0.03,WOOD.darkened(0.2))
+	var chalk := Label3D.new()
+	chalk.text = "THURSDAY\nAt first light"
+	chalk.pixel_size = 0.0055
+	chalk.modulate = Color("#e9e2d2")
+	chalk.outline_size = 0
+	chalk.position = Vector3(0,0.12,0.085)
+	slate.add_child(chalk)
+	for i in 3:
+		box(slate,Vector3(-0.9+i*0.06,-0.74,0.17),Vector3(0.05,0.018,0.018),Color("#efe9dc"))
 
 
 func _dream_beach() -> void:
 	var sand := Color("#e3c5b1")
-	box(self,Vector3(0,-0.35,7),Vector3(60,0.7,22),sand)
+	_tile(box(self,Vector3(0,-0.35,7),Vector3(60,0.7,22),sand),"wet_sand",4.0,Color(1.45,1.3,1.25))
 	foam = group(self,Vector3(0,0,-4))
 	for i in 65:
 		round_piece(foam,Vector3(i*0.48-15,0,0.18*sin(i*0.42)),Vector3(1.6,0.05,random.randf_range(0.34,0.68)),Color("#ffe8c7"),0.38)
@@ -161,7 +199,7 @@ func _dream_beach() -> void:
 
 func _cliffs() -> void:
 	area.limits = Rect2(-1.0,-2.5,1.94,7.6)
-	box(self,Vector3(5,-5,3),Vector3(13,10,20),Color("#635748"))
+	_tile(box(self,Vector3(5,-5,3),Vector3(13,10,20),Color("#635748")),"cliff",3.0,Color("#b8a898"))
 	var trail := SurfaceTool.new()
 	trail.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in 40:
@@ -171,7 +209,7 @@ func _cliffs() -> void:
 			trail.add_vertex(Vector3(0.13*sin(z)+side*random.randf_range(0.83,1.12),0.012,z))
 		for side in [-1,1]:
 			var x: float = side*random.randf_range(1.25,1.6)
-			round_piece(self,Vector3(x,-1.98,z),Vector3(1.4,4.1,1.6),Color("#55504b"))
+			_tile(round_piece(self,Vector3(x,-1.98,z),Vector3(1.4,4.1,1.6),Color("#55504b")),"cliff",2.0,Color("#a39588"))
 			for j in 6:
 				var root := Vector3(x+random.randf_range(-0.13,0.13),0.04,z+random.randf_range(-0.2,0.2))
 				rod(self,root,root+Vector3(-0.26,random.randf_range(0.15,0.48),0.07),0.009,BRASS.lightened(random.randf_range(0,0.3)))
