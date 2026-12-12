@@ -436,6 +436,9 @@ func _sync_location() -> void:
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	room_view.add_child(viewport)
+	# Fade each place up from the night instead of a hard cut.
+	room_view.modulate = Color.BLACK
+	room_view.create_tween().set_trans(Tween.TRANS_SINE).tween_property(room_view,"modulate",Color.WHITE,0.7)
 	if next == "bakery":
 		location_scene = load("res://scenes/bakery_look.tscn").instantiate()
 		location_scene.story_mode = true

@@ -620,7 +620,7 @@ func _shelter() -> void:
 		_apron()
 		return
 	if location == "hand":
-		_extra(Vector3(-1.15,0,-0.84),true,caller).rotation.y = 0.38
+		_extra(Vector3(-1.2,0,-0.2),true,caller).rotation.y = 0.55
 	elif location in ["watch","watchDawn","side"]:
 		_sleeper(Vector3(-2.55,0,-1.8),3)
 		destination.x = -1.8

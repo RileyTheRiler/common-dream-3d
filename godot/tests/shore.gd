@@ -49,7 +49,9 @@ func run():
 			show_room(ROOMS.find(key))
 			preview.isa.position = preview.destination
 			preview.start_conversation()
-			await create_timer(2.15 if key == "watchDawn" else 0.64).timeout
+			await create_timer(3.4 if key == "watchDawn" else 0.64).timeout
+			if key == "watchDawn":
+				assert(is_equal_approx(preview.isa.position.y,-0.44))
 			await RenderingServer.frame_post_draw
 			var file := "res://../tools/chars/.build/shore_%s_visit.png" % key
 			root.get_texture().get_image().save_png(ProjectSettings.globalize_path(file).simplify_path())
