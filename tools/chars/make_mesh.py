@@ -23,6 +23,9 @@ sheet, outdir, name = args[:3]
 side_faces = args[args.index("--side-faces") + 1] if "--side-faces" in args else "left"
 os.makedirs(outdir, exist_ok=True)
 
+with open(os.path.join(outdir, "profile_mirrored.txt"), "w") as record:
+    record.write(str(side_faces == "right"))
+
 img = Image.open(sheet).convert("RGB")
 a = np.asarray(img).astype(np.int16)
 bg = np.median(np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)]), 0)

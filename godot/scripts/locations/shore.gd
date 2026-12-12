@@ -208,9 +208,35 @@ const CAST := {
 	"Oskar":["495538","b17650","91653e"]
 }
 
+func _islander(person: Node3D, role: String, seated: bool) -> void:
+	var scene := load("res://assets/characters/%s/%s_rigged_v1.glb" % [role.to_lower(),role.to_lower()]) as PackedScene
+	var model := scene.instantiate() as Node3D
+	person.add_child(model)
+	person.name = role
+	var animation := model.find_child("AnimationPlayer",true,false) as AnimationPlayer
+	var clip := "sit" if seated else "talk"
+	if seated:
+		model.position.y = -0.38
+		rod(person,Vector3(-0.38,0.21,0),Vector3(0.38,0.21,0),0.21,WOOD)
+	elif role == "Bram" and location == "eight":
+		clip = "conduct"
+		var sk := model.find_children("*","Skeleton3D",true,false)[0] as Skeleton3D
+		var grip := BoneAttachment3D.new()
+		sk.add_child(grip)
+		grip.bone_name = "RightHand"
+		rod(grip,Vector3(0,0.06,-0.07),Vector3(0,0.06,0.27),0.014,WOOD)
+		round_piece(grip,Vector3(0,0.06,0.28),Vector3(0.08,0.04,0.12),BRASS)
+	animation.play(clip,-1,0.94)
+	if seated:
+		animation.seek(random.randf_range(0,2.9),true)
+
+
 func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	var person := group(self,pos)
 	person.rotation.y = atan2(-0.4-pos.x, -pos.z) if seated else random.randf_range(-PI,PI)
+	if role == "Delphine":
+		_islander(person,role,seated)
+		return person
 	var palette: Array = CAST.get(role,[
 		["315855","654639","62455a","93593b","968260"][random.randi_range(0,4)],
 		["965438","c78a63","674132"][random.randi_range(0,2)],

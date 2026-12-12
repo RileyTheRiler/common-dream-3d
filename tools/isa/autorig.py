@@ -259,6 +259,19 @@ def sit(t):
         rot(side + "LowerArm", X, -36)
 
 
+def conduct(t):
+    arms_down()
+    beat = S(t, 3)
+    rot("Chest", X, 4 + 2 * beat)
+    rot("Head", Z, 9 * S(t))
+    rot("RightUpperArm", X, -39 + 12 * beat)
+    rot("RightLowerArm", X, -35 + 18 * S(t, 3, 0.1))
+    rot("RightHand", Z, 10 * S(t, 3, 0.2))
+    rot("LeftLowerArm", X, -32 + 9 * S(t))
+
+
+if "--conduct" in argv:
+    key("conduct-loop", 78, conduct)
 if "--sit" in argv:
     key("sit-loop", 108, sit)
 key("idle-loop", 90, idle)

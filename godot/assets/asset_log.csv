@@ -95,3 +95,5 @@ godot/assets/concept/delphine_sheet_v1.png,unrecorded,three-view turnaround,0,20
 godot/assets/concept/bram_sheet_v1.png,unrecorded,three-view turnaround,0,2026-12-11,original art/inbox file copied intact - right-facing profile
 godot/assets/concept/rafa_sheet_v1.png,unrecorded,three-view turnaround,0,2026-12-11,original art/inbox file copied intact - right-facing profile
 godot/assets/concept/oskar_sheet_v1.png,unrecorded,three-view turnaround,0,2026-12-11,original art/inbox file copied intact - right-facing profile
+godot/assets/characters/delphine/delphine_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-11,1.67 m from delphine_sheet_v1 with idle walk talk sit
+godot/assets/characters/delphine/delphine_rigged_v1_delphine_paint_albedo.png,Blender Cycles + Godot 4.8,1024 three-view projection,0,2026-12-11,extracted albedo
