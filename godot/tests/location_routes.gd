@@ -13,7 +13,7 @@ func _ready() -> void:
 func run() -> void:
 	var runner = get_tree()
 	var baseline := FileAccess.open(runner.BASELINE, FileAccess.READ)
-	var required := ["fire","linnet","night","dream","bakery","quay","gangway","berth","dawn","morning","pim"]
+	var required := ["shed","eight","leanto","watch","watchDawn","side","hand","fire","linnet","night","dream","bakery","quay","gangway","berth","dawn","morning","pim"]
 	while not baseline.eof_reached():
 		var record := baseline.get_csv_line()
 		if record.size() != 8 or not record[0].is_valid_int():

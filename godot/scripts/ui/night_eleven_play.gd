@@ -60,6 +60,10 @@ var auto_steps := 0
 
 const Shore := preload("res://scripts/locations/shore.gd")
 const LOCATIONS := {
+	"shed":"shed", "shedTalk":"shed", "teaAsk":"shed", "teaSteal":"shed",
+	"eight":"eight", "bedside":"eight", "bedsideWords":"eight", "bedsideEnd":"eight",
+	"leanto":"leanto", "leantoTalk":"leanto", "nine":"fire",
+	"watch":"watch", "watchDawn":"watchDawn", "side":"side", "hand":"hand",
 	"fire": "fire", "juneAsk": "fire", "seven": "fire",
 	"linnet": "linnet", "linnetTalk": "linnet", "pim": "pim", "night": "night", "caller": "night",
 	"dream": "dream", "dreamPick": "dream", "quay": "quay", "gangway": "gangway",
@@ -68,6 +72,8 @@ const LOCATIONS := {
 	"morning": "morning", "vowroll": "morning", "tell": "morning"
 }
 const WALKS := {
+	"shed":"Go to Delphine", "eight":"Join the singers", "leanto":"Go to Rafa",
+	"watch":"Take watch", "watchDawn":"Go to June", "side":"Go to Tomas", "hand":"Join your caller",
 	"fire": "Join the fire", "linnet": "Walk to the Linnet", "pim": "Go to the bedrolls",
 	"night": "Return to camp", "dream": "Walk down the quay", "quay": "Look for Ilse",
 	"gangway": "Go to the gangway", "berth": "Go to the berth", "dawn": "Walk to the water",
@@ -434,6 +440,8 @@ func _sync_location() -> void:
 	else:
 		location_scene = Shore.new()
 		location_scene.location = next
+		if st.caller != null:
+			location_scene.caller = str(st.caller)
 		location_scene.leaving = st.node == "boarding"
 	location_scene.conversation_requested.connect(_open_dialogue)
 	viewport.add_child(location_scene)

@@ -87,3 +87,7 @@ godot/scripts/locations/shore.gd#tea,Godot 4.8 procedural mesh,Lamplight props_t
 godot/scripts/locations/shore.gd#extra,Godot 4.8 procedural mesh,background figure blocking,0,2026-12-11,temporary crowds and seated islanders
 godot/shaders/harbor_water.gdshader,Godot 4.8 spatial shader,Lamplight harbor water,0,2026-12-11,animated waves and broken reflections
 godot/scripts/locations/shore.gd#marker,Godot 4.8 TorusMesh,walk destination ring,0,2026-12-11,procedural marker hidden during dialogue
+godot/scripts/locations/shore.gd#_shelter,Godot 4.8 procedural meshes,net shed and lean-to,0,2026-12-11,planks nets floats copper shade barrels rope and list table
+godot/scripts/locations/shore.gd#_sleeper,Godot 4.8 procedural meshes,sailcloth sleepers,0,2026-12-11,breathing quilts for Tomas Ilse Grace and June
+godot/scripts/locations/shore.gd#_extra,Godot 4.8 procedural meshes,Lamplight portrait palette cast v2,0,2026-12-11,interim costumes and gestures including conducting spoon and seated caller
+tools/chars/.build/june.fbx,Mixamo,June auto-rig,0,2026-12-11,source uploaded and auto-rig reviewed in Chrome only - no exported clip

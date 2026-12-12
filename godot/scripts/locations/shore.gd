@@ -2,11 +2,15 @@ extends "res://scripts/locations/set_pieces.gd"
 const Boat := preload("res://scripts/locations/linnet.gd")
 const ISA := preload("res://assets/characters/isa/isa_mixamo_v2.glb")
 signal conversation_requested
+var caller := ""
 var location := "dream"
 var in_dialogue := false
 var path: PackedVector3Array
 var marker: MeshInstance3D
+const INTERIORS := ["shed","eight","watch","watchDawn","side","hand","leanto"]
 const PLACE := {
+	"shed":"The net shed", "eight":"The bedside evening", "watch":"Keeping watch",
+	"watchDawn":"First light in the shed", "hand":"The night caller", "side":"Beside Tomas", "leanto":"Rafa's lean-to",
 	"fire":"The beach fire", "pim":"The bedrolls", "morning":"Morning at the fire",
 	"night":"The island camp", "linnet":"The Linnet at the inlet", "dream":"Fishmarket Quay",
 	"quay":"Fishmarket Quay", "gangway":"The gangway", "berth":"The Linnet’s berth",
@@ -32,11 +36,13 @@ var obstacles: Array[Rect2] = []
 
 func _ready() -> void:
 	random.seed = 1140
-	at_camp = location in ["fire","night","morning","pim"]
+	at_camp = location in INTERIORS or location in ["fire","night","morning","pim"]
 	shore = at_camp or location == "linnet"
-	morning = location in ["morning","dawn"]
+	morning = location in ["morning","dawn","watchDawn"]
 	_environment()
-	if shore:
+	if location in INTERIORS:
+		_shelter()
+	elif shore:
 		_beach()
 	else:
 		_quay()
@@ -61,7 +67,7 @@ func _ready() -> void:
 	player.play("idle")
 	cam = Camera3D.new()
 	add_child(cam)
-	cam.fov = 47
+	cam.fov = 42 if location in INTERIORS else 47
 	cam.position = Vector3(-2.6,4.9,11.15)
 	cam.look_at(Vector3(0.2 if at_camp else 1.1,1.0,-0.55))
 	var layer := CanvasLayer.new()
@@ -113,6 +119,8 @@ func _environment() -> void:
 	moon.light_energy = 0.76 if morning else 0.35
 	moon.shadow_enabled = true
 	add_child(moon)
+	if location in INTERIORS and location != "leanto":
+		return
 	var sea := PlaneMesh.new()
 	sea.size = Vector2(100,100)
 	sea.subdivide_width = 160
@@ -183,6 +191,9 @@ func _quay() -> void:
 	if location == "dawn":
 		destination = Vector3(0.63,0,-1)
 
+	if location == "quay":
+		_extra(Vector3(-0.85,0,-3.48),false,"Ilse").rotation.y = 0
+		obstacles.append(Rect2(-1.3,-3.98,0.9,1))
 	if not morning:
 		for i in 35:
 			var x := random.randf_range(-2.42,0.91)
@@ -190,24 +201,63 @@ func _quay() -> void:
 			_extra(Vector3(x,0,z),false)
 
 
-# Background figures for blocking. Named speakers still use their portraits.
-func _extra(pos: Vector3, seated: bool) -> void:
+# Portrait-based costume and hair variations. Local +Z faces the viewer.
+const CAST := {
+	"Delphine":["813e39","ba8059","51423a"], "Bram":["a27b55","ba8059","cec1a2"],
+	"Rafa":["714531","9d6242","80766b"], "Ilse":["334452","cb956c","773b21"],
+	"Oskar":["495538","b17650","91653e"]
+}
+
+func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	var person := group(self,pos)
 	person.rotation.y = atan2(-0.4-pos.x, -pos.z) if seated else random.randf_range(-PI,PI)
-	var coat: Color = [TEAL,WOOD,Color("#63536a"),Color("#9c6649"),Color("#a69a78")][random.randi_range(0,4)]
-	var skin: Color = [Color("#9e6347"),Color("#c88e64"),Color("#664235")][random.randi_range(0,2)]
-	var hip := 0.5 if seated else 0.84
+	var palette: Array = CAST.get(role,[
+		["315855","654639","62455a","93593b","968260"][random.randi_range(0,4)],
+		["965438","c78a63","674132"][random.randi_range(0,2)],
+		["352729","694133","998675"][random.randi_range(0,2)]])
+	var coat := Color(palette[0])
+	var skin := Color(palette[1])
+	var hair := Color(palette[2])
+	var hip := 0.49 if seated else 0.85
 	if seated:
 		rod(person, Vector3(-0.38,0.2,0),Vector3(0.38,0.2,0),0.2,WOOD)
-	post(person,Vector3(0,hip+0.24,0),0.23,0.58,coat,0.206)
-	round_piece(person,Vector3(0,hip+0.49,0),Vector3(0.48,0.24,0.41),coat)
-	round_piece(person,Vector3(0,hip+0.71,0.04),Vector3(0.283,0.352,0.31),skin)
-	round_piece(person,Vector3(0,hip+0.793,-0.012),Vector3(0.312,0.276,0.328),DARK)
+	var body := group(person,Vector3.UP*hip)
+	post(body,Vector3(0,0.21,0),0.205,0.57,coat,0.23).scale.z = 0.76
+	round_piece(body,Vector3(0,0.47,0),Vector3(0.51,0.2,0.35),coat)
+	post(body,Vector3(0,0.1,0),0.219,0.06,DARK).scale.z = 0.78
+	post(body,Vector3(0,0.56,0),0.082,0.18,skin)
+	var head := group(body,Vector3(0,0.72,0.04))
+	round_piece(head,Vector3.ZERO,Vector3(0.274,0.352,0.3),skin)
+	round_piece(head,Vector3(0,0.088,-0.035),Vector3(0.324,0.266,0.334),hair)
+	round_piece(head,Vector3(0,-0.014,0.14),Vector3(0.046,0.08,0.052),skin)
+	if role == "Delphine":
+		round_piece(head,Vector3(0,0,-0.2),Vector3.ONE*0.21,hair)
+		box(body,Vector3(0,-0.04,0.168),Vector3(0.32,0.39,0.026),LINEN)
 	for side in [-1,1]:
+		round_piece(head,Vector3(side*0.055,0.012,0.139),Vector3(0.039,0.014,0.013),DARK)
+		round_piece(head,Vector3(side*0.126,0.02,-0.03),Vector3(0.084,0.24 if role=="Ilse" else 0.16,0.23),hair)
+		rod(body,Vector3(side*0.12,0.54,0.11),Vector3(0,0.36,0.18),0.031,coat.lightened(0.24))
 		var knee := Vector3(0.122*side,0.42,0.38 if seated else 0.03)
 		rod(person,Vector3(0.11*side,hip,0),knee,0.096,DARK)
-		rod(person,knee,knee+Vector3(0,-0.39,0.04),0.086,DARK)
-		rod(person,Vector3(0.21*side,hip+0.45,0),Vector3(0.23*side,hip+0.05,0.29 if seated else 0.1),0.078,coat)
+		rod(person,knee,knee+Vector3(0,-0.34,0.04),0.083,DARK)
+		round_piece(person,knee+Vector3(0,-0.35,0.1),Vector3(0.18,0.135,0.29),WOOD)
+		var arm := group(body,Vector3(0.225*side,0.45,0))
+		rod(arm,Vector3.ZERO,Vector3(0,-0.29,0.035),0.083,coat)
+		rod(arm,Vector3(0,-0.29,0.035),Vector3(0,-0.5,0.19),0.061,skin)
+		round_piece(arm,Vector3(0,-0.51,0.2),Vector3(0.113,0.15,0.12),skin)
+		if side == 1 and role != "":
+			var conduct := role == "Bram" and location == "eight"
+			if conduct:
+				rod(arm,Vector3(0,-0.53,0.2),Vector3(0,-0.63,0.51),0.016,WOOD)
+				round_piece(arm,Vector3(0,-0.63,0.51),Vector3(0.075,0.04,0.12),BRASS)
+			var gesture := arm.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			gesture.tween_property(arm,"rotation:x",-1.46 if conduct else -0.69,0.46 if conduct else 1.3)
+			gesture.tween_property(arm,"rotation:x",-0.87 if conduct else -0.05,0.42 if conduct else 2.1)
+	var sway := body.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	var period := random.randf_range(1.4,2.3)
+	sway.tween_property(body,"rotation:x",0.064,period)
+	sway.tween_property(body,"rotation:x",-0.015,period)
+	return person
 
 
 func _line() -> void:
@@ -299,7 +349,7 @@ func _beach() -> void:
 			var pos := Vector3(-2.26,0,-1.14+i*0.78) if i < 2 else Vector3(1.38,0,-1.14+(i-2)*0.81)
 			if i >= 5:
 				pos = Vector3(-1.69+(i-5)*0.84,0,-2.04)
-			_extra(pos,true)
+			_extra(pos,true,["Delphine","Bram","Oskar","Rafa","","","","",""][i])
 		obstacles.append(Rect2(-2.16,-2.54,3.65,1.02))
 	limits.position.y = -3.0
 	limits.end = Vector2(1.62,5.0)
@@ -328,6 +378,9 @@ func start_conversation() -> void:
 	if in_dialogue or isa.position.distance_to(destination) > 0.94:
 		return
 	in_dialogue = true
+	if location in INTERIORS:
+		cam.position = Vector3(-1.9,3.25,5.35)
+		cam.look_at(Vector3(-0.24,0.82,-1.25))
 	caption.hide()
 	marker.hide()
 	player.play("idle",0.18)
@@ -395,3 +448,104 @@ func _physics_process(delta: float) -> void:
 	var weight := minf(1,delta*1.9)
 	cam.position = cam.position.lerp(aim+Vector3(-2.9,4.25,8.15),weight)
 	cam.look_at((-cam.global_basis.z*8.9+cam.position).lerp(aim,weight))
+
+func _shelter() -> void:
+	var lean := location == "leanto"
+	limits = Rect2(-3.4,-0.3,5.45,5.3)
+	destination = Vector3(-0.4,0,0.45)
+	for i in 36:
+		box(self,Vector3(0,-0.07,6.6-i*0.32),Vector3(13,0.14,0.314),WOOD.darkened(random.randf_range(0.05,0.38)))
+	if not lean:
+		box(self,Vector3(0,5.5,-3.92),Vector3(13,5.2,0.19),DARK)
+		for side in [-1,1]:
+			box(self,Vector3(side*5.15,3.4,0.5),Vector3(0.18,7,9),WOOD.darkened(0.45))
+			for z in [-3.6,-1.1,1.4,3.9]:
+				box(self,Vector3(side*4.95,2.7,z),Vector3(0.23,5.4,0.23),DARK)
+			for i in 3:
+				var barrel := group(self,Vector3(side*(4.26-0.48*(i%2)),0,1.4+i*0.86))
+				post(barrel,Vector3.UP*0.49,0.43,0.98,WOOD)
+				for h in [0.14,0.84]:
+					post(barrel,Vector3.UP*h,0.45,0.09,DARK)
+				for j in 5:
+					var coil := TorusMesh.new()
+					coil.inner_radius = 0.26-j*0.017
+					coil.outer_radius = 0.327-j*0.017
+					piece(barrel,coil,Vector3.UP*(1.0+0.05*j),BRASS)
+	else:
+		var canvas := box(self,Vector3(0,3.76,-2.7),Vector3(8.6,0.1,3.2),TEAL)
+		canvas.rotation.x = -0.21
+	light(self,Vector3(-2,2.6,3.7),Color("#99d5e8"),1.8,5)
+	for i in 40:
+		var x := -6.4+i*0.32
+		if lean and absf(x)>2.8:
+			continue
+		var plank := WOOD.darkened(random.randf_range(0.18,0.48))
+		box(self,Vector3(x,0.66,-4),Vector3(0.313,1.32,0.14),plank)
+		if absf(x)<1.1:
+			box(self,Vector3(x,2.1,-4.1),Vector3(0.32,1.6,0.1),GOLD if morning else Color("#6396a6"),0.33 if morning else 0.22)
+		else:
+			box(self,Vector3(x,2.96,-4),Vector3(0.313,3.28,0.14),plank)
+	for x in [-3.9,-1.14,1.14,3.9]:
+		box(self,Vector3(x,2.25,-3.8),Vector3(0.18,4.5,0.24),DARK)
+	for y in [1.32,2.85,3.65]:
+		box(self,Vector3(0,y,-3.83),Vector3(12,0.14,0.22),DARK)
+	for side in [-1,1]:
+		for i in 13:
+			for direction in [-1,1]:
+				var x: float = side*(1.25+i*0.26)
+				var length := minf(1.98,(12-i if direction==1 else i)*0.46)
+				if length>0:
+					rod(self,Vector3(x,3.52,-3.49),Vector3(x+side*direction*length*0.55,3.52-length,-3.42),0.013,BRASS)
+		for i in 8:
+			round_piece(self,Vector3(side*(1.25+i*0.44),3.52,-3.48),Vector3.ONE*0.13,LINEN)
+	var lamp := group(self,Vector3(-0.45,2.67,-1.65))
+	post(lamp,Vector3.UP,0.021,2,DARK)
+	post(lamp,Vector3.ZERO,0.47,0.24,BRASS,0.09)
+	post(lamp,Vector3.DOWN*0.19,0.114,0.21,GOLD,0.114,5)
+	light(lamp,Vector3.DOWN*0.39,GOLD,2.2 if location=="watch" else 6.7,6)
+	light(self,Vector3(0,1.9,-3.25),GOLD if morning else Color("#92d6ec"),1.55 if morning else 1.1,5)
+	if lean:
+		_extra(Vector3(-0.45,0,-1.6),false,"Rafa").rotation.y = 0
+		box(self,Vector3(-0.4,0.8,-0.77),Vector3(2.5,0.12,0.82),WOOD)
+		for x in [-1.42,0.62]:
+			box(self,Vector3(x,0.39,-0.77),Vector3(0.14,0.78,0.67),DARK)
+		box(self,Vector3(-0.4,0.88,-0.77),Vector3(1,0.03,0.72),TEAL)
+		box(self,Vector3(-0.4,0.9,-0.77),Vector3(0.46,0.02,0.61),LINEN)
+		for i in 11:
+			box(self,Vector3(-0.42,0.914,-1+i*0.042),Vector3(random.randf_range(0.17,0.35),0.005,0.009),DARK)
+		obstacles.append(Rect2(-1.92,-1.5,3,1.45))
+		return
+	for i in 3:
+		_sleeper(Vector3(-1.8+i*1.8,0,-1.8),i)
+	if location == "hand":
+		_extra(Vector3(-1.15,0,-0.84),true,caller).rotation.y = 0.38
+	elif location in ["watch","watchDawn","side"]:
+		_sleeper(Vector3(-2.55,0,-1.8),3)
+		destination.x = -1.8
+	else:
+		_extra(Vector3(-2.83,0,-1.28),location=="eight","Delphine").rotation.y = 1.1
+		post(self,Vector3(-2.22,0.24,-0.86),0.21,0.48,WOOD)
+		post(self,Vector3(-2.22,0.61,-0.86),0.11,0.26,TEAL)
+		post(self,Vector3(-2.22,0.75,-0.86),0.12,0.04,BRASS)
+		if location=="eight":
+			_extra(Vector3(2.9,0,-0.94),false,"Bram").rotation.y = -1.1
+			for i in 4:
+				_extra(Vector3(3.36,0,0.25+i*0.86),false).rotation.y = -2.45
+		else:
+			destination.x = -2.2
+
+
+func _sleeper(at: Vector3, index: int) -> void:
+	var bed := group(self,at)
+	bed.name = ["Tomas","Ilse","Grace","June"][index]
+	box(bed,Vector3(0,0.045,0),Vector3(0.75,0.09,2.2),LINEN)
+	round_piece(bed,Vector3(0,0.15,-0.76),Vector3(0.69,0.19,0.55),LINEN)
+	round_piece(bed,Vector3(0,0.32,-0.79),Vector3(0.34,0.31,0.39),[DARK,Color("#824229"),WOOD,DARK][index])
+	round_piece(bed,Vector3(0,0.39,-0.71),Vector3(0.26,0.21,0.28),Color("#be835a"))
+	var cloth: Color = [TEAL,Color("#4a596b"),Color("#924839"),Color("#535474")][index]
+	var quilt := group(bed,Vector3(0,0.14,0.17))
+	round_piece(quilt,Vector3.ZERO,Vector3(0.68,0.59,1.78),cloth)
+	round_piece(quilt,Vector3(0,0.06,-0.49),Vector3(0.69,0.51,0.33),cloth.lightened(0.19))
+	var breath := quilt.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	breath.tween_property(quilt,"scale:y",1.09,1.75+index*0.15)
+	breath.tween_property(quilt,"scale:y",1.0,2.1)
