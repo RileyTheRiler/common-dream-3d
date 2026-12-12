@@ -86,3 +86,4 @@ godot/scripts/locations/shore.gd#beach,Godot 4.8 procedural scene,Night Eleven f
 godot/scripts/locations/shore.gd#tea,Godot 4.8 procedural mesh,Lamplight props_tea_tin_v1,0,2026-12-11,painted tin on camp chest
 godot/scripts/locations/shore.gd#extra,Godot 4.8 procedural mesh,background figure blocking,0,2026-12-11,temporary crowds and seated islanders
 godot/shaders/harbor_water.gdshader,Godot 4.8 spatial shader,Lamplight harbor water,0,2026-12-11,animated waves and broken reflections
+godot/scripts/locations/shore.gd#marker,Godot 4.8 TorusMesh,walk destination ring,0,2026-12-11,procedural marker hidden during dialogue

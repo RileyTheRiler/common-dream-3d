@@ -4,7 +4,14 @@ const ISA := preload("res://assets/characters/isa/isa_mixamo_v2.glb")
 signal conversation_requested
 var location := "dream"
 var in_dialogue := false
-var assisted := false
+var path: PackedVector3Array
+var marker: MeshInstance3D
+const PLACE := {
+	"fire":"The beach fire", "pim":"The bedrolls", "morning":"Morning at the fire",
+	"night":"The island camp", "linnet":"The Linnet at the inlet", "dream":"Fishmarket Quay",
+	"quay":"Fishmarket Quay", "gangway":"The gangway", "berth":"The Linnet’s berth",
+	"dawn":"First light on the quay"
+}
 var destination := Vector3(0,0,-1.8)
 var isa: Node3D
 var player: AnimationPlayer
@@ -75,6 +82,13 @@ func _ready() -> void:
 	caption.add_theme_constant_override("outline_size",5)
 	caption.add_theme_color_override("font_outline_color",Color("#101d26"))
 	layer.add_child(caption)
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.35
+	ring.outer_radius = 0.386
+	ring.rings = 32
+	ring.ring_segments = 6
+	marker = piece(self,ring,destination + Vector3.UP*0.045,GOLD,1.35)
+
 
 func _environment() -> void:
 	var world := WorldEnvironment.new()
@@ -291,13 +305,31 @@ func _beach() -> void:
 	limits.end = Vector2(1.62,5.0)
 
 func approach_target() -> void:
-	assisted = true
+	# Build a small clearance grid only when the player asks for a walk.
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(-20,-25,32,53)
+	grid.cell_size = Vector2.ONE * 0.2
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	var start := Vector2i((Vector2(isa.position.x,isa.position.z)/0.2).round())
+	var end := Vector2i((Vector2(destination.x,destination.z)/0.2).round())
+	for x in range(grid.region.position.x,grid.region.end.x):
+		for z in range(grid.region.position.y,grid.region.end.y):
+			var id := Vector2i(x,z)
+			if id != start and id != end and not _clear(Vector3(x*0.2,0,z*0.2)):
+				grid.set_point_solid(id)
+	path.clear()
+	for point in grid.get_point_path(start,end):
+		path.append(Vector3(point.x,0,point.y))
+	path.append(destination)
+
 
 func start_conversation() -> void:
 	if in_dialogue or isa.position.distance_to(destination) > 0.94:
 		return
 	in_dialogue = true
 	caption.hide()
+	marker.hide()
 	player.play("idle",0.18)
 	conversation_requested.emit()
 
@@ -331,8 +363,13 @@ func _physics_process(delta: float) -> void:
 	if in_dialogue:
 		return
 	var dir := Vector3.ZERO
-	if assisted:
-		dir = isa.position.direction_to(destination)
+	if not path.is_empty():
+		while not path.is_empty() and isa.position.distance_to(path[0]) < 0.055:
+			path.remove_at(0)
+		if path.is_empty():
+			start_conversation()
+			return
+		dir = isa.position.direction_to(path[0])
 	else:
 		for pair in [[KEY_W,KEY_UP,Vector3.FORWARD],[KEY_S,KEY_DOWN,Vector3.BACK],[KEY_A,KEY_LEFT,Vector3.LEFT],[KEY_D,KEY_RIGHT,Vector3.RIGHT]]:
 			if Input.is_physical_key_pressed(pair[0]) or Input.is_physical_key_pressed(pair[1]):
@@ -340,7 +377,7 @@ func _physics_process(delta: float) -> void:
 		dir = dir.normalized()
 	if dir.length_squared() > 0.01:
 		var step := dir * delta * 2.0
-		if assisted or _clear(isa.position + step):
+		if not path.is_empty() or _clear(isa.position + step):
 			isa.position += step
 		elif _clear(isa.position + Vector3(step.x,0,0)):
 			isa.position.x += step.x
@@ -351,10 +388,9 @@ func _physics_process(delta: float) -> void:
 			player.play("walk",0.2)
 	elif player.current_animation != "idle":
 		player.play("idle",0.2)
-	if assisted and isa.position.distance_to(destination) < 0.08:
-		start_conversation()
+	marker.scale = Vector3.ONE * (1.0 + 0.045 * sin(elapsed*3))
 	var near := isa.position.distance_to(destination) < 0.94
-	caption.text = "E   /   Continue" if near else "WASD or arrows to walk   /   E to continue"
+	caption.text = PLACE[location] + "    /    " + ("E to continue" if near else "Walk to the ring with WASD or arrows")
 	var aim := isa.position*0.58 + Vector3(0.1 if at_camp else 1.0,0.85,-0.85)
 	var weight := minf(1,delta*1.9)
 	cam.position = cam.position.lerp(aim+Vector3(-2.9,4.25,8.15),weight)
