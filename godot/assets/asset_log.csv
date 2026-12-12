@@ -136,3 +136,15 @@ godot/assets/characters/grace/grace_rigged_v1.glb,Hunyuan3D-2mv local + Blender 
 godot/assets/concept/pim_sheet_v1.png,ChatGPT (Lamplight art pass),four-view turnaround,0,2026-12-12,copied from art/lamplight/07_models/pim.png; SHA-1 matches
 godot/assets/characters/pim/pim_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.25 m from pim_sheet_v1 with idle walk talk sit; side paint refit on the head
 godot/scripts/locations/shore.gd#_rules_door,Godot 4.8 procedural meshes + Label3D,shed door with chalked camp rules,0,2026-12-12,text from night_eleven.json eight
+godot/assets/concept/extra_alto_sheet_v1.png,ChatGPT (Lamplight art pass),four-view background turnaround,0,2026-12-12,copied from art/lamplight/09_extras/alto.png; SHA-1 matches
+godot/assets/characters/alto/alto_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.62 m background islander from extra_alto_sheet_v1 with idle walk talk sit
+godot/assets/concept/extra_apprentice_sheet_v1.png,ChatGPT (Lamplight art pass),four-view background turnaround,0,2026-12-12,copied from art/lamplight/09_extras/apprentice.png; SHA-1 matches
+godot/assets/characters/apprentice/apprentice_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.72 m background islander from extra_apprentice_sheet_v1 with idle walk talk sit
+godot/assets/concept/extra_bass_sheet_v1.png,ChatGPT (Lamplight art pass),four-view background turnaround,0,2026-12-12,copied from art/lamplight/09_extras/bass.png; SHA-1 matches
+godot/assets/characters/bass/bass_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.85 m background islander from extra_bass_sheet_v1 with idle walk talk sit
+godot/assets/concept/extra_diver_sheet_v1.png,ChatGPT (Lamplight art pass),four-view background turnaround,0,2026-12-12,copied from art/lamplight/09_extras/diver.png; SHA-1 matches
+godot/assets/characters/diver/diver_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.80 m background islander from extra_diver_sheet_v1 with idle walk talk sit
+godot/assets/concept/extra_fisher_sheet_v1.png,ChatGPT (Lamplight art pass),four-view background turnaround,0,2026-12-12,copied from art/lamplight/09_extras/fisher.png; SHA-1 matches
+godot/assets/characters/fisher/fisher_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.70 m background islander from extra_fisher_sheet_v1 with idle walk talk sit
+godot/assets/concept/extra_mender_sheet_v1.png,ChatGPT (Lamplight art pass),four-view background turnaround,0,2026-12-12,copied from art/lamplight/09_extras/mender.png; SHA-1 matches
+godot/assets/characters/mender/mender_rigged_v1.glb,Hunyuan3D-2mv local + Blender 5.3.1,seed 12345 and local 20-bone rig,0,2026-12-12,1.52 m background islander from extra_mender_sheet_v1 with idle walk talk sit

@@ -6,7 +6,8 @@ import sys
 from PIL import Image
 
 HEIGHT = {"delphine": 1.67, "bram": 1.76, "rafa": 1.64, "oskar": 1.8, "matti": 1.78,
-          "ilse": 1.66, "grace": 1.70, "pim": 1.25}
+          "ilse": 1.66, "grace": 1.70, "pim": 1.25,
+          "alto": 1.62, "apprentice": 1.72, "bass": 1.85, "diver": 1.80, "fisher": 1.70, "mender": 1.52}
 
 
 def finish(name, blender):

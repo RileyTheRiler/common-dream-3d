@@ -215,10 +215,18 @@ const CAST := {
 	"Ilse":"res://assets/characters/ilse/ilse_rigged_v1.glb",
 	"Grace":"res://assets/characters/grace/grace_rigged_v1.glb",
 	"Pim":"res://assets/characters/pim/pim_rigged_v1.glb",
-	"Matti":"res://assets/characters/matti/matti_rigged_v1.glb"
+	"Matti":"res://assets/characters/matti/matti_rigged_v1.glb",
+	"Alto":"res://assets/characters/alto/alto_rigged_v1.glb",
+	"Apprentice":"res://assets/characters/apprentice/apprentice_rigged_v1.glb",
+	"Bass":"res://assets/characters/bass/bass_rigged_v1.glb",
+	"Diver":"res://assets/characters/diver/diver_rigged_v1.glb",
+	"Fisher":"res://assets/characters/fisher/fisher_rigged_v1.glb",
+	"Mender":"res://assets/characters/mender/mender_rigged_v1.glb"
 }
-# Anonymous islanders repainted from the cast rigs (tools/chars/make_variant.py).
-const CROWD := ["a","b","c","d","e","f"]
+# Background islanders: the six Lamplight extras built from their sheets, plus four of the repaints for variety.
+const CROWD := ["alto/alto_rigged_v1","apprentice/apprentice_rigged_v1","bass/bass_rigged_v1",
+	"diver/diver_rigged_v1","fisher/fisher_rigged_v1","mender/mender_rigged_v1",
+	"crowd/crowd_a_v1","crowd/crowd_b_v1","crowd/crowd_c_v1","crowd/crowd_d_v1"]
 
 func _islander(person: Node3D, role: String, seated: bool) -> void:
 	var scene := load(CAST[role]) as PackedScene
@@ -249,7 +257,7 @@ func _extra(pos: Vector3, seated: bool, role := "") -> Node3D:
 	if role in CAST:
 		_islander(person,role,seated)
 		return person
-	var model := (load("res://assets/characters/crowd/crowd_%s_v1.glb" % CROWD[random.randi_range(0,CROWD.size()-1)]) as PackedScene).instantiate() as Node3D
+	var model := (load("res://assets/characters/%s.glb" % CROWD[random.randi_range(0,CROWD.size()-1)]) as PackedScene).instantiate() as Node3D
 	person.add_child(model)
 	if seated:
 		model.position.y = -0.38
@@ -674,8 +682,9 @@ func _shelter() -> void:
 		_tea_tin(self,Vector3(-2.22,0.614,-0.86),0.7)
 		if location=="eight":
 			_extra(Vector3(3.45,0,-2.35),false,"Bram").rotation.y = -1.25
+			# Bram's choir: four voices that can't agree on a key.
 			for i in 4:
-				_extra(Vector3(3.36,0,0.25+i*0.86),false).rotation.y = -2.45
+				_extra(Vector3(3.36,0,0.25+i*0.86),false,["Alto","Bass","Apprentice","Mender"][i]).rotation.y = -2.45
 		else:
 			destination.x = -2.2
 
