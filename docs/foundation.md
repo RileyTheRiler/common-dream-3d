@@ -25,7 +25,7 @@ Each move is one commit. It is kept only if the 27,000-run replay and the window
 3. Dialogue box and portraits: speaker slots, choice buttons, fade between places, mood portraits keyed by node.
 4. Location staging: walk-to-mark pathing, approach and talk camera, kneel and reach staging, crowd extras from a list of models. Walking is done (2026-12-12: `addons/gamekit/staging/walk_area.gd`; shore.gd uses it). Camera shots and follow are done (`camera_moves.gd`). Next: the bakery scene onto walk_area.
 5. Set-piece builders: box, post, rod and light helpers, with the palette passed in by the game. (done 2026-12-12: `addons/gamekit/staging/set_builder.gd`; Common Dream keeps its palette in `scripts/locations/set_pieces.gd`).
-6. Test harness: seeded replay against a baseline CSV, UI route coverage, windowed captures.
+6. Test harness: seeded replay against a baseline CSV, UI route coverage, windowed captures. Seeded coverage runs are done (2026-12-12: `addons/gamekit/testing/story_walk.gd`; `tests/kit_walk.gd` runs Night Eleven through it). The browser-baseline replay stays Common Dream's own.
 7. Character pipeline: sheet to rigged, painted model to sleeper, already in `tools/chars` and `tools/isa`, renamed and documented as kit tools.
 
 8. Starter project and new-game script (done 2026-12-12: `addons/gamekit/starter/`, `tools/kit/new_game.sh`, checked by making a game in a scratch folder: kit test PASS, starter renders windowed). A standalone kit repo waits on Riley.

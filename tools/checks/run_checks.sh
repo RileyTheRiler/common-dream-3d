@@ -14,6 +14,7 @@ if [ "$1" = "--replay" ]; then
   grep "PASS" $o.days.log
 fi
 echo "== kit"; timeout 900 "$G" --headless --path godot -s res://addons/gamekit/tests/story_runner_test.gd > $o.kit.log 2>&1; grep "PASS\|FAIL" $o.kit.log
+echo "== kit walk"; timeout 900 "$G" --headless --path godot -s res://tests/kit_walk.gd > $o.kitwalk.log 2>&1; grep "PASS\|FAIL" $o.kitwalk.log
 echo "== ui"; timeout 900 "$G" --path godot --resolution 1280x720 -s res://tests/replay.gd -- --ui-coverage > $o.ui.log 2>&1; grep "PASS UI coverage\|ERROR" $o.ui.log
 echo "== walks"; timeout 900 "$G" --path godot --resolution 1280x720 -s res://tests/shore.gd > $o.walk.log 2>&1; echo "$(grep -c PASS $o.walk.log) passed"; grep FAIL $o.walk.log
 for f in --beds --tea --visits; do
