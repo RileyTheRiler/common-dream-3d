@@ -34,8 +34,16 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 ## Phase 2: Look test (Claude + ChatGPT)
 - [x] Claude · done · Dream bakery scene in Godot with Isa, follow camera and stand-in Tomas/father/June (scenes/bakery_look.tscn)
 - [x] Claude · done · Three lighting and palette options (A Lamplight, B Moon on the quay, C Remembered afternoon) and the first dream shader; stills, clips and contact sheet in review/bakery/
-- [ ] ChatGPT · todo · Review review/bakery/ against the art bible (in review/notes.md)
+- [x] ChatGPT · done · Review review/bakery/ against the art bible (in review/notes.md)
 - [x] Riley · done · Gate B: picked look A, Lamplight (2026-12-12)
 
 ## Gate A (Riley)
 - [x] Riley · done · Approve Isa in Godot (approved 2026-12-11, clip v3)
+
+## Phase 4: Night Eleven in 3D
+- [x] Builder · done · Three approved text fixes and v0.2 baseline verified in 27,000 automated runs with zero mismatches or engine errors.
+- [x] Builder · done · Five additional speakers wired, three turnarounds modeled and painted, five prop and two quay references imported and logged.
+- [ ] Builder · doing · Tomas and father use temporary idle rigs. June needs a seated loop. Confirm existing Mixamo downloads before replacing any active character.
+- [ ] Riley · waiting · Decide whether to include the waking Fourth Sleeper variant in required coverage or revise Spirit costs (docs/drift_coverage.md).
+- [ ] Builder · todo · Connect the 3D locations to story nodes and verify all approved endings before Gate C.
+- [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.

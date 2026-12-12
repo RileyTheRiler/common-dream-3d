@@ -66,3 +66,6 @@ godot/assets/concept/props_tea_tin_v1.png,ChatGPT,Lamplight 04_props,0,2026-12-1
 godot/assets/concept/props_workbench_v1.png,ChatGPT,Lamplight 04_props,0,2026-12-11,concept reference from 04_props/workbench.png
 godot/assets/concept/quay_mooring_v1.png,ChatGPT,Lamplight 05_quay,0,2026-12-11,concept reference from 05_quay/mooring.png
 godot/assets/concept/quay_steps_v1.png,ChatGPT,Lamplight 05_quay,0,2026-12-11,concept reference from 05_quay/steps.png
+tools/chars/.build/tomas.fbx,Blender 5.3.1 (tools/chars/glb_to_fbx.py),tomas_textured_v1,0,2026-12-11,local temporary Mixamo input with embedded albedo
+tools/chars/.build/father.fbx,Blender 5.3.1 (tools/chars/glb_to_fbx.py),father_textured_v1,0,2026-12-11,local temporary Mixamo input with embedded albedo
+tools/chars/.build/june.fbx,Blender 5.3.1 (tools/chars/glb_to_fbx.py),june_textured_v1,0,2026-12-11,local temporary Mixamo input with embedded albedo
