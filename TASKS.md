@@ -61,5 +61,5 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Gate C candidate: 13 stills and a 75 s windowed tour (v2) in review/gate_c (2026-12-12)
 
 ## Gate C (Riley)
-- [ ] Riley · waiting · Approve the Night Eleven slice from review/gate_c (Phase 5 waits on this)
+- [x] Riley · done · Approved the Night Eleven slice from review/gate_c tour v2 (approved 2026-12-12)
 - [ ] Riley · waiting · Two or three full reads of the integrated slice. Both prior click-throughs were smoke tests only.
