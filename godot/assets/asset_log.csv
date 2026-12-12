@@ -76,3 +76,7 @@ godot/assets/characters/father/father_mixamo_v1_father_textured_v1_albedo.png,Go
 godot/assets/characters/june/june_rigged_v1.glb,Blender 5.3.1 (tools/isa/autorig.py --sit),june_textured_v1 procedural seated loop,0,2026-12-11,temporary rig pending Mixamo
 godot/assets/characters/june/june_rigged_v1_june_textured_v1_albedo.png,Godot 4.8,embedded Blender GLB texture,0,2026-12-11,extracted original June paint
 godot/scripts/bakery/knead.gd,Godot 4.8 SkeletonModifier3D,Tomas two-bone procedural knead,0,2026-12-11,over Mixamo idle with synchronized dough
+godot/scripts/bakery/bakery_look.gd#lamp,Godot 4.8 procedural mesh,Lamplight props_lamp_v1,0,2026-12-11,painted sheet UV regions and primitive meshes
+godot/scripts/bakery/bakery_look.gd#oven,Godot 4.8 procedural mesh,Lamplight props_oven_v1,0,2026-12-11,painted sheet UV regions and primitive meshes
+godot/scripts/bakery/bakery_look.gd#loaves,Godot 4.8 procedural mesh,Lamplight props_loaves_v1,0,2026-12-11,painted sheet UV regions and primitive meshes
+godot/scripts/bakery/bakery_look.gd#workbench,Godot 4.8 procedural mesh,Lamplight props_workbench_v1,0,2026-12-11,painted sheet UV regions and primitive meshes

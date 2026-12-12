@@ -210,7 +210,7 @@ func _build_environment() -> void:
 	room_root.add_child(moon)
 
 	oven_light = OmniLight3D.new()
-	oven_light.position = Vector3(-2.75, 0.75, -1.55)
+	oven_light.position = Vector3(-2.57, 0.75, -1.2)
 	oven_light.light_color = _c("oven")
 	oven_light.light_energy = P["oven_energy"]
 	oven_light.omni_range = 7.5
@@ -470,22 +470,37 @@ func _door() -> void:
 	mat.rotation.y = 0.04
 
 
+# Normalized UV regions from the painted orthographic prop sheets.
+func _paint_prop(piece: MeshInstance3D, prop: String, region: Rect2) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load("res://assets/concept/props_%s_v1.png" % prop)
+	mat.uv1_scale = Vector3(region.size.x, region.size.y, 1)
+	mat.uv1_offset = Vector3(region.position.x, region.position.y, 0)
+	mat.roughness = 0.92
+	piece.material_override = mat
+
+
 func _oven() -> void:
-	# Brick hearth with a domed bread oven, mouth glowing toward the room.
-	var r := room_root
 	var o := Node3D.new()
 	o.position = Vector3(-3.25, 0, -2.45)
 	o.rotation.y = deg_to_rad(28)
-	r.add_child(o)
-	_box(o, Vector3(0, 0.5, 0), Vector3(2.1, 1.0, 1.7), _c("brick"))
-	_box(o, Vector3(0, 1.03, 0), Vector3(2.2, 0.08, 1.8), _c("trim").darkened(0.1))
-	# Dome: a full sphere sunk halfway into the hearth.
-	_blob(o, Vector3(0, 1.0, -0.05), Vector3(1.8, 1.35, 1.5), _c("brick").lightened(0.06))
-	_cyl(o, Vector3(0.45, 2.1, -0.35), 0.16, 0.2, 1.6, _c("brick").darkened(0.15))
-	# Mouth.
-	_box(o, Vector3(0, 1.35, 0.68), Vector3(0.9, 0.6, 0.12), _c("brick").darkened(0.3))
-	oven_glow = _box(o, Vector3(0, 1.32, 0.7), Vector3(0.66, 0.42, 0.1), _c("oven"), 1.1)
-	_box(o, Vector3(0, 0.45, 0.86), Vector3(1.6, 0.55, 0.04), _c("wood").darkened(0.35))
+	room_root.add_child(o)
+	var hearth := _box(o, Vector3(0, 0.74, 0), Vector3(2.1, 1.48, 1.7), _c("brick"))
+	_paint_prop(hearth, "oven", Rect2(0.078, 0.57, 0.105, 0.19))
+	var face := _box(o, Vector3(0, 0.74, 0.85), Vector3(2.1, 1.48, 0.02), _c("brick"))
+	_paint_prop(face, "oven", Rect2(0.704, 0.214, 0.238, 0.248))
+	var slab := _box(o, Vector3(0, 1.53, 0), Vector3(2.25, 0.13, 1.83), _c("trim"))
+	_paint_prop(slab, "oven", Rect2(0.14, 0.292, 0.125, 0.038))
+	_box(o, Vector3(0, 1.82, -0.25), Vector3(0.55, 0.48, 0.56), _c("brick"))
+	_box(o, Vector3(0, 2.08, -0.25), Vector3(0.64, 0.09, 0.64), _c("trim"))
+	_box(o, Vector3(0, 0.71, 0.88), Vector3(1.15, 0.74, 0.08), Color("#352221"))
+	oven_glow = _box(o, Vector3(0, 0.65, 0.93), Vector3(0.96, 0.39, 0.02), _c("oven"), 0.8)
+	var embers := StandardMaterial3D.new()
+	embers.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	embers.albedo_color = _c("oven")
+	oven_glow.material_override = embers
+	for i in 4:
+		_blob(o, Vector3(-0.33 + i * 0.22, 0.5, 0.956), Vector3(0.29, 0.13, 0.1), _c("brick").darkened(0.45))
 	# Peel leaning on the hearth.
 	var peel := Node3D.new()
 	peel.position = Vector3(1.15, 0, 0.6)
@@ -499,6 +514,7 @@ func _oven() -> void:
 func _loaf(parent: Node3D, pos: Vector3, yaw: float, big: float = 1.0) -> void:
 	var l := _blob(parent, pos, Vector3(0.34, 0.15, 0.2) * big, _c("crust"))
 	l.rotation.y = yaw
+	_paint_prop(l, "loaves", Rect2(0.158, 0.34, 0.135, 0.145))
 	for i in 3:
 		var s := _box(l, Vector3(-0.22 + i * 0.22, 0.42, 0), Vector3(0.05, 0.06, 0.7), _c("dough").lightened(0.15))
 		s.rotation.y = 0.5
@@ -511,25 +527,32 @@ func _workbench() -> void:
 	r.add_child(b)
 	_box(b, Vector3(0, 0.45, 0), Vector3(2.9, 0.9, 1.0), _c("wood"))
 	_box(b, Vector3(0, 0.94, 0), Vector3(3.1, 0.09, 1.15), _c("trim"))
+	var front := _box(b, Vector3(0, 0.45, 0.515), Vector3(2.9, 0.89, 0.04), _c("wood"))
+	_paint_prop(front, "workbench", Rect2(0.69, 0.21, 0.289, 0.215))
+	var top := _box(b, Vector3(0, 0.985, 0), Vector3(3.09, 0.012, 1.14), _c("trim"))
+	_paint_prop(top, "workbench", Rect2(0.69, 0.568, 0.283, 0.22))
 	for x in [-0.95, 0.0, 0.95]:
-		_box(b, Vector3(x, 0.55, 0.51), Vector3(0.85, 0.5, 0.03), _c("wood").darkened(0.12))
+		_box(b, Vector3(x, 0.63, 0.54), Vector3(0.23, 0.09, 0.04), _c("wood").darkened(0.35))
 		_box(b, Vector3(x, 0.66, 0.54), Vector3(0.18, 0.04, 0.04), _c("trim"))
 	# Floured board, dough under Tomas's hands, the father's loaves.
-	var cloth := _box(b, Vector3(-0.1, 1.0, -0.05), Vector3(1.9, 0.02, 0.75), _c("linen"))
+	var cloth := _box(b, Vector3(-0.1, 1.0, -0.05), Vector3(1.78, 0.02, 0.58), _c("linen"))
 	cloth.rotation.y = 0.05
 	dough_piece = _blob(b, Vector3(0.35, 1.06, -0.1), Vector3(0.42, 0.14, 0.32), _c("dough"))
 	_blob(b, Vector3(-0.7, 1.06, -0.1), Vector3(0.36, 0.13, 0.3), _c("dough"))
 	for i in 3:
-		_loaf(b, Vector3(-0.15 - i * 0.05, 1.08, 0.22 - i * 0.02), 0.1 * i)
+		_loaf(b, Vector3(-0.52 + i * 0.4, 1.07, 0.35), 0.1 * i)
 	# Two loaves set apart, already paid for, tied with string.
 	for i in 2:
-		_loaf(b, Vector3(1.15, 1.08, -0.16 + i * 0.27), 1.4, 1.05)
-		_box(b, Vector3(1.15, 1.13, -0.16 + i * 0.27), Vector3(0.03, 0.17, 0.22), _c("linen").lightened(0.1))
+		_loaf(b, Vector3(1.16, 1.07, -0.18 + i * 0.39), 0.08, 1.05)
+		_box(b, Vector3(1.16, 1.074, -0.18 + i * 0.39), Vector3(0.016, 0.16, 0.15), _c("linen").lightened(0.1))
 	_cyl(b, Vector3(-1.25, 1.05, 0.15), 0.15, 0.11, 0.13, _c("trim").darkened(0.2))
 	_cyl(b, Vector3(-1.25, 1.12, 0.15), 0.12, 0.12, 0.01, _c("linen"))
 	# Hanging lamp.
 	_cyl(r, Vector3(0, 2.6, -1.45), 0.012, 0.012, 1.0, _c("wood").darkened(0.4))
-	_cyl(r, Vector3(0, 2.12, -1.45), 0.07, 0.3, 0.2, _c("brick").darkened(0.2))
+	var shade := _cyl(r, Vector3(0, 2.12, -1.45), 0.075, 0.32, 0.2, _c("brick"))
+	_paint_prop(shade, "lamp", Rect2(0.208, 0.49, 0.232, 0.11))
+	_cyl(r, Vector3(0, 2.025, -1.45), 0.329, 0.329, 0.018, _c("trim"))
+	_cyl(r, Vector3(0, 2.27, -1.45), 0.055, 0.09, 0.11, _c("brick"))
 	_blob(r, Vector3(0, 2.02, -1.45), Vector3(0.12, 0.1, 0.12), _c("lamp"), 8.0)
 	_block_floor(0, -1.55, 3.2, 1.25)
 	_block_floor(-0.2, -2.3, 2.2, 0.6) # where the bakers stand
