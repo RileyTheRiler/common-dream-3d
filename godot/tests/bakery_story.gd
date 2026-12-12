@@ -21,6 +21,11 @@ func run():
 	ui.shown = ui.st.transcript.size()
 	ui.rules.enter("bakery")
 	ui._refresh()
+	if "--preview" in OS.get_cmdline_user_args():
+		root.title = "Common Dream 3D  /  Bakery preview  /  No playtest log"
+		ui.bakery.caption.text += "   /   PREVIEW"
+		ui.bakery.tree_exited.connect(_finish_preview, CONNECT_ONE_SHOT)
+		return
 	await create_timer(0.5).timeout
 	await capture("room")
 	assert(not ui.play_box.visible)
@@ -48,3 +53,9 @@ func run():
 	assert(ui.play_box.visible and ui.bakery.in_dialogue)
 	print("PASS manual interaction and bakery -> roll -> tomasChoice -> ", next_node)
 	quit()
+
+
+func _finish_preview():
+	# Stop before the next location. A fresh run starts at setup.
+	ui._show_setup.call_deferred()
+	root.title = "Common Dream 3D"
