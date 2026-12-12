@@ -45,3 +45,15 @@ godot/assets/portraits/lamplight/oskar_neutral.png,ChatGPT (Riley's subscription
 godot/assets/portraits/lamplight/oskar_resolve.png,ChatGPT (Riley's subscription),Lamplight portrait set (01_portraits),0,2026-12-11,887x887; ChatGPT's choices in art/lamplight/ASSUMPTIONS.md
 godot/assets/portraits/lamplight/rafa_neutral.png,ChatGPT (Riley's subscription),Lamplight portrait set (01_portraits),0,2026-12-11,887x887; ChatGPT's choices in art/lamplight/ASSUMPTIONS.md
 godot/assets/portraits/lamplight/rafa_shame.png,ChatGPT (Riley's subscription),Lamplight portrait set (01_portraits),0,2026-12-11,887x887; ChatGPT's choices in art/lamplight/ASSUMPTIONS.md
+godot/assets/characters/tomas/tomas_mesh_v1.glb,Hunyuan3D-2mv (local RTX 5050) + Blender 5.3.1 (tools/chars/make_mesh.py; tools/isa/cleanup_mesh.py),hunyuan3d-dit-v2-mv seed 12345,0,2026-12-11,from godot/assets/concept/tomas_turnaround_v1.png (ChatGPT Lamplight 03_turnarounds); 15k tris; 1.80 m
+godot/assets/characters/tomas/tomas_textured_v1.glb,Blender 5.3.1 (tools/isa/paint_from_sheet.py),projection of tomas_turnaround_v1,0,2026-12-11,front/side/back projection baked to 2048 albedo
+godot/assets/characters/tomas/tomas_textured_v1_albedo.png,Blender 5.3.1 (Cycles bake),projection of tomas_turnaround_v1,0,2026-12-11,albedo for tomas_textured_v1
+godot/assets/concept/tomas_turnaround_v1.png,ChatGPT (Riley's subscription),Lamplight 03_turnarounds,0,2026-12-11,front/side/back/three-quarter sheet
+godot/assets/characters/june/june_mesh_v1.glb,Hunyuan3D-2mv (local RTX 5050) + Blender 5.3.1 (tools/chars/make_mesh.py; tools/isa/cleanup_mesh.py),hunyuan3d-dit-v2-mv seed 12345,0,2026-12-11,from godot/assets/concept/june_turnaround_v1.png (ChatGPT Lamplight 03_turnarounds); 15k tris; 1.60 m
+godot/assets/characters/june/june_textured_v1.glb,Blender 5.3.1 (tools/isa/paint_from_sheet.py),projection of june_turnaround_v1,0,2026-12-11,front/side/back projection baked to 2048 albedo
+godot/assets/characters/june/june_textured_v1_albedo.png,Blender 5.3.1 (Cycles bake),projection of june_turnaround_v1,0,2026-12-11,albedo for june_textured_v1
+godot/assets/concept/june_turnaround_v1.png,ChatGPT (Riley's subscription),Lamplight 03_turnarounds,0,2026-12-11,front/side/back/three-quarter sheet
+godot/assets/characters/father/father_mesh_v1.glb,Hunyuan3D-2mv (local RTX 5050) + Blender 5.3.1 (tools/chars/make_mesh.py; tools/isa/cleanup_mesh.py),hunyuan3d-dit-v2-mv seed 12345,0,2026-12-11,from godot/assets/concept/father_turnaround_v1.png (ChatGPT Lamplight 03_turnarounds); 15k tris; 1.66 m
+godot/assets/characters/father/father_textured_v1.glb,Blender 5.3.1 (tools/isa/paint_from_sheet.py),projection of father_turnaround_v1,0,2026-12-11,front/side/back projection baked to 2048 albedo
+godot/assets/characters/father/father_textured_v1_albedo.png,Blender 5.3.1 (Cycles bake),projection of father_turnaround_v1,0,2026-12-11,albedo for father_textured_v1
+godot/assets/concept/father_turnaround_v1.png,ChatGPT (Riley's subscription),Lamplight 03_turnarounds,0,2026-12-11,front/side/back/three-quarter sheet
