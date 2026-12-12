@@ -56,8 +56,9 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Matti modeled from his turnaround; gangway staged with Matti, the clerk, Grace and her children. Fade-in between places. 14 walks, ten UI routes, beds, tea and visits passed (2026-12-12).
 - [x] ChatGPT · done · Lamplight art pass: turnarounds for Ilse, Grace and Pim, faces, lighting studies and storyboards (art/lamplight).
 - [x] Builder · done · Ilse, Grace and Pim built from their sheets and rigged locally; sleepers rebuilt; camp rules chalked on the shed door. Replay 27,000/27,000, ten UI routes, 14 walks, beds, tea and visits passed (2026-12-12).
-- [ ] Builder · todo · Grace's children and the background extras are still scaled repaints (sheets in art/lamplight/09_extras)
-- [x] Builder · done · Gate C candidate: 13 stills and a 75 s windowed tour in review/gate_c (2026-12-12)
+- [x] Builder · done · Six background islanders built from art/lamplight/09_extras; they form the choir and the quay crowd (2026-12-12).
+- [ ] Builder · todo · Grace's children are still scaled repaints (no turnaround sheet yet)
+- [x] Builder · done · Gate C candidate: 13 stills and a 75 s windowed tour (v2) in review/gate_c (2026-12-12)
 
 ## Gate C (Riley)
 - [ ] Riley · waiting · Approve the Night Eleven slice from review/gate_c (Phase 5 waits on this)
