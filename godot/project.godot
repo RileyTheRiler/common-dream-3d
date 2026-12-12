@@ -5,4 +5,5 @@ config_version=5
 [application]
 
 config/name="Common Dream 3D"
+run/main_scene="res://scenes/night_eleven_play.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")

@@ -25,3 +25,5 @@ godot/assets/characters/isa/isa_mixamo_v2.glb,Mixamo clips + Blender 5.3.1 (tool
 godot/scenes/bakery_look.tscn,Godot 4.8 (scripts/bakery/bakery_look.gd),none (procedural primitives + FastNoiseLite paint texture),0,2026-12-11,dream bakery look test: room and stand-in figures for Tomas/father/June built in script; no generated meshes
 godot/shaders/dream.gdshader,hand-written GLSL (Godot shader),none,0,2026-12-11,first dream post shader: edge softening/haze/fringe/vignette colour + 4-sector Kuwahara
 review/bakery/,Godot 4.8 --write-movie,none,0,2026-12-11,Gate B renders: looks A/B/C stills + 10.5 s clips; look A waking stills; contact sheet via godot/tools/contact_sheet.gd
+godot/assets/portraits/placeholder/isa_neutral.png,unrecorded,unrecorded,0,2026-12-12,copy of prototypes/bakery/portraits/isa_neutral.png; placeholder for the dialogue box until the portrait set is painted
+godot/assets/portraits/placeholder/tomas_neutral.png,unrecorded,unrecorded,0,2026-12-12,copy of prototypes/bakery/portraits/tomas_neutral.png; placeholder for the dialogue box until the portrait set is painted

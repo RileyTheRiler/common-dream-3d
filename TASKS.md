@@ -20,7 +20,8 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Claude · done · Extract story nodes, bonds, secrets, dice rules and endings into godot/data/night_eleven.json (format: docs/night_eleven_format.md)
 - [x] Claude · done · GDScript rules engine matching the browser build (godot/scripts/story/night_eleven_rules.gd)
 - [x] Claude · done · Headless replay of 27,000 runs: all 27,000 identical to the browser build run for run, transcripts included (godot/tests/reports/replay_report.md)
-- [ ] Claude · todo · Dialogue box with portrait slots; playtest log saved to a file
+- [x] Claude · done · Dialogue box with portrait slots; playtest log saved to a file (scenes/night_eleven_play.tscn, the main scene; logs in playtests/)
+- [ ] Riley · todo · Play Night Eleven to an ending in Godot (only Riley's own play counts as playtest evidence)
 
 ## Phase 1: Pipeline test (Claude + ChatGPT)
 - [ ] Claude · doing · Check the GPU with nvidia-smi (done: RTX 5050 Laptop, 8 GB; route recorded); Godot 4.8 present; Blender installed by Riley; Modly not yet installed
