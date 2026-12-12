@@ -12,9 +12,14 @@ extends Control
 
 const Rules := preload("res://scripts/story/night_eleven_rules.gd")
 const Rng := preload("res://scripts/story/mulberry32.gd")
-const PORTRAITS := {
-	"Isa": "res://assets/portraits/placeholder/isa_neutral.png",
-	"Tomas": "res://assets/portraits/placeholder/tomas_neutral.png",
+const PORTRAIT_DIR := "res://assets/portraits/lamplight/"
+## Lamplight portraits (ChatGPT; style in docs/art_bible_lamplight.md): neutral, plus one emotional
+## variant on the nodes in PORTRAIT_MOODS. Anyone missing here gets a name card.
+const PORTRAITS := {"Isa": "isa_neutral", "Tomas": "tomas_neutral", "June": "june_neutral"}
+const PORTRAIT_MOODS := {
+	"Isa": {"dawn": "isa_hesitant_smile", "watchDawn": "isa_hesitant_smile", "morning": "isa_hesitant_smile"},
+	"Tomas": {"tomasChoice": "tomas_hurt"},
+	"June": {"juneAsk": "june_concerned", "juneAlone": "june_concerned"},
 }
 const TOMAS_NODES := ["bakery", "tomasChoice"]
 const PRESETS := {
@@ -324,8 +329,9 @@ func _set_portrait(slot: Control, who: String) -> void:
 	var name := slot.get_node("Name") as Label
 	slot.visible = who != ""
 	name.text = who
-	if PORTRAITS.has(who) and ResourceLoader.exists(PORTRAITS[who]):
-		face.texture = load(PORTRAITS[who])
+	var file: String = PORTRAIT_MOODS.get(who, {}).get(str(st.get("node", "")), PORTRAITS.get(who, ""))
+	if file != "" and ResourceLoader.exists(PORTRAIT_DIR + file + ".png"):
+		face.texture = load(PORTRAIT_DIR + file + ".png")
 	else:
 		# No portrait painted yet: an initial on a plain card.
 		var img := Image.create(150, 160, false, Image.FORMAT_RGBA8)

@@ -25,7 +25,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 
 ## Phase 1: Pipeline test (Claude + ChatGPT)
 - [ ] Claude · doing · Check the GPU with nvidia-smi (done: RTX 5050 Laptop, 8 GB; route recorded); Godot 4.8 present; Blender installed by Riley; Modly not yet installed
-- [ ] ChatGPT · todo · One-page art bible from the Development Draft
+- [x] ChatGPT · done · One-page art bible (Lamplight, docs/art_bible_lamplight.md) and eight Lamplight portraits wired into the dialogue box
 - [x] ChatGPT · done · Isa concept sheet (take A v2, in godot/assets/concept/)
 - [x] Claude · done · Isa through a free local pipeline (no Meshy): mesh, paint, Mixamo rig with idle/walk/talk done (isa_mixamo_v1.glb; Blender fallback rig isa_rigged_v1.glb kept)
 - [x] Claude · done · Blender cleanup script (tools/isa/); Godot grey-box scene with follow camera (scenes/greybox_isa.tscn)
@@ -38,4 +38,4 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Riley · done · Gate B: picked look A, Lamplight (2026-12-12)
 
 ## Gate A (Riley)
-- [ ] Riley · waiting (Phase 1) · Approve Isa in Godot
+- [x] Riley · done · Approve Isa in Godot (approved 2026-12-11, clip v3)
