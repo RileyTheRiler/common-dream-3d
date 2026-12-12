@@ -8,7 +8,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [ ] Builder · todo · Reconcile the playable draft with the linked Phase 5 outline when accessible
 - [x] Builder · done · Round 3 textures on the hall, cliff and dream shore; Femi portraits; Gate D tour in review/gate_d
 - [ ] Builder · todo · Fold in ChatGPT round 4 (beach vote art, portraits, title, UI kit, cards) when it arrives
-- [ ] Builder · todo · Riley to play days 12 to 14 at least once (Continue to Day 12 after a non-sleeper ending)
+- [ ] Riley · todo · Play days 12 to 14 at least once (Continue to Day 12 after a non-sleeper ending)
 - [x] Builder · done · Move the camera helpers, node flow, dialogue box and seeded story walks into gamekit (docs/foundation.md)
 
 ## Open from earlier phases
