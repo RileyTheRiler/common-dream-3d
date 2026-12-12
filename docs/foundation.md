@@ -28,6 +28,8 @@ Each move is one commit. It is kept only if the 27,000-run replay and the window
 6. Test harness: seeded replay against a baseline CSV, UI route coverage, windowed captures.
 7. Character pipeline: sheet to rigged, painted model to sleeper, already in `tools/chars` and `tools/isa`, renamed and documented as kit tools.
 
+8. Starter project and new-game script (done 2026-12-12: `addons/gamekit/starter/`, `tools/kit/new_game.sh`, checked by making a game in a scratch folder: kit test PASS, starter renders windowed). A standalone kit repo waits on Riley.
+
 ## Full 3D arc on the kit
 
 Days 12 to 14 are built as kit users: new places are location scenes on the staging layer, and new
