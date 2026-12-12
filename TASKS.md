@@ -26,9 +26,9 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [ ] Claude · doing · Check the GPU with nvidia-smi (done: RTX 5050 Laptop, 8 GB; route recorded); Godot 4.8 present; Blender installed by Riley; Modly not yet installed
 - [ ] ChatGPT · todo · One-page art bible from the Development Draft
 - [x] ChatGPT · done · Isa concept sheet (take A v2, in godot/assets/concept/)
-- [ ] Claude · doing · Isa through a free local pipeline (no Meshy): mesh, paint and a fallback Blender rig with idle/walk/talk done (isa_rigged_v1.glb); Mixamo rig waits on Riley's sign-in in the Claude browser pane
+- [x] Claude · done · Isa through a free local pipeline (no Meshy): mesh, paint, Mixamo rig with idle/walk/talk done (isa_mixamo_v1.glb; Blender fallback rig isa_rigged_v1.glb kept)
 - [x] Claude · done · Blender cleanup script (tools/isa/); Godot grey-box scene with follow camera (scenes/greybox_isa.tscn)
-- [x] Claude · done · Screenshots vs concept sheet; Gate A clip v1 sent (review/isa/isa_gate_a_v1.avi)
+- [x] Claude · done · Screenshots vs concept sheet; Gate A clip v2 sent (review/isa/isa_gate_a_v2.avi, Mixamo rig)
 
 ## Gate A (Riley)
 - [ ] Riley · waiting (Phase 1) · Approve Isa in Godot

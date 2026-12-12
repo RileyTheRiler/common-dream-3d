@@ -3,7 +3,7 @@ extends Node3D
 ## WASD / arrows to walk, Shift to stroll slower, T to play the talk clip.
 ## Run with `-- --demo` to have Isa walk a fixed loop by herself (used for the Gate A clip).
 
-const ISA_SCENE := "res://assets/characters/isa/isa_rigged_v1.glb"
+const ISA_SCENE := "res://assets/characters/isa/isa_mixamo_v1.glb" # fallback: isa_rigged_v1.glb
 const WALK_SPEED := 1.35 # m/s, an unhurried walk
 const TURN_RATE := 8.0
 const CAM_OFFSET := Vector3(0.0, 1.9, 3.6)
