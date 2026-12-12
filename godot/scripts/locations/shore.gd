@@ -9,7 +9,10 @@ var tea_lid: Node3D
 var dose: Node3D
 var location := "dream"
 var in_dialogue := false
-var path: PackedVector3Array
+const WalkArea := preload("res://addons/gamekit/staging/walk_area.gd")
+var area := WalkArea.new()
+var path: PackedVector3Array:
+	get: return area.path
 var marker: MeshInstance3D
 const INTERIORS := ["shed","eight","watch","watchDawn","side","hand","leanto"]
 const PLACE := {
@@ -35,10 +38,9 @@ var morning := false
 var at_camp := false
 var leaving := false
 var base_position: Vector3
-var limits := Rect2(-3.5,-4.4,4.65,9.4)
-var obstacles: Array[Rect2] = []
 
 func _ready() -> void:
+	area.limits = Rect2(-3.5,-4.4,4.65,9.4)
 	random.seed = 1140
 	at_camp = location in INTERIORS or location in ["fire","night","morning","pim"]
 	shore = at_camp or location == "linnet"
@@ -60,7 +62,7 @@ func _ready() -> void:
 			boat.rotation.y = -0.77
 			boat.rotation.z = 0.065
 			destination = Vector3(0.0,0,0.3)
-			obstacles.append(Rect2(0.5,0.35,1.3,3.0))
+			area.obstacles.append(Rect2(0.5,0.35,1.3,3.0))
 		else:
 			_line()
 	isa = ISA.instantiate()
@@ -182,14 +184,14 @@ func _quay() -> void:
 		post(pole,Vector3(1,3.68,0),0.38,0.22,BRASS,0.09)
 		round_piece(pole,Vector3(1,3.56,0),Vector3(0.39,0.22,0.39),GOLD,5.0)
 		light(pole,Vector3(1,3.25,0),GOLD,0.32 if morning else 2.85,5.9)
-		obstacles.append(Rect2(-3.21,z-0.32,0.64,0.64))
+		area.obstacles.append(Rect2(-3.21,z-0.32,0.64,0.64))
 	for z in [-8,-3.7,2.8,6]:
 		post(self,Vector3(1.29,0.31,z),0.19,0.62,DARK)
 		post(self,Vector3(1.29,0.61,z),0.25,0.13,BRASS)
-		obstacles.append(Rect2(0.88,z-0.42,0.82,0.84))
+		area.obstacles.append(Rect2(0.88,z-0.42,0.82,0.84))
 	for i in 7:
 		box(self,Vector3(0,0.08*i,5.55+i*0.34),Vector3(2.72,0.15,0.35),Color("#685959"))
-	limits.position.x = -3.22
+	area.limits.position.x = -3.22
 	if location == "quay":
 		destination = Vector3(-0.4,0,1.8)
 	if location == "dawn":
@@ -199,7 +201,7 @@ func _quay() -> void:
 
 	if location == "quay":
 		_extra(Vector3(-0.85,0,0.7),false,"Ilse").rotation.y = 0
-		obstacles.append(Rect2(-1.3,0.2,0.9,1))
+		area.obstacles.append(Rect2(-1.3,0.2,0.9,1))
 	if not morning:
 		for i in 35:
 			var x := random.randf_range(-2.42,0.91)
@@ -293,8 +295,8 @@ func _gangway_scene() -> void:
 		var kid := (load("res://assets/characters/crowd/child_%s_v1.glb" % ["a","b"][i]) as PackedScene).instantiate()
 		child.add_child(kid)
 		kid.find_child("AnimationPlayer",true,false).play("walk",-1,0.45)
-	obstacles.append(Rect2(-1.0,-3.8+z,1.8,1.2))
-	obstacles.append(Rect2(-0.45,-2.1+z,0.8,0.8))
+	area.obstacles.append(Rect2(-1.0,-3.8+z,1.8,1.2))
+	area.obstacles.append(Rect2(-0.45,-2.1+z,0.8,0.8))
 
 
 # At the gangway the Linnet lies further along the quay so the scene sits between lamp posts.
@@ -306,7 +308,7 @@ func _line() -> void:
 	if shift > 0:
 		post(tether,Vector3(1.29,0.31,-3.7),0.19,0.62,DARK)
 		post(tether,Vector3(1.29,0.61,-3.7),0.25,0.13,BRASS)
-		obstacles.append(Rect2(0.88,-3.7+shift-0.42,0.82,0.84))
+		area.obstacles.append(Rect2(0.88,-3.7+shift-0.42,0.82,0.84))
 	tether.name = "SternLine"
 	var prev := Vector3(1.29,0.48,-3.7)
 	for i in range(1,13):
@@ -352,7 +354,7 @@ func _beach() -> void:
 		return
 	destination = Vector3(-0.4,0,1.2)
 	var pit := group(self,Vector3(-0.4,0,-0.18))
-	obstacles.append(Rect2(-1.54,-1.32,2.28,2.28))
+	area.obstacles.append(Rect2(-1.54,-1.32,2.28,2.28))
 	for i in 13:
 		var a := i*TAU/13.0
 		round_piece(pit,Vector3(cos(a)*0.81,0.13,sin(a)*0.81),Vector3(0.46,0.32,0.43),DARK.lightened(random.randf_range(0,0.16)))
@@ -375,11 +377,11 @@ func _beach() -> void:
 		destination = Vector3(-0.66,0,-2.97)
 	for x in [-2.26,1.38]:
 		rod(self,Vector3(x,0.2,-1.39),Vector3(x,0.2,0.96),0.22,WOOD)
-		obstacles.append(Rect2(x-0.45,-1.6,0.9,2.85))
+		area.obstacles.append(Rect2(x-0.45,-1.6,0.9,2.85))
 	var chest := group(self,Vector3(-1.86,0,1.95))
 	box(chest,Vector3(0,0.29,0),Vector3(0.81,0.58,0.62),WOOD)
 	box(chest,Vector3(0,0.58,0),Vector3(0.88,0.06,0.68),BRASS)
-	obstacles.append(Rect2(-2.56,1.36,1.4,1.18))
+	area.obstacles.append(Rect2(-2.56,1.36,1.4,1.18))
 	_tea_tin(chest,Vector3(-0.14,0.8,0),1.0)
 	post(chest,Vector3(0.22,0.7,0),0.086,0.18,LINEN)
 	post(chest,Vector3(0.22,0.793,0),0.077,0.009,DARK)
@@ -394,28 +396,12 @@ func _beach() -> void:
 			if i >= 5:
 				pos = Vector3(-1.69+(i-5)*0.84,0,-2.04)
 			_extra(pos,true,["Delphine","Bram","Oskar","Rafa","","","","",""][i])
-		obstacles.append(Rect2(-2.16,-2.54,3.65,1.02))
-	limits.position.y = -3.0
-	limits.end = Vector2(1.62,5.0)
+		area.obstacles.append(Rect2(-2.16,-2.54,3.65,1.02))
+	area.limits.position.y = -3.0
+	area.limits.end = Vector2(1.62,5.0)
 
 func approach_target() -> void:
-	# Build a small clearance grid only when the player asks for a walk.
-	var grid := AStarGrid2D.new()
-	grid.region = Rect2i(-20,-25,32,53)
-	grid.cell_size = Vector2.ONE * 0.2
-	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	grid.update()
-	var start := Vector2i((Vector2(isa.position.x,isa.position.z)/0.2).round())
-	var end := Vector2i((Vector2(destination.x,destination.z)/0.2).round())
-	for x in range(grid.region.position.x,grid.region.end.x):
-		for z in range(grid.region.position.y,grid.region.end.y):
-			var id := Vector2i(x,z)
-			if id != start and id != end and not _clear(Vector3(x*0.2,0,z*0.2)):
-				grid.set_point_solid(id)
-	path.clear()
-	for point in grid.get_point_path(start,end):
-		path.append(Vector3(point.x,0,point.y))
-	path.append(destination)
+	area.plan_to(isa.position,destination)
 
 
 func start_conversation() -> void:
@@ -535,13 +521,7 @@ func kneel_by(sleeper: String) -> void:
 
 
 func _clear(p: Vector3) -> bool:
-	var flat := Vector2(p.x,p.z)
-	if not limits.has_point(flat):
-		return false
-	for rect in obstacles:
-		if rect.has_point(flat):
-			return false
-	return true
+	return area.clear(p)
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
@@ -563,32 +543,9 @@ func _physics_process(delta: float) -> void:
 			f.rotation.z = 0.18*sin(elapsed*4+i)
 	if in_dialogue:
 		return
-	var dir := Vector3.ZERO
-	if not path.is_empty():
-		while not path.is_empty() and isa.position.distance_to(path[0]) < 0.055:
-			path.remove_at(0)
-		if path.is_empty():
-			start_conversation()
-			return
-		dir = isa.position.direction_to(path[0])
-	else:
-		for pair in [[KEY_W,KEY_UP,Vector3.FORWARD],[KEY_S,KEY_DOWN,Vector3.BACK],[KEY_A,KEY_LEFT,Vector3.LEFT],[KEY_D,KEY_RIGHT,Vector3.RIGHT]]:
-			if Input.is_physical_key_pressed(pair[0]) or Input.is_physical_key_pressed(pair[1]):
-				dir += pair[2]
-		dir = dir.normalized()
-	if dir.length_squared() > 0.01:
-		var step := dir * delta * 2.0
-		if not path.is_empty() or _clear(isa.position + step):
-			isa.position += step
-		elif _clear(isa.position + Vector3(step.x,0,0)):
-			isa.position.x += step.x
-		elif _clear(isa.position + Vector3(0,0,step.z)):
-			isa.position.z += step.z
-		isa.rotation.y = lerp_angle(isa.rotation.y,atan2(dir.x,dir.z),minf(1,delta*9))
-		if player.current_animation != "walk":
-			player.play("walk",0.2)
-	elif player.current_animation != "idle":
-		player.play("idle",0.2)
+	if area.move(isa,player,delta):
+		start_conversation()
+		return
 	marker.scale = Vector3.ONE * (1.0 + 0.045 * sin(elapsed*3))
 	var near := isa.position.distance_to(destination) < 0.94
 	caption.text = PLACE[location] + "    /    " + ("E to continue" if near else "Walk to the ring with WASD or arrows")
@@ -599,7 +556,7 @@ func _physics_process(delta: float) -> void:
 
 func _shelter() -> void:
 	var lean := location == "leanto"
-	limits = Rect2(-3.4,-0.3,5.45,5.3)
+	area.limits = Rect2(-3.4,-0.3,5.45,5.3)
 	destination = Vector3(-0.4,0,0.45)
 	for i in 36:
 		box(self,Vector3(0,-0.07,6.6-i*0.32),Vector3(13,0.14,0.314),WOOD.darkened(random.randf_range(0.05,0.38)))
@@ -663,7 +620,7 @@ func _shelter() -> void:
 		box(self,Vector3(-0.4,0.9,-0.77),Vector3(0.46,0.02,0.61),LINEN)
 		for i in 11:
 			box(self,Vector3(-0.42,0.914,-1+i*0.042),Vector3(random.randf_range(0.17,0.35),0.005,0.009),DARK)
-		obstacles.append(Rect2(-1.92,-1.5,3,1.45))
+		area.obstacles.append(Rect2(-1.92,-1.5,3,1.45))
 		return
 	for i in 3:
 		_sleeper(Vector3(-1.8+i*1.8,0,-1.8),i)
