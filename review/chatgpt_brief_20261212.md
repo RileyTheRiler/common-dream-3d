@@ -1,0 +1,24 @@
+You are the art department for Common Dream 3D, Night Eleven slice, in the approved Lamplight look. Work through this list in order without waiting for me between items. Save every image to the shared Drive folder Common Dream 3D/art/inbox/ with the exact file name given, and keep a running log of what you finished in Common Dream 3D/art/inbox/chatgpt_log_2026-12-12.md (file name, one line on what it shows, any assumption you made). Do not edit the Godot project or anything else in the repo except review/notes.md.
+
+House rules for every image:
+- Follow the Lamplight art bible (art_bible.md in the inbox, and art/lamplight/Lamplight.md): deep water #182D35, harbor teal #385955, bruised plum #48354C, baked clay #9D5135, fire amber #E7A45D, salt linen #C1B8A3, lamp core #FFE1A6. Painterly, soft, low detail, no ink outlines, no plastic skin, no pure white.
+- Turnarounds must match the existing sheets (delphine_sheet_v1.png, bram_sheet_v1.png, rafa_sheet_v1.png, oskar_sheet_v1.png): three full-body views on one plain light-grey sheet, front, right-facing profile and back, relaxed A-pose with arms about 30 degrees from the body, hands open with fingers together, feet slightly apart, even flat light, no cast shadows, no props in hand, same scale and the same feet line in all three views. These go straight into a local 3D-mesh generator, so clean silhouettes matter more than detail.
+- Portraits match the existing dialogue portraits: chest-up three-quarter view, lamp from high screen-left, same framing, eye line and background as the current set so expressions can swap in place.
+
+1. Turnaround sheets for the three islanders who still have no design. Their in-game bodies are temporary repaints of other characters.
+   - ilse_sheet_v1.png: Ilse, Oskar's wife and Teddy's mother. Base her face, hair and clothing on her existing portraits art/lamplight/01_portraits/ilse_neutral.png and ilse_dismay.png. She sleeps in the net shed, and in the dream she searches the faces on Fishmarket Quay.
+   - grace_sheet_v1.png: Grace, Femi's wife and mother of two small children. In the dream she stands at the foot of the gangway holding her children's hands. In the shed she sleeps with her hands closed, as if holding two smaller hands. Make her clearly different from Delphine, Rafa and Ilse in silhouette, hair and palette.
+   - pim_sheet_v1.png: Pim, Isa's younger brother, feverish tonight. Family likeness to Isa (isa_A_sheet_v2.png) but younger and slighter. He collects shells.
+   Also give each of the three a front-view image on its own (ilse_front_v1.png and so on), like the existing *_front_v1.png files.
+
+2. Portraits for speakers who have none: grace_neutral.png, grace_strained.png, pim_feverish.png, pim_asleep.png, matti_neutral.png and matti_resolved.png (base Matti on matti_sheet_v1.png and matti_dialogue_portrait_v1.png).
+
+3. A third mood for every speaker who has only two, so each has calm, strained and open: isa, june, tomas, father, delphine, bram, rafa, oskar, ilse. Name them <name>_open.png or <name>_strained.png, whichever is missing. Use the existing two portraits for each as the base and change only the expression.
+
+4. Background islanders: one sheet, crowd_sheet_v1.png, with six anonymous adults and two children in the turnaround format (front view only is fine). Vary age, build, hair and workwear so the quay crowd and the choir don't look like copies of the named cast. Also make teddy_front_v1.png (Ilse and Oskar's young son) and grace_children_front_v1.png (Grace's two small children, as one image).
+
+5. Props still built from primitives, one concept each in the style of props_tea_tin_v1.png: props_bedroll_v1.png (sailcloth bedroll, pillow and patchwork quilt), props_shells_v1.png (Pim's shells), props_dose_v1.png (a paper twist of dried tea leaves, small enough to pass hand to hand), props_conducting_spoon_v1.png (Bram's wooden spoon), props_hand_torch_v1.png and props_boarding_list_v1.png (Rafa's list, page 3).
+
+6. Review pass. Read review/notes.md, then compare these new screenshots with the art bible and concept sheets: review/shore/shore_Tomas.png, shore_Ilse.png, shore_Grace.png, shore_given_hand3.png, shore_quay_close.png, shore_eight_close.png, shore_watchDawn_visit.png, shore_pim_visit.png, review/chars/june_mixamo_sit_v1.png and review/phase4_pass_20261212.png. Under a new heading "Phase 4 review · 2026-12-12" in review/notes.md, list concrete fixes in priority order: lighting, value grouping, palette drift, silhouette readability, character scale, camera framing and anything that breaks the Lamplight look. Keep each fix to one or two sentences and name the file it applies to.
+
+When everything is done, write a short summary at the top of chatgpt_log_2026-12-12.md listing every file you made and any open questions for Riley.
