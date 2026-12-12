@@ -643,6 +643,8 @@ func _shelter() -> void:
 	post(lamp,Vector3.DOWN*0.19,0.114,0.21,GOLD,0.114,5)
 	light(lamp,Vector3.DOWN*0.39,GOLD,2.2 if location=="watch" else 6.7,6)
 	light(self,Vector3(0,1.9,-3.25),GOLD if morning else Color("#92d6ec"),1.55 if morning else 1.1,5)
+	if not lean:
+		_rules_door()
 	if lean:
 		_extra(Vector3(-0.45,0,-1.6),false,"Rafa").rotation.y = 0
 		box(self,Vector3(-0.4,0.8,-0.77),Vector3(2.5,0.12,0.82),WOOD)
@@ -676,6 +678,29 @@ func _shelter() -> void:
 		else:
 			destination.x = -2.2
 
+
+func _rules_door() -> void:
+	# The shed door with Bram's chalked camp rules (night_eleven.json, "eight").
+	var door := group(self,Vector3(2.52,0,-3.66))
+	door.name = "RulesDoor"
+	box(door,Vector3(0,1.03,0),Vector3(1.06,2.06,0.06),WOOD.darkened(0.5))
+	for x in [-0.36,0,0.36]:
+		box(door,Vector3(x,1.03,0.035),Vector3(0.012,2.0,0.012),DARK)
+	for y in [0.3,1.75]:
+		box(door,Vector3(0,y,0.04),Vector3(1.0,0.09,0.03),WOOD.darkened(0.3))
+	post(door,Vector3(0.46,0.95,0.07),0.03,0.05,BRASS)
+	var chalk := Label3D.new()
+	chalk.text = "CAMP RULES\n\n1. NOBODY GOES IN\nWITHOUT A CALLER\n2. HOLD A SLEEPER'S HAND,\nARRIVE WHERE THEY ARE\n3. SAY THEIR NAME WHEN\nTHE SUN CLEARS THE WATER\n4. TURN THEM EVERY\nTWO HOURS\n5. THE DREAM TAKES WHAT\nYOU NEVER SAID ALOUD"
+	chalk.position = Vector3(0.02,1.12,0.075)
+	chalk.font_size = 34
+	chalk.outline_size = 0
+	chalk.pixel_size = 0.00175
+	chalk.line_spacing = -2
+	chalk.modulate = Color(0.93,0.92,0.86,0.82)
+	chalk.shaded = true
+	chalk.double_sided = false
+	chalk.rotation.z = -0.025
+	door.add_child(chalk)
 
 const SLEEPERS := {
 	"Tomas":"res://assets/characters/sleepers/sleeper_tomas_v1.glb",
