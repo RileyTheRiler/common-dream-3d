@@ -22,7 +22,9 @@ Check: Godot 4.8 headless replay of all 27,000 runs against the v0.2 baseline. E
 
 ## Bigger changes for Riley to choose
 
-None of these are applied yet.
+Riley chose all the text-only upgrades on 2026-12-12. B, C, D (text version), E and G are applied, and the baseline is now v0.4 (27,000 runs match v0.3 in everything except transcript hashes). A and F change the rules, so they stay open.
+
+Applied lines: a fire beat that introduces Pim and the vow; the five camp rules chalked on the shed door at the bedside evening; Pim's fever breaking in Turning Hours; Ilse waking from the white ship and asking when it comes in; Rafa meeting your eyes at the morning fire after you hear Matti; a closing line in What Did He Say?.
 
 **A. About half the runs never reach the dream.** Delphine gives the tea only when your bond with her is 4 or more (3 if you promised her message). About 45% of automated runs reach 10 p.m. without tea, and both of your own playthroughs ended at Turning Hours. The dream holds most of the slice's best writing. One option is to lower the tea threshold by one point. That changes the rules and the ending rates, so it needs a new baseline. It does not touch Spirit.
 

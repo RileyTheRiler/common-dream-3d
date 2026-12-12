@@ -125,7 +125,8 @@
         "Delphine hands out flatbread from the hot stones and calls out who earned it. \"Bread, me. Fish, Oskar and Femi, six. Water, June, who says four trips and made two.\"",
         "\"Three,\" says June.",
         "Oskar wipes engine grease off his hands with sand. \"She runs. Not far, but she runs. There's fuel for one crossing. We could be on the coast by Thursday.\" He looks at you, because you're the one who can steer her.",
-        "Femi Okonjo, whose wife fell asleep this morning, puts his bread down. Rafa keeps her eyes on the radio. \"The radio says the harbor's open. It said that the night before they took the harbor.\""
+        "Femi Okonjo, whose wife fell asleep this morning, puts his bread down. Rafa keeps her eyes on the radio. \"The radio says the harbor's open. It said that the night before they took the harbor.\"",
+        "Your brother Pim sits wrapped in a blanket though the night is warm, a shell in each fist, too hot to eat. Under all of it is the question you haven't let yourself ask in eleven days: why Matti stayed on the quay. Tonight, one way or another, you mean to find out."
       ],
       "voices": [
         {"stat": "Grit", "min": 12, "t": "Eleven days. You can steer for eleven more if somebody tells you where."},
@@ -407,7 +408,7 @@
     },
     "eight": {
       "scene": "Day 11 · 8:00 p.m. · The bedside evening",
-      "text": ["In the net shed, Bram Kessel gathers his choir: four voices that can't agree on a key. After the singing, anyone can speak at a sleeper's side. Bram believes the sleepers hear every word."],
+      "text": ["In the net shed, Bram Kessel gathers his choir: four voices that can't agree on a key. After the singing, anyone can speak at a sleeper's side. Bram believes the sleepers hear every word.", "On the shed door, in Bram's big chalk capitals, are the camp's five rules. 1. Nobody goes in without a caller. 2. Fall asleep holding a sleeper's hand and you arrive where they are. 3. Somebody must say your name when the sun clears the water. 4. Turn the sleepers every two hours. 5. The dream takes people carrying something they have never said aloud."],
       "voices": [
         {"stat": "Charm", "min": 8, "t": "Bram is right. You've seen Tomas turn his head toward the singing."},
         {"stat": "Brains", "min": 12, "t": "If they hear us, then what we say in here travels somewhere."},
@@ -935,9 +936,10 @@
         {"if": "flag('path') != 'watch'", "t": "You're awake. Your dice settle back the way they were."},
         {"if": "flag('path') == 'watch'", "t": "You come out of the shed into full daylight. Behind you the sleepers sleep on. June walks to the fire beside you, yawning, and takes half your bread without asking."},
         {"if": "'Tomas' in woke", "t": "In the net shed, Tomas Arce sits up and asks for water in a cracked voice. Delphine drops the bread stones. She doesn't pick them up."},
-        {"if": "'Ilse' in woke or 'IlseShip' in woke", "t": "Ilse Lind wakes and says \"Teddy\" before she opens her eyes. Oskar holds her and won't let go, and by breakfast he wants to sail at once."},
+        {"if": "'Ilse' in woke or 'IlseShip' in woke", "t": {"if": "'Ilse' in woke", "t": "Ilse Lind wakes and says \"Teddy\" before she opens her eyes. Oskar holds her and won't let go, and by breakfast he wants to sail at once.", "else": "Ilse Lind wakes asking for Teddy, and then for the white ship. \"They said it was for us,\" she tells Oskar. \"When does it come in?\" Oskar holds her and looks at you over her head."}},
         {"if": "'Grace' in woke", "t": "Grace Okonjo wakes holding Femi's hands. The first thing she does, before water, before anything, is find you. \"Your uncle,\" she says. \"He gave my children his place. He told me not to tell you. I'm telling you.\""},
         {"if": "woke.size() == 0 and flag('path') != 'watch'", "t": "The sleepers sleep on."},
+        {"if": "frag('gangway')", "t": "Rafa sits at the edge of the fire with page 3 in her lap. She looks at your face, and for the first time in eleven days she doesn't look away. She knows you heard him."},
         {"if": "has('juneAlone')", "t": "Delphine kneels by June, who lies curled against her father's back. She shakes her. She says her name. June doesn't wake. Pim, still flushed, tells her that June asked Isa last night."}
       ],
       "choices": {"cases": [
@@ -1021,7 +1023,8 @@
         {"if": "m('woke_names').size() > 0", "t": "Awake this morning: {{join(m('woke_names'), ', ')}}."},
         {"if": "has('lied')", "t": "Delphine thinks Tomas is coming. Sooner or later, a dreamer will ask him."},
         {"if": "has('tomasStays')", "t": "Tomas chose the bakery. You're the only one who heard him choose."},
-        "Tonight Delphine will open the tin again, and you will need a caller."
+        "Tonight Delphine will open the tin again, and you will need a caller.",
+        {"if": "frag('gangway')", "t": "You know what Matti said at the foot of the gangway. If you never say it, nobody else on the island ever will.", "else": "What did he say to Rafa at the table, with his back to you? You'll wonder about it tonight, holding the tea."}
       ]
     },
     "asked": {
@@ -1040,6 +1043,7 @@
       "name": "Turning Hours",
       "text": [
         "You never entered the dream. You turned the sleepers every two hours, and you said June's name at first light, and she woke.",
+        "Pim's fever broke before dawn. You find him asleep on his bedroll with a shell against his ear.",
         {"if": "told('castoff')", "t": "And you said the thing you carry out loud, to someone awake. You feel lighter. The dream will feel it too.", "else": {"if": "has('toldSleepers')", "t": "You told the sleepers. Somewhere a loudspeaker carried it across a quay. That made the dream louder and left you just as heavy.", "else": "The thing you carry is still yours. You carried it through a whole night, and that is all keeping watch can do."}},
         "Tea left in Delphine's tin: {{tea}}. Tonight the choice comes round again."
       ],
