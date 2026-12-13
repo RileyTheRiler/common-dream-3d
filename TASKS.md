@@ -23,3 +23,7 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [ ] Riley · todo · Separate Windows account for the agents
 - [ ] Riley · todo · Windows never sleeps while plugged in
 - [x] Riley · done · GitHub works from the PC: the gamekit repo pushes (common-dream-3d main is still unpushed)
+
+## Playtest readiness · December 13, 2026
+- [x] Builder · done · Fixed the hidden setup button, preset widths and Rules label. Windowed lamplight_screens passed in this checkout at 1280×720. Captures in review/readiness.
+- [x] Builder · done · Separate staged Windows project in the shared folder passed run_checks.sh --replay (27,000 identical, zero errors, 4,096 continuations and all five reachable endings). Final setup tests passed at 960×540, 1280×720 and 1920×1080. Installed package reached Said Aloud automatically. See Night Eleven Report.md in the shared folder. The staged project includes saves, journal and music beyond this checkout. Preserve it when rebuilding.

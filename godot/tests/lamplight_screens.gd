@@ -4,7 +4,7 @@ extends SceneTree
 ## Usage: godot --path godot --windowed --resolution 1280x720 -s res://tests/lamplight_screens.gd
 const Play := preload("res://scenes/night_eleven_play.tscn")
 const Arc := preload("res://scripts/story/days_12_14.gd")
-var folder := ProjectSettings.globalize_path("res://../review/round4").simplify_path()
+var folder := ProjectSettings.globalize_path("res://../review/readiness").simplify_path()
 
 
 func _init() -> void:
@@ -37,7 +37,20 @@ func _run() -> void:
 	ui.title.buttons[0].pressed.emit()
 	if ui.title.visible or not ui.setup_box.visible:
 		return fail("New Game did not open setup")
-	ui._begin()
+	await _snap("setup")
+	if not root.get_visible_rect().encloses(ui.begin_btn.get_global_rect()):
+		return fail("Start button outside viewport")
+	var options := ui.stat_rows.get_parent() as VBoxContainer
+	var presets := options.get_child(ui.stat_rows.get_index() + 1)
+	for button in presets.get_children():
+		if button.size.x < 120:
+			return fail("Collapsed preset button")
+	var scroller := options.get_parent() as ScrollContainer
+	scroller.scroll_vertical = int(scroller.get_v_scroll_bar().max_value)
+	await _snap("setup_options")
+	if not root.get_visible_rect().encloses(ui.begin_btn.get_global_rect()):
+		return fail("Start button scrolled out of view")
+	ui.begin_btn.pressed.emit()
 	# This is a capture, not a playtest: keep its log out of the playtests folder.
 	var made_log: String = ui.log_path
 	await _snap("chapter_11", 30)

@@ -198,7 +198,12 @@ func _build_setup() -> void:
 	setup_box = margin
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	margin.add_child(sc)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+	margin.add_child(layout)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.follow_focus = true
+	layout.add_child(sc)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 12)
@@ -213,6 +218,9 @@ func _build_setup() -> void:
 	for name in PRESETS:
 		presets.add_child(_button(name, _preset.bind(name), 16))
 	presets.add_child(_button("Shuffle", _preset.bind("shuffle"), 16))
+	for preset in presets.get_children():
+		preset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		preset.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(presets)
 	v.add_child(_label("Strengths: pick two", 22))
 	strength_rows = HBoxContainer.new()
@@ -221,14 +229,16 @@ func _build_setup() -> void:
 	v.add_child(_label("Secret Hindrance: Cast Off Early. When the sirens started, you cast off with people still running for the gangway. You've told no one. Choosing a line that keeps it pays a Benny, up to 3. Telling it to someone awake outgrows it. It has a voice, and the voice is disguised.", 16, Color(_col("Secret"))))
 	var rules_row := HBoxContainer.new()
 	rules_row.add_theme_constant_override("separation", 10)
-	rules_row.add_child(_label("Rules:", 16, DIM))
+	var rules_label := _label("Rules:", 16, DIM)
+	rules_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rules_row.add_child(rules_label)
 	rules_row.add_child(_option("ties", [["challenge", "Ties: challenge die wins"], ["player", "Ties: you win"]]))
 	rules_row.add_child(_option("explode", [["chain", "Dice explode: chain"], ["once", "Dice explode: once"]]))
 	rules_row.add_child(_option("cap", [[5, "Token cap 5"], [3, "Token cap 3"], [99, "No token cap"]]))
 	v.add_child(rules_row)
 	begin_btn = _button("Go down to the fire", _begin, 22)
 	begin_btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(begin_btn)
+	layout.add_child(begin_btn)
 	v.add_child(_label("Keys: arrows or Tab to move, Enter or Space to press, 1 to 9 for the numbered buttons.", 14, DIM))
 
 
