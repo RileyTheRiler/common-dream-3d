@@ -46,6 +46,8 @@ func _run() -> void:
 	await create_timer(4.0).timeout
 	if ui.has_node("ChapterCard"):
 		return fail("Chapter card did not fade out")
+	await _snap("fire_walk")
+	_join(ui)
 	await _snap("play_choices")
 	# Jump to Day 13's last bench to see Matti, then the vote's ending card.
 	var arc := Arc.new()
@@ -55,11 +57,33 @@ func _run() -> void:
 		return fail("No handoff")
 	ui.presentation = false
 	arc.st = ui.st
+	ui.st.caller = "Bram"
+	arc.enter("hall")
 	arc.enter("page")
 	ui._refresh()
+	_join(ui)
 	await _snap("matti_page", 20)
 	if ui.dialogue.right.get_child_count() == 0:
 		return fail("No right portrait")
+	for place in ui.WALKS:
+		var button := Button.new()
+		ui.Lamp.style_walk(button, place)
+		var loaded := button.icon != null
+		button.free()
+		if not loaded:
+			return fail("Missing walk icon for " + place)
+	ui.presentation = true
+	ui.st.caller = null
+	ui.st.dreaming = false
+	arc.enter("vote")
+	ui._refresh()
+	if not ui.has_node("ChapterCard") or ui.approach.icon == null:
+		return fail("Missing beach vote art")
+	await create_timer(0.8).timeout
+	await _snap("beach_vote")
+	await create_timer(3.0).timeout
+	ui.presentation = false
+	_join(ui)
 	arc.enter("scout")
 	if ui.st.ending == null:
 		return fail("Entering scout did not end the arc")
@@ -78,3 +102,8 @@ func _ended(ui) -> Dictionary:
 	s.ending = "aloud"
 	s.node = "aloud"
 	return s
+
+
+func _join(ui) -> void:
+	ui.location_scene.isa.global_position = ui.location_scene.destination
+	ui.location_scene.start_conversation()

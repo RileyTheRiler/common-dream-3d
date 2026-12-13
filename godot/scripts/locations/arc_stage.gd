@@ -18,12 +18,13 @@ func place_title() -> String:
 func _environment() -> void:
 	var inside := location == "hall"
 	var fever := location == "pale"
-	var sky := Color("#db9373") if fever else Color("#b7babc")
+	var dawn := location == "assembly"
+	var sky := Color("#db9373") if fever else (Color("#d99a7c") if dawn else Color("#b7babc"))
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = TEAL if inside else sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#96bcc6") if inside else Color("#e5d9ce")
+	env.ambient_light_color = Color("#96bcc6") if inside else (Color("#c9a6a0") if dawn else Color("#e5d9ce"))
 	env.ambient_light_energy = 0.32 if inside else 0.65
 	env.fog_enabled = true
 	env.fog_density = 0.012 if inside else (0.026 if fever else 0.008)
@@ -35,8 +36,9 @@ func _environment() -> void:
 	world.environment = env
 	add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-29,-50,0)
-	sun.light_color = Color("#91bada") if inside else Color("#ffd59b")
+	# The vote is at first light: a low sun over the water at the left, as in the round 5 landing.
+	sun.rotation_degrees = Vector3(-11,-118,0) if dawn else Vector3(-29,-50,0)
+	sun.light_color = Color("#91bada") if inside else (Color("#ffb27a") if dawn else Color("#ffd59b"))
 	sun.light_energy = 0.27 if inside else 1.05
 	sun.shadow_enabled = true
 	add_child(sun)
@@ -220,31 +222,59 @@ func _cliffs() -> void:
 	_extra(Vector3(0.32,0,-3.1),false,"Femi").rotation.y = -0.52
 
 
-func _scatter(width: float) -> void:
+func _scatter(width: float, near := -4.0) -> void:
 	for i in 180:
-		var at := Vector3(random.randf_range(-width,width),0.017,random.randf_range(-4,6))
+		var at := Vector3(random.randf_range(-width,width),0.017,random.randf_range(near,6))
 		var size := random.randf_range(0.04,0.24)
 		var stone := round_piece(self,at,Vector3(size,0.02+size*0.12,size*0.58),WOOD.lightened(random.randf_range(0.12,0.38)))
 		stone.rotation.y = random.randf_range(-PI,PI)
 
 
+## The sailing vote at first light, staged from the Lamplight round 5 landing (round5/04_places/landing.png):
+## a plank landing off the beach, the Linnet moored along its right edge, the fuel key on an
+## upturned bucket, a caged lantern, and pots, barrels and nets at the left edge.
 func _vote() -> void:
-	_scatter(7.0)
-	box(self,Vector3(0,-0.5,5),Vector3(24,1,19),Color("#957e68"))
-	for i in 32:
-		round_piece(self,Vector3(-8+i*0.5,-0.18,-4.4),Vector3(1.3,0.8,1),DARK.lightened(random.randf_range(0,0.2)))
+	_scatter(7.0,-1.3)
+	box(self,Vector3(0,-0.5,6.1),Vector3(24,1,15),Color("#957e68"))
+	# The landing: wet boards from the sand out over the water, on pilings.
+	_tile(box(self,Vector3(0,-0.06,-4.4),Vector3(7.6,0.14,6.4),WOOD),"floorboards",1.0,Color("#857a72"))
+	for i in 9:
+		for side in [-3.75, 3.75]:
+			post(self,Vector3(side,-0.9,-1.4-i*0.75),0.13,1.4 if i % 2 == 0 else 1.1,DARK.lightened(0.15))
+	for i in 10:
+		post(self,Vector3(-3.6+i*0.8,-0.9,-7.55),0.13,1.25,DARK.lightened(0.15))
+	rod(self,Vector3(-3.75,0.45,-1.4),Vector3(-3.75,0.45,-7.4),0.035,WOOD.darkened(0.2))
+	# The Linnet alongside, held by a line to a mooring post.
+	vessel.position = Vector3(5.5,waterline,-5.2)
+	vessel.rotation.y = 0.0
+	vessel.scale = Vector3.ONE*0.78
+	post(self,Vector3(3.45,0.3,-2.2),0.17,0.75,WOOD)
+	rod(self,Vector3(3.45,0.62,-2.2),Vector3(4.7,1.05,-2.9),0.03,LINEN.darkened(0.25))
+	# Caged lantern on a pole at the boat, lit against the dawn.
+	post(self,Vector3(3.45,0.9,-5.8),0.05,1.9,WOOD)
+	box(self,Vector3(3.45,1.95,-5.8),Vector3(0.16,0.24,0.16),GOLD,2.4)
+	light(self,Vector3(3.45,1.95,-5.65),Color("#ffb75e"),1.4,4.5)
+	# Pots, barrels and nets at the left edge.
+	for i in 4:
+		box(self,Vector3(-3.2+(i%2)*0.55,0.2+(i/2)*0.42,-6.6+(i%2)*0.2),Vector3(0.5,0.4,0.5),Color("#7a5a3e"))
+	for i in 3:
+		post(self,Vector3(-3.25,0.3,-3.6-i*0.62),0.24,0.6,WOOD.lightened(0.12),0.21)
+	round_piece(self,Vector3(-3.1,0.1,-1.9),Vector3(1.0,0.22,0.8),Color("#6e6249"))
 	var people := ["Delphine","Oskar","Rafa","Bram","Pim"]
 	for i in people.size():
-		var p := Vector3((i-2)*1.25,0,-3.75+abs(i-2)*0.68)
-		_extra(p,false,people[i]).rotation.y = atan2(-p.x,-1.4-p.z)
-	_extra(Vector3(3.5,0,-1.65),false,"Femi").rotation.y = -1.4
+		var at := Vector3((i-2)*1.25,0,-3.75+abs(i-2)*0.68)
+		_extra(at,false,people[i]).rotation.y = atan2(-at.x,-1.4-at.z)
+	_extra(Vector3(2.6,0,-1.9),false,"Femi").rotation.y = -1.4
 	for i in OKONJO_CHILDREN.size():
-		var child := _extra(Vector3(2.65+i*0.57,0,-0.96),false,OKONJO_CHILDREN[i])
+		var child := _extra(Vector3(1.9+i*0.57,0,-1.2),false,OKONJO_CHILDREN[i])
 		child.rotation.y = -1.95
 		child.find_child("AnimationPlayer",true,false).play("idle")
-	post(self,Vector3(0,0.25,-2.86),0.36,0.5,WOOD,0.29)
-	post(self,Vector3(0,0.515,-2.86),0.29,0.03,BRASS)
-	box(self,Vector3(0,0.55,-2.86),Vector3(0.28,0.04,0.06),GOLD,1.4)
+	# The fuel key on the upturned bucket: dull galvanized steel, rust at the rim, brass key teeth left.
+	post(self,Vector3(0,0.2,-2.86),0.25,0.4,Color("#6c6c66"),0.2)
+	post(self,Vector3(0,0.015,-2.86),0.265,0.03,Color("#7a4a2c"))
+	box(self,Vector3(0.03,0.41,-2.86),Vector3(0.2,0.025,0.03),GOLD,1.2)
+	round_piece(self,Vector3(0.16,0.415,-2.86),Vector3(0.09,0.02,0.07),GOLD,1.2)
+	box(self,Vector3(-0.07,0.41,-2.84),Vector3(0.03,0.025,0.03),GOLD,1.2)
 
 
 func _follow_isa(delta: float) -> void:

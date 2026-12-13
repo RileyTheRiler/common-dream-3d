@@ -8,14 +8,15 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [ ] Builder · todo · Reconcile the playable draft with the linked Phase 5 outline when accessible
 - [x] Builder · done · Round 3 textures on the hall, cliff and dream shore; Femi portraits; Gate D tour in review/gate_d
 - [x] Builder · done · Round 4 in the game: title, chapter and ending cards, textured choices, Spirit meter, Matti portrait (review/round4)
-- [ ] Builder · todo · Use the rest of round 4 and 5: icons, pause panel, clock and night badges, radio and Okonjo children portraits, round 5 landing and vote props in the 3D vote set
+- [x] Builder · done · Round 4 beach vote illustration and 3D dawn, walk icons, radio and child portraits, night badges and berth clock. The pause panel asset stays available for a future menu.
+- [x] Builder · done · Tardis, Dec 12, Godot 4.8. sh tools/checks/run_checks.sh --replay passed. Night Eleven v0.5 matched 27,000/27,000 with zero engine errors. All 4,096 continuations, kit runner, kit walk, UI coverage (five endings), 14 walks, 3 beds, 3 tea, 7 visits and bakery passed. Windowed lamplight_screens and arc_walk (scout) passed. Captures in review/round4 and review/arc.
 - [x] Builder · done · Story review items A (tea one bond point sooner, baseline v0.5) and F (Bram's "rest easy" choice on Day 12)
 - [x] Builder · done · Character pipeline in the kit; Common Dream runs on gamekit 0.2.0 (PR 1 branch); the gamekit repo is the master copy
 - [ ] Riley · todo · Play days 12 to 14 at least once (Continue to Day 12 after a non-sleeper ending)
 - [x] Builder · done · Move the camera helpers, node flow, dialogue box and seeded story walks into gamekit (docs/foundation.md)
 
 ## Open from earlier phases
-- [ ] Riley · todo · Play Night Eleven to an ending in Godot, two or three times (only Riley's own play counts as playtest evidence; earlier click-throughs were smoke tests)
+- [ ] Riley · todo · Play Night Eleven to one ending in Godot before further development (only Riley's own play counts as playtest evidence; earlier click-throughs were smoke tests)
 - [x] Builder · done · Replace Femi and both child rigs from the Lamplight turnarounds. Four scene checks and all twelve character clip checks passed (review/okonjo).
 
 ## Setup (Riley, optional)

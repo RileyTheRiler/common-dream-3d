@@ -17,7 +17,9 @@ const PORTRAIT_DIR := "res://assets/portraits/lamplight/"
 ## variant on the nodes in PORTRAIT_MOODS. Anyone missing here gets a name card.
 const PORTRAITS := {"Isa": "isa_neutral", "Tomas": "tomas_neutral", "June": "june_neutral",
 	"Delphine": "delphine_neutral", "Oskar": "oskar_neutral", "Rafa": "rafa_neutral",
-	"Bram": "bram_neutral", "Ilse": "ilse_neutral", "Femi": "femi_neutral", "Matti": "matti_neutral"}
+	"Bram": "bram_neutral", "Ilse": "ilse_neutral", "Femi": "femi_neutral", "Matti": "matti_neutral",
+	"Broadcast": "broadcast_announcement", "Okonjo child": "okonjo_a_reading",
+	"Okonjo sibling": "okonjo_b_farewell"}
 const PORTRAIT_MOODS := {
 	"Delphine": {"morning": "delphine_relief", "watchDawn": "delphine_relief"},
 	"Oskar": {"linnetTalk": "oskar_resolve"},
@@ -490,7 +492,8 @@ func _sync_location() -> void:
 	elif rules is Arc:
 		prompt = {"broadcast":"Listen to the radio", "bedside":"Join the family", "watch":"Check on Pim"}.get(st.node,prompt)
 	approach = _button(prompt, location_scene.approach_target)
-	approach.custom_minimum_size.x = 228
+	Lamp.style_walk(approach, next)
+	approach.custom_minimum_size.x = 252
 	approach.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(approach)
 	approach.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -524,13 +527,15 @@ func _refresh() -> void:
 		bg.color = Color(bg.color, 0.81)
 	var other := ""
 	if rules is Arc:
-		other = {"broadcast":"Rafa","firelight":"Oskar","bedside":"Femi","page":"Matti","cliff":"Femi","watch":"Femi",
+		other = {"broadcast":"Broadcast","hall":"Okonjo child","crossing":"Okonjo sibling","firelight":"Oskar","bedside":"Femi","page":"Matti","cliff":"Femi","watch":"Femi",
 			"vote":"Rafa","last_word":"Rafa"}.get(st.node,"")
 	elif st.node in TOMAS_NODES:
 		other = "Tomas"
 	elif st["with"].size() > 0:
 		other = st["with"][0]
-	if Lamp.CHAPTERS.has(st.node):
+	if rules is Arc and st.node == "vote":
+		_chapter("vote", "beach_vote")
+	if rules is Arc and Lamp.CHAPTERS.has(st.node):
 		_chapter(st.node, Lamp.CHAPTERS[st.node])
 	_set_portrait(dialogue.left, "Isa")
 	_set_portrait(dialogue.right, other)
@@ -602,6 +607,20 @@ func _render_sheet() -> void:
 	var other: Dictionary = st.wake if st.dreaming else st.dream
 	var cap := "" if int(st.settings.cap) >= 99 else "/" + str(st.settings.cap)
 	var t := "[color=#e7a45d][b]%s[/b][/color]\n" % ("DREAMING · dice turned over" if st.dreaming else "AWAKE")
+	var badge := 11
+	if rules is Arc:
+		if st.node in ["hall", "page"]:
+			badge = 12
+		elif st.node in ["pale_shore", "shells"]:
+			badge = 13
+		elif st.node in ["watch", "vote", "last_word", "scout", "crossing", "broken_vote"]:
+			badge = 14
+		else:
+			badge = 0
+	if badge:
+		t = "[img=100x30]%sbadge_%d.png[/img]  " % [Lamp.UI, badge] + t
+	if st.node == "twothirtyfive":
+		t += "[img=32x32]%sclock.png[/img]  2:38 a.m.\n" % Lamp.UI
 	t += "%s   Momentum [b]%d[/b]\nTokens [b]%d%s[/b]   Bennies %s\n\n" % [Lamp.spirit_meter(st.spirit), st.momentum, st.tokens, cap, _pips(st.bennies, 3)]
 	for s in rules.data.stats:
 		t += "[color=%s][b]%s[/b][/color] d%d%s   [color=#a99f8f]%s d%d[/color]\n" % [_col(s), s, cur[s], " · quietest" if cur[s] == 4 else "", "awake" if st.dreaming else "dream", other[s]]

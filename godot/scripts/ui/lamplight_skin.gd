@@ -50,7 +50,7 @@ static func ending_card(ending: String) -> Texture2D:
 ## A full-screen chapter card that fades in, holds and fades out by itself.
 ## It never takes input, so play and tests carry on underneath.
 static func show_chapter(parent: Control, card: String, hold := 2.2) -> TextureRect:
-	var path := CARDS + card + ".jpg"
+	var path := CARDS + card + (".png" if card == "beach_vote" else ".jpg")
 	if not ResourceLoader.exists(path):
 		return null
 	var r := TextureRect.new()
@@ -68,3 +68,20 @@ static func show_chapter(parent: Control, card: String, hold := 2.2) -> TextureR
 	t.tween_property(r, "modulate:a", 0.0, 0.8)
 	t.tween_callback(r.queue_free)
 	return r
+
+
+const WALK_ICONS := {
+	"hall":"chalkboard", "cliff":"chart", "pale":"pim_shells", "assembly":"vote",
+	"shed":"tea_tin", "eight":"turning_cloth", "leanto":"radio", "watch":"lamp_lit",
+	"watchDawn":"lamp_unlit", "side":"bedroll", "hand":"shared_coat", "fire":"lantern",
+	"linnet":"linnet", "pim":"bedroll", "night":"lamp", "dream":"spiral",
+	"quay":"nets", "gangway":"rope", "berth":"boarding_list", "dawn":"water",
+	"morning":"cup", "bakery":"loaf"
+}
+
+
+static func style_walk(button: Button, place: String) -> void:
+	style_choice(button)
+	if WALK_ICONS.has(place):
+		button.icon = load(UI + "icons/" + WALK_ICONS[place] + ".png")
+		button.add_theme_constant_override("icon_max_width", 36)
