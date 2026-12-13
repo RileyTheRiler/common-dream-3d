@@ -17,3 +17,4 @@ Only Riley's decisions go here. Agents record what Riley decided, with the date.
 - 2026-12-12: Riley left the Phase 5 outline questions to the builder ("you decide what's best"). Builder's calls, changeable by Riley: three days and two dream nights with the vote at dawn on day 14; the arc's dark ending is reachable only at zero Spirit on the vote day (Night Eleven's drift stays unreachable); days 12 to 14 go in a second story file, days_12_14.json, sharing Night Eleven's rules. Outline: https://claude.ai/artifact/2NuePCihoS2B3YVUU3cY8v
 - 2026-12-12: Riley kept the sailing vote on the beach by the Linnet, not in the school hall, so the round 3 art need not be redrawn.
 - 2026-12-12: Riley approved Gate D (Days 12 to 14 in 3D) after the candidate tour in review/gate_d.
+- 2026-12-12: Riley left review items A and F to the coordinator, who chose both. A applied: the dream tea comes one Delphine bond point sooner (replay baseline v0.5). F goes into Night 12.
