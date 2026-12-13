@@ -51,3 +51,16 @@ Applied lines: a fire beat that introduces Pim and the vow; the five camp rules 
 - **Bram Kessel**: 67, choir director, conducts with a spoon, dozes. Believes the sleepers hear everything, and he is right. That is why his "rest easy" is harmful.
 - **Sleepers**: Tomas (bakery, with his dead father), Ilse (quay, searching for her sister Lena), Grace Okonjo (foot of the gangway, holding the children Matti gave his place to).
 - **Matti Varga**: Isa's uncle. Bought two loaves at closing, asked Rafa to cross him off at 2:30, put Grace's children aboard in his place, and threw the Linnet's stern line himself.
+
+## Decision audit on Tardis, 2026-12-12
+
+Godot 4.8, v0.5, gamekit PR 1 at 2f47064. Ran `godot --headless --path godot -s res://tests/decision_audit.gd`. The audit uses replay.gd's exact seed and policy loop and counts both options appearing together before selection, once per run.
+
+| Policy | Both options | Offer rate | Entered dream |
+| --- | ---: | ---: | ---: |
+| Random | 5,870 / 9,000 | 65.22% | 32.73% |
+| Honest | 6,412 / 9,000 | 71.24% | 34.79% |
+| Hider | 5,161 / 9,000 | 57.34% | 28.92% |
+| All | 17,443 / 27,000 | 64.60% | 32.15% |
+
+The earlier recorded v0.4 range was 52–58%. Hider still falls inside that range. In all, 9,557 runs lacked the choice. These seeded policies cannot predict human play. Hold balance changes for Riley's first playthrough.
