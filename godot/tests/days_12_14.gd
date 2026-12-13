@@ -9,6 +9,7 @@ var endings := {}
 var outcomes := {}
 var june_rescued := false
 var june_asleep := false
+var bram_quiet := 0
 
 
 func _init() -> void:
@@ -53,6 +54,11 @@ func run() -> void:
 						else:
 							june_asleep = true
 					endings[state.ending] = endings.get(state.ending, 0) + 1
+					if state.flags.get("bram_quiet", false):
+						bram_quiet += 1
+						var told := "\n".join(PackedStringArray(state.transcript))
+						if not ("tide times" in told and "Low water at six" in told):
+							return fail("Bram's rest easy payoff missing on route " + str(route))
 					break
 				if view.kind == "check":
 					var roll = arc.roll(state, bits % 2, rng)
@@ -72,9 +78,11 @@ func run() -> void:
 				return fail(str(arc.errors))
 	if not (june_rescued and june_asleep):
 		return fail("Missing June branch")
+	if bram_quiet == 0:
+		return fail("Nobody told Bram to stop saying rest easy")
 	if seen.size() != arc.nodes.size() or endings.size() != 3 or outcomes.size() != 3:
 		return fail(str([seen, endings, outcomes]))
-	print("PASS 4096 continuation replays ", endings, " ", outcomes)
+	print("PASS 4096 continuation replays ", endings, " ", outcomes, " bram_quiet ", bram_quiet)
 	quit()
 
 

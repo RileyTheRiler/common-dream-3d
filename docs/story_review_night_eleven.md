@@ -36,7 +36,7 @@ Applied lines: a fire beat that introduces Pim and the vow; the five camp rules 
 
 **E. Rafa gets no payoff.** She carried out Matti's last request ("Don't tell the girl") and hid it for eleven days. If Isa hears Matti's words, a morning line could show Rafa at the fire seeing on Isa's face that she knows. Text only.
 
-**F. Nobody can tell Bram to stop saying "rest easy".** A voice says someone should, and his words keep Tomas asleep, but no choice lets Isa do it. Adding one changes the rules, so it fits Night 12 better.
+**F. Nobody can tell Bram to stop saying "rest easy". (Applied 2026-12-12 in days_12_14.json: a fourth choice at the Day 12 bedsides makes Bram the caller and has him read the tide times instead; paid off in the hall and at first light.)** A voice says someone should, and his words keep Tomas asleep, but no choice lets Isa do it. Adding one changes the rules, so it fits Night 12 better.
 
 **G. The "What Did He Say?" ending doesn't answer its own title.** Add a closing line: if Isa heard Matti at the gangway, nobody else will ever know what he said; if she didn't, she'll wonder about it tonight. Text only.
 

@@ -26,7 +26,8 @@
       "choices": [
         {"if": "flag('night_eleven_ending') == 'asked' and told('june')", "t": "Take Delphine up on her offer. Look for June.", "fx": [["set", "caller", "Delphine"]], "next": "hall"},
         {"t": "Ask Femi to call you back from the school.", "fx": [["set", "caller", "Femi"]], "next": "hall"},
-        {"t": "Give Rafa your hand. “Call me when the tide turns.”", "fx": [["set", "caller", "Rafa"]], "next": "hall"}
+        {"t": "Give Rafa your hand. “Call me when the tide turns.”", "fx": [["set", "caller", "Rafa"]], "next": "hall"},
+        {"t": "Ask Bram to stop telling the sleepers to rest easy. “Tell them to come back. Then call me.”", "fx": [["set", "caller", "Bram"], ["flag", "bram_quiet"], ["bond", "Bram", -1]], "reply": ["Bram's spoon stops in the air. For a moment he looks every one of his sixty-seven years. Then he goes back down the row, and this time he tells each sleeper what time the tide turns."], "next": "hall"}
       ]
     },
     "hall": {
@@ -36,6 +37,7 @@
       "text": [
         "The benches are too low for your knees. At the end of each row a wet footprint shines in the lamplight. A sheet of paper lifts and settles on the noticeboard.",
         {"if": "has('broadcast_heard')", "t": "Through the high panes you see ships filling the harbor, one for every time Bram said the words."},
+        {"if": "has('bram_quiet')", "t": "Nobody in the hall tells you to rest. Through the wall you can hear Bram reading out the tide times, slow and deliberate."},
         {"if": "frag('list')", "t": "You know the tear at the pinhole. Page three again."}
       ],
       "check": {
@@ -121,7 +123,7 @@
       "enter": [["set", "dreaming", false], ["set", "caller", null]],
       "text": [
         "Pim asks for water. His hair is wet through. Outside, Oskar is knocking on the hull to call the vote.",
-        "The bucket is empty. Femi holds out his hand for it."
+        "The bucket is empty. Femi holds out his hand for it.", {"if": "has('bram_quiet')", "t": "Bram is already at the bedsides with the tide table. \"Low water at six,\" he tells Grace. \"We're waiting for you.\""}
       ],
       "choices": [
         {"t": "Let Femi go. Sit beside Pim.", "fx": [["spirit", 1]], "next": "vote"},
