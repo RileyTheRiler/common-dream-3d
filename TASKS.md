@@ -7,7 +7,10 @@ One line per task. Status is one of: todo, doing, waiting (say on what), done. R
 - [x] Builder · done · Connect four Night Eleven endings to eight 3D locations through the Day 14 vote. Windowed checks cover all three outcomes (review/arc).
 - [ ] Builder · todo · Reconcile the playable draft with the linked Phase 5 outline when accessible
 - [x] Builder · done · Round 3 textures on the hall, cliff and dream shore; Femi portraits; Gate D tour in review/gate_d
-- [ ] Builder · todo · Fold in ChatGPT round 4 (beach vote art, portraits, title, UI kit, cards) when it arrives
+- [x] Builder · done · Round 4 in the game: title, chapter and ending cards, textured choices, Spirit meter, Matti portrait (review/round4)
+- [ ] Builder · todo · Use the rest of round 4 and 5: icons, pause panel, clock and night badges, radio and Okonjo children portraits, round 5 landing and vote props in the 3D vote set
+- [x] Builder · done · Story review items A (tea one bond point sooner, baseline v0.5) and F (Bram's "rest easy" choice on Day 12)
+- [x] Builder · done · Character pipeline in the kit; Common Dream runs on gamekit 0.2.0 (PR 1 branch); the gamekit repo is the master copy
 - [ ] Riley · todo · Play days 12 to 14 at least once (Continue to Day 12 after a non-sleeper ending)
 - [x] Builder · done · Move the camera helpers, node flow, dialogue box and seeded story walks into gamekit (docs/foundation.md)
 
