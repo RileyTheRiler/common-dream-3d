@@ -2,6 +2,9 @@
 # Copy the committed kit from this repo into the standalone gamekit repo (default ../gamekit) and commit there.
 # Usage: sh tools/kit/sync_kit.sh [KIT_REPO] "commit message"
 set -e
+# Since gamekit 0.2.0 the gamekit repo is the master copy. Copying this checkout over it would undo
+# work made there. Bring kit changes into a gamekit branch by hand, and pull releases back in here.
+[ "$KIT_SYNC_FORCE" = 1 ] || { echo "Refused: the gamekit repo is the master copy (set KIT_SYNC_FORCE=1 to override)."; exit 1; }
 here="$(cd "$(dirname "$0")/../.." && pwd)"
 dest="${1:-$here/../gamekit}"
 msg="${2:-Sync from common-dream-3d $(git -C "$here" rev-parse --short HEAD)}"
