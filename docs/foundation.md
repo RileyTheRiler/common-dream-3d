@@ -35,3 +35,9 @@ Each move is one commit. It is kept only if the 27,000-run replay and the window
 Days 12 to 14 are built as kit users: new places are location scenes on the staging layer, and new
 story nodes go through the same runner and tests. Outline for Riley's review:
 https://claude.ai/artifact/2NuePCihoS2B3YVUU3cY8v
+
+### Tardis verification, December 12, 2026
+
+Compared the embedded kit before 99bf299 against gamekit main a92a23e. All 50 embedded files matched, so there were no local edits to port. Compared the installed kit against draft PR 1 (kit-audit-1, 2f47064). All 56 shared files match by Git blob, including the story engine. Only two generated test .uid files are local to the game. The standalone repository retains .gitattributes, .gitignore and new_game.sh. No master files changed.
+
+After the decision audit, reran Godot 4.8 headless on tests/replay.gd against v0.5 with this PR engine. 27,000 identical, zero mismatches and zero engine errors. See godot/tests/reports/replay_report.md. Merge awaits Riley.
