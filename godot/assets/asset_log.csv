@@ -164,3 +164,61 @@ godot/assets/textures/round3/wet_sand.png,ChatGPT (Riley),Lamplight round 3,0,20
 godot/assets/portraits/lamplight/femi_neutral.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,887 px dialogue portrait from art/lamplight/round3/02_faces
 godot/assets/portraits/lamplight/femi_anxiety.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,887 px dialogue portrait from art/lamplight/round3/02_faces
 godot/assets/portraits/lamplight/femi_relief.png,ChatGPT (Riley),Lamplight round 3,0,2026-12-12,887 px dialogue portrait from art/lamplight/round3/02_faces
+godot/assets/cards/chapter_11.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/07_chapters/chapter_11.png
+godot/assets/cards/chapter_12.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/07_chapters/chapter_12.png
+godot/assets/cards/chapter_13.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/07_chapters/chapter_13.png
+godot/assets/cards/chapter_14.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/07_chapters/chapter_14.png
+godot/assets/cards/ending_aloud.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/aloud.png
+godot/assets/cards/ending_asked.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/asked.png
+godot/assets/cards/ending_broken_vote.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/broken_vote.png
+godot/assets/cards/ending_drift.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/drift.png
+godot/assets/cards/ending_leave_crossing.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/leave_crossing.png
+godot/assets/cards/ending_sleeper.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/sleeper.png
+godot/assets/cards/ending_stay_scout.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/stay_scout.png
+godot/assets/cards/ending_turning.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/turning.png
+godot/assets/cards/ending_whatsaid.jpg,ChatGPT (Riley),Lamplight round4,0,2026-12-12,JPEG q90 copy of art/lamplight/round4/08_endings/whatsaid.png
+godot/assets/title/title_dawn.jpg,ChatGPT (Riley),Lamplight round5,0,2026-12-12,JPEG q90 copy of art/lamplight/round5/01_key/dawn.png
+godot/assets/title/logo.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,resized to 768x512 of art/lamplight/round4/04_title/logo.png
+godot/assets/ui/lamplight/badge_11.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/badge_11.png
+godot/assets/ui/lamplight/badge_12.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/badge_12.png
+godot/assets/ui/lamplight/badge_13.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/badge_13.png
+godot/assets/ui/lamplight/badge_14.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/badge_14.png
+godot/assets/ui/lamplight/choice_disabled.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/choice_disabled.png
+godot/assets/ui/lamplight/choice_disabled_9slice.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/choice_disabled_9slice.png
+godot/assets/ui/lamplight/choice_hover.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/choice_hover.png
+godot/assets/ui/lamplight/choice_hover_9slice.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/choice_hover_9slice.png
+godot/assets/ui/lamplight/choice_normal.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/choice_normal.png
+godot/assets/ui/lamplight/choice_normal_9slice.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/choice_normal_9slice.png
+godot/assets/ui/lamplight/choice_pressed.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/choice_pressed.png
+godot/assets/ui/lamplight/choice_pressed_9slice.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/choice_pressed_9slice.png
+godot/assets/ui/lamplight/clock.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/clock.png
+godot/assets/ui/lamplight/continue.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/continue.png
+godot/assets/ui/lamplight/dial.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/dial.png
+godot/assets/ui/lamplight/hour.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/hour.png
+godot/assets/ui/lamplight/minute.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/minute.png
+godot/assets/ui/lamplight/nameplate.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/nameplate.png
+godot/assets/ui/lamplight/nameplate_9slice.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/nameplate_9slice.png
+godot/assets/ui/lamplight/night_blank.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/night_blank.png
+godot/assets/ui/lamplight/night_blank_9slice.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/night_blank_9slice.png
+godot/assets/ui/lamplight/pause.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/pause.png
+godot/assets/ui/lamplight/pause_9slice.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/pause_9slice.png
+godot/assets/ui/lamplight/spirit_0.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/spirit_0.png
+godot/assets/ui/lamplight/spirit_1.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/spirit_1.png
+godot/assets/ui/lamplight/spirit_2.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/spirit_2.png
+godot/assets/ui/lamplight/spirit_3.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/spirit_3.png
+godot/assets/ui/lamplight/spirit_4.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/spirit_4.png
+godot/assets/ui/lamplight/spirit_5.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/spirit_5.png
+godot/assets/ui/lamplight/spirit_track.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/spirit_track.png
+godot/assets/ui/lamplight/spirit_track_9slice.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/05_ui/spirit_track_9slice.png
+godot/assets/portraits/lamplight/broadcast_announcement.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/broadcast_announcement.png
+godot/assets/portraits/lamplight/broadcast_neutral.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/broadcast_neutral.png
+godot/assets/portraits/lamplight/broadcast_return.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/broadcast_return.png
+godot/assets/portraits/lamplight/matti_neutral.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/matti_neutral.png
+godot/assets/portraits/lamplight/matti_reassurance.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/matti_reassurance.png
+godot/assets/portraits/lamplight/matti_remembering.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/matti_remembering.png
+godot/assets/portraits/lamplight/okonjo_a_neutral.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/okonjo_a_neutral.png
+godot/assets/portraits/lamplight/okonjo_a_reading.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/okonjo_a_reading.png
+godot/assets/portraits/lamplight/okonjo_a_silence.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/okonjo_a_silence.png
+godot/assets/portraits/lamplight/okonjo_b_farewell.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/okonjo_b_farewell.png
+godot/assets/portraits/lamplight/okonjo_b_neutral.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/okonjo_b_neutral.png
+godot/assets/portraits/lamplight/okonjo_b_puzzled.png,ChatGPT (Riley),Lamplight round4,0,2026-12-12,copy of art/lamplight/round4/03_portraits/okonjo_b_puzzled.png

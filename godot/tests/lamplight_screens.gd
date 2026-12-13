@@ -1,0 +1,80 @@
+extends SceneTree
+## Windowed captures of the round 4 screens: title, a chapter card over play, the textured
+## choices and Spirit meter, Matti's portrait at the last bench, and an ending card.
+## Usage: godot --path godot --windowed --resolution 1280x720 -s res://tests/lamplight_screens.gd
+const Play := preload("res://scenes/night_eleven_play.tscn")
+const Arc := preload("res://scripts/story/days_12_14.gd")
+var folder := ProjectSettings.globalize_path("res://../review/round4").simplify_path()
+
+
+func _init() -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	_run.call_deferred()
+
+
+func _snap(name: String, frames := 6) -> void:
+	for i in frames:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(folder.path_join(name + ".png"))
+	print("PASS capture ", name)
+
+
+func fail(why: String) -> void:
+	push_error(why)
+	quit(1)
+
+
+func _run() -> void:
+	var ui = Play.instantiate()
+	root.add_child(ui)
+	await process_frame
+	ui.presentation = true
+	ui.show_title()
+	if ui.title.buttons.size() != 4 or not ui.title.buttons[1].disabled:
+		return fail("Title menu")
+	await _snap("title", 10)
+	ui.title.buttons[0].pressed.emit()
+	if ui.title.visible or not ui.setup_box.visible:
+		return fail("New Game did not open setup")
+	ui._begin()
+	# This is a capture, not a playtest: keep its log out of the playtests folder.
+	var made_log: String = ui.log_path
+	await _snap("chapter_11", 30)
+	if not ui.has_node("ChapterCard"):
+		return fail("No Night 11 card")
+	await create_timer(4.0).timeout
+	if ui.has_node("ChapterCard"):
+		return fail("Chapter card did not fade out")
+	await _snap("play_choices")
+	# Jump to Day 13's last bench to see Matti, then the vote's ending card.
+	var arc := Arc.new()
+	ui.rules = arc
+	ui.st = arc.continue_from(_ended(ui))
+	if ui.st.is_empty():
+		return fail("No handoff")
+	ui.presentation = false
+	arc.st = ui.st
+	arc.enter("page")
+	ui._refresh()
+	await _snap("matti_page", 20)
+	if ui.dialogue.right.get_child_count() == 0:
+		return fail("No right portrait")
+	arc.enter("scout")
+	if ui.st.ending == null:
+		return fail("Entering scout did not end the arc")
+	ui._refresh()
+	await _snap("ending_" + str(ui.st.ending), 20)
+	if not ui.feed.has_node("EndingCard_" + str(ui.st.ending)):
+		return fail("No ending card")
+	if FileAccess.file_exists(made_log):
+		DirAccess.remove_absolute(made_log)
+	print("PASS lamplight screens")
+	quit(0)
+
+
+func _ended(ui) -> Dictionary:
+	var s: Dictionary = ui.st.duplicate(true)
+	s.ending = "aloud"
+	s.node = "aloud"
+	return s

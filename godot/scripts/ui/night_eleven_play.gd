@@ -17,7 +17,7 @@ const PORTRAIT_DIR := "res://assets/portraits/lamplight/"
 ## variant on the nodes in PORTRAIT_MOODS. Anyone missing here gets a name card.
 const PORTRAITS := {"Isa": "isa_neutral", "Tomas": "tomas_neutral", "June": "june_neutral",
 	"Delphine": "delphine_neutral", "Oskar": "oskar_neutral", "Rafa": "rafa_neutral",
-	"Bram": "bram_neutral", "Ilse": "ilse_neutral", "Femi": "femi_neutral"}
+	"Bram": "bram_neutral", "Ilse": "ilse_neutral", "Femi": "femi_neutral", "Matti": "matti_neutral"}
 const PORTRAIT_MOODS := {
 	"Delphine": {"morning": "delphine_relief", "watchDawn": "delphine_relief"},
 	"Oskar": {"linnetTalk": "oskar_resolve"},
@@ -27,6 +27,7 @@ const PORTRAIT_MOODS := {
 	"Isa": {"dawn": "isa_hesitant_smile", "watchDawn": "isa_hesitant_smile", "morning": "isa_hesitant_smile"},
 	"Tomas": {"tomasChoice": "tomas_hurt"},
 	"Femi": {"cliff": "femi_anxiety", "watch": "femi_relief"},
+	"Matti": {"page": "matti_remembering"},
 	"June": {"juneAsk": "june_concerned", "juneAlone": "june_concerned"},
 }
 const TOMAS_NODES := ["bakery", "tomasChoice"]
@@ -102,6 +103,13 @@ var scroll: ScrollContainer
 var actions: VBoxContainer
 var sheet: RichTextLabel
 const DialogueBox := preload("res://addons/gamekit/ui/dialogue_box.gd")
+const Lamp := preload("res://scripts/ui/lamplight_skin.gd")
+const TitleScreen := preload("res://scripts/ui/title_screen.gd")
+## Title screen and chapter cards. Off under test scripts (a SceneTree script), so checks and their
+## captures see the play screen; a test can switch it back on after the scene is ready.
+var presentation := true
+var title: Control
+var chapters_shown := {}
 var dialogue: DialogueBox
 var stat_rows: VBoxContainer
 var strength_rows: HBoxContainer
@@ -125,6 +133,9 @@ func _ready() -> void:
 	_build_setup()
 	_build_play()
 	_show_setup()
+	presentation = get_tree().get_script() == null and auto_steps == 0
+	if presentation:
+		show_title()
 	if auto_steps > 0:
 		_auto.call_deferred()
 
@@ -355,6 +366,26 @@ func _set_portrait(slot: VBoxContainer, who: String) -> void:
 		dialogue.speaker(slot, who + " (portrait to come)")
 
 
+func show_title() -> void:
+	if title == null:
+		title = TitleScreen.new()
+		title.new_game.connect(_close_title)
+		add_child(title)
+	title.show()
+	title.buttons[0].grab_focus.call_deferred()
+
+
+func _close_title() -> void:
+	title.hide()
+	_show_setup()
+
+
+func _chapter(node: String, card: String) -> void:
+	if presentation and not chapters_shown.has(node):
+		chapters_shown[node] = true
+		Lamp.show_chapter(self, card)
+
+
 func _continue_arc() -> void:
 	var arc := Arc.new()
 	var next_state := arc.continue_from(st)
@@ -388,6 +419,8 @@ func _begin() -> void:
 	shown = 0
 	setup_box.visible = false
 	play_box.visible = true
+	chapters_shown.clear()
+	_chapter("start", "chapter_11")
 	rules.start(st)
 	_refresh()
 
@@ -491,12 +524,14 @@ func _refresh() -> void:
 		bg.color = Color(bg.color, 0.81)
 	var other := ""
 	if rules is Arc:
-		other = {"broadcast":"Rafa","firelight":"Oskar","bedside":"Femi","cliff":"Femi","watch":"Femi",
+		other = {"broadcast":"Rafa","firelight":"Oskar","bedside":"Femi","page":"Matti","cliff":"Femi","watch":"Femi",
 			"vote":"Rafa","last_word":"Rafa"}.get(st.node,"")
 	elif st.node in TOMAS_NODES:
 		other = "Tomas"
 	elif st["with"].size() > 0:
 		other = st["with"][0]
+	if Lamp.CHAPTERS.has(st.node):
+		_chapter(st.node, Lamp.CHAPTERS[st.node])
 	_set_portrait(dialogue.left, "Isa")
 	_set_portrait(dialogue.right, other)
 	_render_sheet()
@@ -567,7 +602,7 @@ func _render_sheet() -> void:
 	var other: Dictionary = st.wake if st.dreaming else st.dream
 	var cap := "" if int(st.settings.cap) >= 99 else "/" + str(st.settings.cap)
 	var t := "[color=#e7a45d][b]%s[/b][/color]\n" % ("DREAMING · dice turned over" if st.dreaming else "AWAKE")
-	t += "Spirit %s   Momentum [b]%d[/b]\nTokens [b]%d%s[/b]   Bennies %s\n\n" % [_pips(st.spirit, 5), st.momentum, st.tokens, cap, _pips(st.bennies, 3)]
+	t += "%s   Momentum [b]%d[/b]\nTokens [b]%d%s[/b]   Bennies %s\n\n" % [Lamp.spirit_meter(st.spirit), st.momentum, st.tokens, cap, _pips(st.bennies, 3)]
 	for s in rules.data.stats:
 		t += "[color=%s][b]%s[/b][/color] d%d%s   [color=#a99f8f]%s d%d[/color]\n" % [_col(s), s, cur[s], " · quietest" if cur[s] == 4 else "", "awake" if st.dreaming else "dream", other[s]]
 	t += "\n[b]Vow:[/b] Find out why Matti stayed\n%s  %d of 10\n" % [_pips(st.vow, 10), st.vow]
@@ -605,7 +640,9 @@ func _clear_actions() -> void:
 
 
 func _numbered(i: int, text: String, cb: Callable, color := "") -> Button:
-	return dialogue.numbered(i, text, cb, color)
+	var b := dialogue.numbered(i, text, cb, color)
+	Lamp.style_choice(b)
+	return b
 
 
 func _focus_first() -> void:
@@ -642,6 +679,15 @@ func _render_actions() -> void:
 			actions.add_child(_label("PROGRESS ROLL · VOW   %s\n%d filled boxes against 2d10.  Strong %s%%  Weak %s%%  Miss %s%%" % [p.name, p.boxes, _pct(od.strong), _pct(od.weak), _pct(od.miss)], 17, AMBER))
 			_numbered(0, "Roll", _on_progress)
 		"ending":
+			var card := Lamp.ending_card(str(st.ending))
+			if card != null and not feed.has_node("EndingCard_" + str(st.ending)):
+				var r := TextureRect.new()
+				r.name = "EndingCard_" + str(st.ending)
+				r.texture = card
+				r.custom_minimum_size = Vector2(0, 300)
+				r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				feed.add_child(r)
 			actions.add_child(_label(("DAY 14 · " if rules is Arc else "NIGHT ELEVEN · ") + v.name, 22, AMBER))
 			if v.growth != "":
 				actions.add_child(_label(v.growth, 17))
