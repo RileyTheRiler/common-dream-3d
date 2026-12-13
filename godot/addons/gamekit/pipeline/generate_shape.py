@@ -1,14 +1,14 @@
 """Generate a raw character mesh from a turnaround sheet with Hunyuan3D-2 (free, local, no API).
 
 Usage (from the hy3d venv; HY3DGEN_MODELS points at the folder holding tencent/Hunyuan3D-2mv):
-  python -I tools/isa/generate_shape.py SHEET.png OUT_DIR mv|mini
+  python -I addons/gamekit/pipeline/generate_shape.py SHEET.png OUT_DIR mv|mini
 
 Crops the front and back views from the 1536x1024 sheet, removes the background, and runs the
 multiview model (mv) or the single-image mini model (front only). Seed 12345, 30 steps, octree 256.
 Peak VRAM on the RTX 5050 Laptop (8 GB) was 5.7 GB.
 """
 import sys, time, os
-sys.path.insert(0, os.environ.get("HY3DGEN_SRC", r"C:\Users\riley\Tools\Hunyuan3D-2"))
+sys.path.insert(0, os.environ.get("HY3DGEN_SRC", os.path.join(os.path.expanduser("~"), "Tools", "Hunyuan3D-2")))
 from PIL import Image
 import torch
 from hy3dgen.rembg import BackgroundRemover
@@ -47,5 +47,5 @@ print("generated", round(time.time() - t, 1), "s, peak VRAM GB",
       round(torch.cuda.max_memory_allocated() / 1e9, 2), flush=True)
 mesh = FloaterRemover()(mesh)
 mesh = DegenerateFaceRemover()(mesh)
-mesh.export(os.path.join(outdir, f"isa_raw_{mode}.glb"))
+mesh.export(os.path.join(outdir, f"raw_{mode}.glb"))
 print("raw faces", len(mesh.faces), flush=True)

@@ -1,11 +1,11 @@
 """Paint a character mesh from its turnaround sheet by orthographic projection, then bake one texture.
 
 Usage:
-  blender -b --factory-startup -P tools/isa/paint_from_sheet.py -- MESH.glb FRONT.png SIDE.png SIDE_MIRROR.png BACK.png OUT.glb RENDER_DIR [TEX_SIZE]
+  blender -b --factory-startup -P addons/gamekit/pipeline/paint_from_sheet.py -- MESH.glb FRONT.png SIDE.png SIDE_MIRROR.png BACK.png OUT.glb RENDER_DIR [TEX_SIZE]
 
 FRONT/SIDE/BACK are the sheet views with transparent backgrounds (alpha marks the silhouette;
 colour may bleed past it). SIDE shows the character's left side, facing image-left.
-The mesh faces -Y with feet at z=0 (as tools/isa/cleanup_mesh.py leaves it).
+The mesh faces -Y with feet at z=0 (as addons/gamekit/pipeline/cleanup_mesh.py leaves it).
 Each view is fitted to the mesh by matching the silhouette's bounding box, projected along its axis,
 blended by vertex normal, and baked with Cycles into one texture on a fresh smart-UV layout.
 SIDE_MIRROR is the side view with one-sided details (the elbow patch) painted out; it is mirrored
@@ -167,7 +167,7 @@ else:
     bpy.ops.uv.smart_project(angle_limit=math.radians(80), island_margin=0.006, area_weight=1.0)
     bpy.ops.object.mode_set(mode="OBJECT")
 
-mat = bpy.data.materials.new("isa_proj")
+mat = bpy.data.materials.new("sheet_proj")
 mat.use_nodes = True
 nt = mat.node_tree
 for nd in list(nt.nodes):
@@ -201,7 +201,7 @@ mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
 nt.links.new(hattr.outputs["Alpha"], mix.inputs["Factor"])
 nt.links.new(acc, mix.inputs[6]); nt.links.new(rgb.outputs[0], mix.inputs[7])
 nt.links.new(mix.outputs[2], emit.inputs["Color"])
-target = bpy.data.images.new("isa_albedo", tex_size, tex_size, alpha=False)
+target = bpy.data.images.new("albedo", tex_size, tex_size, alpha=False)
 tnode = nt.nodes.new("ShaderNodeTexImage"); tnode.image = target
 nt.nodes.active = tnode
 me.materials.append(mat)
@@ -224,7 +224,7 @@ for name in ["p_front", "p_back", "p_side_pos", "p_side_neg"]:
 me.color_attributes.remove(me.color_attributes["blend"])
 me.color_attributes.remove(me.color_attributes["hand"])
 me.materials.clear()
-fm = bpy.data.materials.new("isa")
+fm = bpy.data.materials.new("body")
 fm.use_nodes = True
 bsdf = fm.node_tree.nodes["Principled BSDF"]
 bsdf.inputs["Roughness"].default_value = 0.85
@@ -249,6 +249,6 @@ for name, deg in {"front": 0, "three_quarter": 35, "side_left": 90, "back": 180}
     a = math.radians(deg)
     cam.location = (6 * math.sin(a), -6 * math.cos(a), h / 2)
     cam.rotation_euler = (math.radians(90), 0, a)
-    sc.render.filepath = os.path.join(rdir, f"isa_tex_{name}.png")
+    sc.render.filepath = os.path.join(rdir, f"paint_{name}.png")
     bpy.ops.render.render(write_still=True)
 print("rendered")

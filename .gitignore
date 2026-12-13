@@ -20,3 +20,4 @@ Thumbs.db
 tools/**/.build/
 # Raw movie renders: keep the encoded .mp4 only
 review/**/*.avi
+__pycache__/

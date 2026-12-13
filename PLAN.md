@@ -17,7 +17,7 @@ AI agents build the Night Eleven slice of Common Dream in Godot 4 on Riley's PC,
 | Faces | Painted 2D portraits in the dialogue box | Auto-rigged bodies have no facial animation. |
 | Art direction | Stylized, soft, painterly, low detail | AI meshes read better stylized; the dream can drift further from reality. |
 | Waking and dream | Same meshes, different light, color grade and shader | Echoes the dream's dice rearrangement and halves asset work. |
-| Characters | Local Hunyuan3D-2mv mesh, Blender paint and rig, free Mixamo clips (tools/chars, tools/isa) | Riley set the Meshy cap to zero; this route costs nothing and runs on the 8 GB GPU. |
+| Characters | Local Hunyuan3D-2mv mesh, Blender paint and rig, free Mixamo clips (godot/addons/gamekit/pipeline, data in tools/chars) | Riley set the Meshy cap to zero; this route costs nothing and runs on the 8 GB GPU. |
 | Places and props | Godot procedural meshes with painted textures; Hunyuan3D where a prop needs a real shape | Free, fast to change, and matches the Lamplight look. |
 | Cleanup | Blender in background mode via Python | Fixes scale, origin and polygon count with no window. |
 | Story data | `godot/data/night_eleven.json` plus a GDScript rules engine | One story file for both builds. |

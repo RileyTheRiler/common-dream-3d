@@ -1,10 +1,10 @@
 """Turnaround sheet -> raw character mesh with Hunyuan3D-2mv (free, local, no API).
 
 Usage (hy3d venv; HY3DGEN_MODELS points at the folder holding tencent/Hunyuan3D-2mv):
-  python -I tools/chars/make_mesh.py SHEET.png OUT_DIR NAME [--side-faces right|left] [--no-mesh]
+  python -I addons/gamekit/pipeline/make_mesh.py SHEET.png OUT_DIR NAME [--side-faces right|left] [--no-mesh]
 
 The sheet is a row of views on a plain light ground in the order front, side, back, (three-quarter),
-as ChatGPT draws them (art/lamplight/03_turnarounds). Views are found by scanning columns for
+as concept turnaround sheets usually come. Views are found by scanning columns for
 anything that isn't background, so no crop boxes are needed. Writes, in OUT_DIR:
   sheet_front.png, sheet_side.png (always facing image-left, mirrored if needed), sheet_back.png:
       background removed, cropped to the sheet height; these feed fill_views.py and paint_from_sheet.py
@@ -15,8 +15,8 @@ import sys, os, time
 import numpy as np
 from PIL import Image
 
-sys.path.insert(0, os.environ.get("HY3DGEN_SRC", r"C:\Users\riley\Tools\Hunyuan3D-2"))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "isa"))
+sys.path.insert(0, os.environ.get("HY3DGEN_SRC", os.path.join(os.path.expanduser("~"), "Tools", "Hunyuan3D-2")))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 args = sys.argv[1:]
 sheet, outdir, name = args[:3]

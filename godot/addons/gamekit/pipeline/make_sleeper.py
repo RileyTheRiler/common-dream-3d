@@ -1,7 +1,7 @@
 """Pose a rigged islander asleep on a bedroll and drape a cloth-simulated quilt over them.
 
 Run in Blender background mode from the repo root:
-  blender -b --factory-startup -P tools/chars/make_sleeper.py -- RIG.glb OUT.glb QUILT_HEX [--scale S] [--seed N] [--hands chest|sides]
+  blender -b --factory-startup -P addons/gamekit/pipeline/make_sleeper.py -- RIG.glb OUT.glb QUILT_HEX [--scale S] [--seed N] [--hands chest|sides]
 
 The output holds two meshes: Body (posed, static, original texture) and Quilt
 (painted patchwork with a turned-down linen hem). The quilt origin sits on the

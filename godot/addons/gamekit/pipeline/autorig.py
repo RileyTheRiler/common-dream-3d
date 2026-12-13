@@ -1,7 +1,7 @@
 """No-login fallback rig: fit a humanoid armature to an A-posed character, skin it, and add simple clips.
 
 Usage:
-  blender -b --factory-startup -P tools/isa/autorig.py -- IN.glb OUT.glb RENDER_DIR [--sit]
+  blender -b --factory-startup -P addons/gamekit/pipeline/autorig.py -- IN.glb OUT.glb RENDER_DIR [--sit]
 
 The mesh must face -Y with feet at z=0 (as cleanup_mesh.py / paint_from_sheet.py leave it).
 Joints are placed at centroids of thin slices of the mesh at standard height ratios; the arm line is

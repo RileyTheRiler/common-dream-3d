@@ -715,7 +715,7 @@ const SLEEPERS := {
 }
 
 func _asleep(bed: Node3D, who: String, pace: float) -> void:
-	# Posed islander under a cloth-simulated quilt (tools/chars/make_sleeper.py).
+	# Posed islander under a cloth-simulated quilt (addons/gamekit/pipeline/make_sleeper.py).
 	var body := (load(SLEEPERS[who]) as PackedScene).instantiate() as Node3D
 	bed.add_child(body)
 	var quilt := body.find_child("Quilt",true,false) as MeshInstance3D

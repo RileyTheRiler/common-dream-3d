@@ -1,7 +1,7 @@
 """Blender background cleanup for a generated character mesh.
 
 Usage:
-  blender -b --factory-startup -P tools/isa/cleanup_mesh.py -- IN.glb OUT.glb RENDER_DIR [TARGET_TRIS] [HEIGHT_M]
+  blender -b --factory-startup -P addons/gamekit/pipeline/cleanup_mesh.py -- IN.glb OUT.glb RENDER_DIR [TARGET_TRIS] [HEIGHT_M]
 
 Joins the mesh, removes loose bits, faces it down -Y (Blender front) with feet at the origin,
 scales it to HEIGHT_M, decimates to about TARGET_TRIS triangles, shades smooth, exports glTF,
@@ -79,7 +79,7 @@ if tris > target:
     bpy.ops.object.modifier_apply(modifier=mod.name)
 bpy.ops.object.shade_smooth()
 tris = sum(len(p.vertices) - 2 for p in ob.data.polygons)
-ob.name = ob.data.name = "Isa"
+ob.name = ob.data.name = "Character"
 dims = ob.dimensions
 print(f"final tris {tris} dims {dims.x:.3f} x {dims.y:.3f} x {dims.z:.3f} m")
 
@@ -102,6 +102,6 @@ for name, deg in views.items():
     a = math.radians(deg)
     cam.location = (6 * math.sin(a),-6 * math.cos(a), height / 2)
     cam.rotation_euler = (math.radians(90), 0, a)
-    sc.render.filepath = os.path.join(rdir, f"isa_{name}.png")
+    sc.render.filepath = os.path.join(rdir, f"clean_{name}.png")
     bpy.ops.render.render(write_still=True)
 print("rendered", list(views))

@@ -1,7 +1,7 @@
 """Turn one Mixamo seated download ('FBX Binary, With Skin') into a glTF with a looping sit clip.
 
 Usage:
-  blender -b --factory-startup -P tools/isa/mixamo_sit.py -- SIT.fbx ALBEDO.png OUT.glb RENDER.png
+  blender -b --factory-startup -P addons/gamekit/pipeline/mixamo_sit.py -- SIT.fbx ALBEDO.png OUT.glb RENDER.png
 
 Mixamo drops the texture, so the baked albedo is reapplied on the mesh's own UVs.
 The clip is exported as 'sit-loop' (Godot imports it as a looping 'sit').
