@@ -43,8 +43,13 @@ namespace CommonDream.Unity
         private bool _inSetup = true;
         private int _seed = 1140;
 
-        private Texture2D _panelTex;
-        private Texture2D _hudTex;
+        private readonly Texture2D[] _badges = new Texture2D[4];
+        private readonly Texture2D[] _spirit = new Texture2D[6];
+        private GUIStyle _nameplate;
+        private GUIStyle _dayBadge;
+        private GUIStyle _hudText;
+        private GUIStyle _travelStyle;
+        private GUIStyle _disabledButton;
         private GUIStyle _panelStyle;
         private GUIStyle _hudStyle;
         private GUIStyle _titleStyle;
@@ -413,31 +418,27 @@ namespace CommonDream.Unity
 #endif
         }
 
+        private static Texture2D Frame(string key)
+        {
+            return Resources.Load<Texture2D>("UI/" + key + "_9slice");
+        }
+
         private void EnsureStyles()
         {
-            if (_panelTex == null)
-            {
-                _panelTex = new Texture2D(1, 1);
-                _panelTex.SetPixel(0, 0, new Color(0.094f, 0.176f, 0.208f, 0.90f));
-                _panelTex.Apply();
-            }
-            if (_hudTex == null)
-            {
-                _hudTex = new Texture2D(1, 1);
-                _hudTex.SetPixel(0, 0, new Color(0.06f, 0.11f, 0.14f, 0.85f));
-                _hudTex.Apply();
-            }
             if (_panelStyle == null)
             {
-                _panelStyle = new GUIStyle(GUI.skin.box);
-                _panelStyle.normal.background = _panelTex;
-                _panelStyle.padding = new RectOffset(18, 18, 14, 14);
-            }
-            if (_hudStyle == null)
-            {
-                _hudStyle = new GUIStyle(GUI.skin.box);
-                _hudStyle.normal.background = _hudTex;
-                _hudStyle.padding = new RectOffset(14, 14, 6, 6);
+                for (int i = 0; i < _badges.Length; i++)
+                    _badges[i] = Resources.Load<Texture2D>("UI/badge_" + (11 + i));
+                for (int i = 0; i < _spirit.Length; i++)
+                    _spirit[i] = Resources.Load<Texture2D>("UI/spirit_" + i);
+
+                _panelStyle = new GUIStyle
+                {
+                    normal = { background = Frame("pause") },
+                    border = new RectOffset(8, 8, 8, 8),
+                    padding = new RectOffset(18, 18, 14, 14)
+                };
+                _hudStyle = new GUIStyle(_panelStyle) { padding = new RectOffset(10, 10, 8, 8) };
             }
             if (_titleStyle == null)
             {
@@ -472,12 +473,72 @@ namespace CommonDream.Unity
             }
             if (_buttonStyle == null)
             {
+                _nameplate = new GUIStyle(_titleStyle)
+                {
+                    alignment = TextAnchor.MiddleCenter,
+                    normal = { background = Frame("nameplate") },
+                    border = new RectOffset(8, 8, 8, 8),
+                    padding = new RectOffset(10, 10, 5, 5)
+                };
+                _dayBadge = new GUIStyle(_nameplate) { fontSize = 14, margin = new RectOffset() };
+                _hudText = new GUIStyle(_bodyStyle)
+                {
+                    alignment = TextAnchor.MiddleLeft,
+                    fontSize = 14,
+                    margin = new RectOffset(6, 6, 0, 0)
+                };
                 _buttonStyle = new GUIStyle(GUI.skin.button);
+                _buttonStyle.border = new RectOffset(8, 8, 8, 8);
+                _buttonStyle.normal.background = Frame("choice_normal");
+                _buttonStyle.hover.background = Frame("choice_hover");
+                _buttonStyle.focused.background = _buttonStyle.hover.background;
+                _buttonStyle.active.background = Frame("choice_pressed");
+                _buttonStyle.normal.textColor = _bodyStyle.normal.textColor;
+                _buttonStyle.hover.textColor = _titleStyle.normal.textColor;
+                _buttonStyle.focused.textColor = _titleStyle.normal.textColor;
+                _buttonStyle.active.textColor = Color.white;
                 _buttonStyle.fontSize = 14;
                 _buttonStyle.wordWrap = true;
                 _buttonStyle.alignment = TextAnchor.MiddleLeft;
-                _buttonStyle.padding = new RectOffset(10, 10, 6, 6);
+                _buttonStyle.padding = new RectOffset(14, 14, 8, 8);
+                _buttonStyle.margin = new RectOffset(0, 0, 3, 3);
+                _travelStyle = new GUIStyle(_buttonStyle)
+                {
+                    alignment = TextAnchor.MiddleCenter,
+                    margin = new RectOffset(),
+                    padding = new RectOffset(8, 8, 4, 4)
+                };
+                _disabledButton = new GUIStyle(_buttonStyle);
+                _disabledButton.normal.background = Frame("choice_disabled");
             }
+        }
+
+        private GUIStyle ChoiceStyle => GUI.enabled ? _buttonStyle : _disabledButton;
+
+        private void DrawBadge()
+        {
+            int night = 11;
+            if (!_inSetup && _state != null)
+            {
+                // Day scenes and the final vote endings have no matching painted night badge.
+                var view = _state["view"] as Dictionary<string, object>;
+                string scene = view != null && view.TryGetValue("scene", out object value)
+                    ? value as string : null;
+                string chapter = scene?.Split('·')[0].Trim();
+                if (string.IsNullOrEmpty(chapter))
+                    chapter = _active == _days ? "Day 14" : "Night 11";
+                if (!chapter.StartsWith("Night ", StringComparison.Ordinal) ||
+                    !int.TryParse(chapter.Substring(6), out night) || night < 11 || night > 14)
+                {
+                    GUILayout.Label(chapter, _dayBadge, GUILayout.Width(96f), GUILayout.Height(30f));
+                    return;
+                }
+            }
+            var badge = _badges[night - 11];
+            if (badge != null)
+                GUI.DrawTexture(GUILayoutUtility.GetRect(96f, 30f), badge, ScaleMode.ScaleToFit);
+            else
+                GUILayout.Label("Night " + night, _hudText, GUILayout.Height(30f));
         }
 
         private void OnGUI()
@@ -488,30 +549,43 @@ namespace CommonDream.Unity
             string sceneName = SceneManager.GetActiveScene().name;
             bool inBakery = sceneName == "Bakery";
 
-            GUILayout.BeginArea(new Rect(14f, 12f, Screen.width - 28f, 40f), _hudStyle);
+            bool compact = Screen.width < 900;
+            float hudHeight = compact ? 78f : 46f;
+            GUILayout.BeginArea(new Rect(14f, 12f, Screen.width - 28f, hudHeight), _hudStyle);
             GUILayout.BeginHorizontal();
-            if (_inSetup || _state == null)
+            DrawBadge();
+            bool setup = _inSetup || _state == null;
+            string details;
+            if (setup)
             {
-                GUILayout.Label("COMMON DREAM  /  " + (inBakery ? "DREAM BAKERY" : "FISHMARKET QUAY") + "  —  WASD or Click to walk  |  Esc Menu", _bodyStyle);
+                details = "WASD or Click to walk  |  Esc Menu";
+                GUILayout.Label((compact ? "" : "COMMON DREAM  /  ") +
+                    (inBakery ? "DREAM BAKERY" : "FISHMARKET QUAY"), _hudText, GUILayout.Height(30f));
             }
             else
             {
                 string mode = _active.Truthy(_state["dreaming"]) ? "DREAMING" : "AWAKE";
-                GUILayout.Label(
-                    string.Format("COMMON DREAM  |  {0}  |  Spirit {1}  |  Vow {2}  |  Momentum {3}  |  Tokens {4}  |  Bennies {5}",
-                        mode, _state["spirit"], _state["vow"], _state["momentum"], _state["tokens"], _state["bennies"]),
-                    _bodyStyle);
+                GUILayout.Label(mode, _hudText, GUILayout.Height(30f));
+                int spirit = Mathf.Clamp((int)StoryJson.AsLong(_state["spirit"]), 0, 5);
+                var meter = _spirit[spirit];
+                if (meter != null)
+                    GUI.DrawTexture(GUILayoutUtility.GetRect(166f, 30f), meter, ScaleMode.ScaleToFit);
+                GUILayout.Label((meter == null ? "Spirit " : "") + _state["spirit"] + "/5", _hudText, GUILayout.Height(30f));
+                details = string.Format("Vow {0}   |   Momentum {1}   |   Tokens {2}   |   Bennies {3}",
+                    _state["vow"], _state["momentum"], _state["tokens"], _state["bennies"]);
             }
+            if (!compact) GUILayout.Label("  |   " + details, _hudText, GUILayout.Height(30f));
             GUILayout.FlexibleSpace();
             string switchLabel = inBakery ? "Go to Quay" : "Visit Bakery";
-            if (GUILayout.Button(switchLabel, GUILayout.Width(115f), GUILayout.Height(24f)))
+            if (GUILayout.Button(switchLabel, _travelStyle, GUILayout.Width(115f), GUILayout.Height(30f)))
                 SceneManager.LoadScene(inBakery ? "NightEleven" : "Bakery");
             GUILayout.EndHorizontal();
+            if (compact) GUILayout.Label(details, _hudText, GUILayout.Height(30f));
             GUILayout.EndArea();
 
-            float panelW = Mathf.Clamp(Screen.width * 0.41f, 420f, 560f);
-            float panelH = Screen.height - 76f;
-            var rect = new Rect(Screen.width - panelW - 14f, 60f, panelW, panelH);
+            float panelW = Mathf.Min(Screen.width - 28f, Mathf.Clamp(Screen.width * 0.41f, 420f, 560f));
+            float top = hudHeight + 20f;
+            var rect = new Rect(Screen.width - panelW - 14f, top, panelW, Screen.height - top - 16f);
 
             GUILayout.BeginArea(rect, _panelStyle);
             if (_inSetup || _state == null || _active == null)
@@ -523,13 +597,13 @@ namespace CommonDream.Unity
 
         private void DrawSetup()
         {
-            GUILayout.Label("Night Eleven", _titleStyle);
+            GUILayout.Label("Night Eleven", _nameplate);
             GUILayout.Space(6f);
 
             var card = LoadCard("chapter_11");
             if (card != null)
             {
-                var cardRect = GUILayoutUtility.GetRect(360f, 185f, GUILayout.ExpandWidth(true));
+                var cardRect = GUILayoutUtility.GetRect(360f, Mathf.Clamp(Screen.height - 410f, 64f, 185f), GUILayout.ExpandWidth(true));
                 GUI.DrawTexture(cardRect, card, ScaleMode.ScaleAndCrop);
                 GUILayout.Space(8f);
             }
@@ -538,9 +612,9 @@ namespace CommonDream.Unity
                 "Eleven nights since the sleepers stopped waking on their own. Walk the quay or visit the bakery, or begin Night Eleven below.",
                 _bodyStyle);
             GUILayout.Space(12f);
-            if (GUILayout.Button("Begin Night Eleven (Default Islander Build)", _buttonStyle, GUILayout.Height(38f)))
+            if (GUILayout.Button("Begin Night Eleven (Default Islander Build)", ChoiceStyle, GUILayout.Height(38f)))
                 BeginNewNight(1140);
-            if (GUILayout.Button("Begin Night Eleven (Random Seed)", _buttonStyle, GUILayout.Height(34f)))
+            if (GUILayout.Button("Begin Night Eleven (Random Seed)", ChoiceStyle, GUILayout.Height(34f)))
                 BeginNewNight(Environment.TickCount & 0x7FFFFFFF);
         }
 
@@ -562,7 +636,7 @@ namespace CommonDream.Unity
                 }
                 GUILayout.BeginVertical();
                 string heading = string.IsNullOrEmpty(_partnerLabel) ? "Isa" : ("Isa  &  " + _partnerLabel);
-                GUILayout.Label(heading, _titleStyle);
+                GUILayout.Label(heading, _nameplate);
                 if (view.TryGetValue("scene", out object scObj) && scObj is string sc && sc.Length > 0)
                     GUILayout.Label(sc, _voiceStyle);
                 GUILayout.EndVertical();
@@ -620,7 +694,7 @@ namespace CommonDream.Unity
                         var c = choices[i] as Dictionary<string, object>;
                         if (c == null) continue;
                         string label = (i + 1) + ". " + StoryJson.FormatValue(c["t"]);
-                        if (GUILayout.Button(label, _buttonStyle))
+                        if (GUILayout.Button(label, ChoiceStyle))
                         {
                             _active.Choose(_state, i);
                             _scroll = Vector2.zero;
@@ -655,10 +729,10 @@ namespace CommonDream.Unity
 
                 if (_active == _night && endId != "sleeper" && endId != "drift")
                 {
-                    if (GUILayout.Button("Continue to Days 12–14", _buttonStyle, GUILayout.Height(36f)))
+                    if (GUILayout.Button("Continue to Days 12–14", ChoiceStyle, GUILayout.Height(36f)))
                         BeginDays12To14();
                 }
-                if (GUILayout.Button("Play Again", _buttonStyle, GUILayout.Height(34f)))
+                if (GUILayout.Button("Play Again", ChoiceStyle, GUILayout.Height(34f)))
                     _inSetup = true;
             }
 
@@ -682,7 +756,7 @@ namespace CommonDream.Unity
                         long adds = add != null ? StoryJson.AsLong(add["adds"]) : 0L;
                         string addStr = adds > 0 ? (" +" + adds) : "";
                         string label = o["label"] + "  [" + o["stat"] + " d" + o["die"] + addStr + " vs " + o["diff"] + "]";
-                        if (GUILayout.Button(label, _buttonStyle))
+                        if (GUILayout.Button(label, ChoiceStyle))
                         {
                             _pendingRoll = _active.Roll(_state, i, _rng);
                             break;
@@ -691,7 +765,7 @@ namespace CommonDream.Unity
                 }
                 if (chk.TryGetValue("secretOpt", out object soObj) && soObj is Dictionary<string, object> so)
                 {
-                    if (GUILayout.Button("[Secret] " + so["t"], _buttonStyle))
+                    if (GUILayout.Button("[Secret] " + so["t"], ChoiceStyle))
                     {
                         _active.ChooseSecret(_state);
                         _scroll = Vector2.zero;
@@ -713,12 +787,12 @@ namespace CommonDream.Unity
             for (int i = 0; i < spends.Count; i++)
             {
                 var sp = spends[i];
-                if (GUILayout.Button(StoryJson.FormatValue(sp["t"]), _buttonStyle))
+                if (GUILayout.Button(StoryJson.FormatValue(sp["t"]), ChoiceStyle))
                     _active.Spend(_state, _pendingRoll, StoryJson.FormatValue(sp["k"]), _rng);
             }
 
             GUILayout.Space(6f);
-            if (GUILayout.Button("Accept Result (" + res.ToUpperInvariant() + ")", _buttonStyle, GUILayout.Height(34f)))
+            if (GUILayout.Button("Accept Result (" + res.ToUpperInvariant() + ")", ChoiceStyle, GUILayout.Height(34f)))
             {
                 var r = _pendingRoll;
                 _pendingRoll = null;
@@ -734,7 +808,7 @@ namespace CommonDream.Unity
             GUILayout.Label("PROGRESS ROLL: " + prog["name"] + " (" + prog["boxes"] + " boxes)", _titleStyle);
             if (_pendingProgress == null)
             {
-                if (GUILayout.Button("Roll Challenge Dice", _buttonStyle, GUILayout.Height(36f)))
+                if (GUILayout.Button("Roll Challenge Dice", ChoiceStyle, GUILayout.Height(36f)))
                     _pendingProgress = _active.ProgressRoll(_state, _rng);
                 return;
             }
@@ -743,7 +817,7 @@ namespace CommonDream.Unity
                 string.Format("{0} boxes vs {1} & {2}  ->  {3}",
                     _pendingProgress["boxes"], _pendingProgress["c1"], _pendingProgress["c2"], finalRes.ToUpperInvariant()),
                 _voiceStyle);
-            if (GUILayout.Button("Accept Progress Result", _buttonStyle, GUILayout.Height(34f)))
+            if (GUILayout.Button("Accept Progress Result", ChoiceStyle, GUILayout.Height(34f)))
             {
                 var p = _pendingProgress;
                 _pendingProgress = null;
