@@ -42,6 +42,30 @@ namespace CommonDream.Unity
         private Vector2 _scroll;
         private bool _inSetup = true;
         private int _seed = 1140;
+        private IsaSetup _setup;
+        private Mulberry32 _shuffleRng;
+        private string _beginHint = "";
+
+        // Keyboard / gamepad navigation: every NavButton drawn in the last layout pass, in screen order.
+        private sealed class NavItem
+        {
+            public Action Act;
+            public Action<int> Adjust;
+            public bool Numbered;
+        }
+        private List<NavItem> _nav = new List<NavItem>();
+        private List<NavItem> _navBuild;
+        private int _navIndex;
+        private int _focus;
+
+        // A story carried across a scene change (Quay <-> Bakery), as save text.
+        private static string s_carrySave;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            s_carrySave = null; // Enter Play Mode without a domain reload must not resume an old night.
+        }
 
         private Texture2D _panelTex;
         private Texture2D _hudTex;
@@ -52,6 +76,7 @@ namespace CommonDream.Unity
         private GUIStyle _voiceStyle;
         private GUIStyle _quietStyle;
         private GUIStyle _buttonStyle;
+        private GUIStyle _focusStyle;
 
         private static readonly Dictionary<string, string> PortraitDefaults = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -116,9 +141,21 @@ namespace CommonDream.Unity
                 Pause.SaveRequested += OnSaveSlot;
                 Pause.LoadRequested += OnLoadSlot;
             }
+            if (Stage != null) Stage.ConversationRequested += OnConversationOpened;
             _isaPortrait = LoadPortrait("isa_neutral");
             _partnerPortrait = null;
             _partnerLabel = "";
+
+            if (!string.IsNullOrEmpty(s_carrySave))
+            {
+                string carried = s_carrySave;
+                s_carrySave = null;
+                RestoreFromText(carried);
+            }
+            else
+            {
+                ShowSetup();
+            }
         }
 
         private void EnsureLoaded()
@@ -136,6 +173,38 @@ namespace CommonDream.Unity
                 else
                     _night.LoadNightElevenFile(Path.Combine(Application.dataPath, "Data", "night_eleven.json"));
             }
+            if (_setup == null) _setup = new IsaSetup(_night);
+            if (_shuffleRng == null) _shuffleRng = new Mulberry32(Environment.TickCount & 0x7FFFFFFF);
+        }
+
+        private void EnsureDays()
+        {
+            if (_days != null) return;
+            string nightPath = Path.Combine(Application.dataPath, "Data", "night_eleven.json");
+            string daysPath = Path.Combine(Application.dataPath, "Data", "days_12_14.json");
+            _days = new Days12To14Rules(nightPath, daysPath);
+        }
+
+        /// <summary>Back to the Arrange Isa screen (keeps the last arrangement, like the Godot build).</summary>
+        public void ShowSetup()
+        {
+            EnsureLoaded();
+            _inSetup = true;
+            _pendingRoll = null;
+            _pendingProgress = null;
+            _beginHint = "";
+            _focus = int.MaxValue; // the Begin button, last in the list
+            if (Stage != null) Stage.ResetRoute();
+        }
+
+        /// <summary>The Arrange Isa model (dice, presets, strengths, rules) the next night starts from.</summary>
+        public IsaSetup Setup
+        {
+            get
+            {
+                EnsureLoaded();
+                return _setup;
+            }
         }
 
         private void OnDestroy()
@@ -145,6 +214,13 @@ namespace CommonDream.Unity
                 Pause.SaveRequested -= OnSaveSlot;
                 Pause.LoadRequested -= OnLoadSlot;
             }
+            if (Stage != null) Stage.ConversationRequested -= OnConversationOpened;
+        }
+
+        private void OnConversationOpened()
+        {
+            _focus = 0;
+            _scroll = Vector2.zero;
         }
 
         public void BeginNewNight(int seed)
@@ -155,24 +231,18 @@ namespace CommonDream.Unity
             _active = _night;
             _pendingRoll = null;
             _pendingProgress = null;
-            _state = _night.NewState(
-                (Dictionary<string, object>)_night.Data["default_dice"],
-                new List<object> { "Weather Eye", "Night Watch" },
-                new Dictionary<string, object>());
+            _state = _setup.NewState();
             _night.Start(_state);
             _inSetup = false;
             _scroll = Vector2.zero;
+            _focus = 0;
+            if (Stage != null) Stage.ResetRoute();
             SyncAfterStep();
         }
 
         private void BeginDays12To14()
         {
-            if (_days == null)
-            {
-                string nightPath = Path.Combine(Application.dataPath, "Data", "night_eleven.json");
-                string daysPath = Path.Combine(Application.dataPath, "Data", "days_12_14.json");
-                _days = new Days12To14Rules(nightPath, daysPath);
-            }
+            EnsureDays();
             var cont = _days.ContinueFrom(_state);
             if (cont != null && cont.Count > 0)
             {
@@ -187,7 +257,8 @@ namespace CommonDream.Unity
 
         private void SyncAfterStep()
         {
-            if (Stage != null) Stage.SyncStoryState(_state);
+            _focus = 0;
+            StageStep step = Stage != null ? Stage.SyncStoryState(_state, _active is Days12To14Rules) : null;
             UpdateSpeakerPortrait();
 
             if (_state != null && _state.TryGetValue("frags", out object fObj) && fObj is List<object> frags &&
@@ -201,6 +272,14 @@ namespace CommonDream.Unity
                 }
             }
             SaveToSlot(0);
+            if (step != null && step.ChangeScene) CarryToScene(step.Route.Scene);
+        }
+
+        /// <summary>The node belongs to the other scene: carry the story over and load it there.</summary>
+        private void CarryToScene(string sceneName)
+        {
+            s_carrySave = SaveText();
+            SceneManager.LoadScene(sceneName);
         }
 
         private void UpdateSpeakerPortrait()
@@ -316,16 +395,21 @@ namespace CommonDream.Unity
             return "Saved";
         }
 
-        private bool SaveToSlot(int index)
+        private string SaveText()
         {
-            if (_active == null || _state == null) return false;
             var extra = new Dictionary<string, object>
             {
                 { "rng", (long)_rng.State },
                 { "journal", _journal.Snapshot() },
                 { "arc", _active.StoryName }
             };
-            return SlotFor(index).SaveText(_active.ToSave(extra));
+            return _active.ToSave(extra);
+        }
+
+        private bool SaveToSlot(int index)
+        {
+            if (_active == null || _state == null) return false;
+            return SlotFor(index).SaveText(SaveText());
         }
 
         private void OnSaveSlot(int index)
@@ -342,75 +426,124 @@ namespace CommonDream.Unity
                 if (Pause != null) Pause.StatusMessage = "Slot is empty.";
                 return;
             }
-            var extra = _night.FromSave(text);
-            if (extra != null)
-            {
-                _active = _night;
-                _state = _night.State;
-            }
-            else
+            if (!RestoreFromText(text))
             {
                 if (Pause != null) Pause.StatusMessage = "Could not load save.";
                 return;
             }
-            if (extra.TryGetValue("rng", out object rObj))
-                _rng = new Mulberry32(StoryJson.AsLong(rObj));
-            if (extra.TryGetValue("journal", out object jObj) && jObj is Dictionary<string, object> jDict)
-                _journal.Restore(jDict);
+            if (Pause != null) Pause.Close();
+        }
+
+        /// <summary>
+        /// Restores a save (Night Eleven or Days 12-14, by the save's story name) and re-stages it,
+        /// changing scene if the saved node lives in the other one.
+        /// </summary>
+        private bool RestoreFromText(string text)
+        {
+            EnsureLoaded();
+            NightElevenRules runner = _night;
+            object parsed;
+            string err;
+            if (StoryJson.TryParse(text, out parsed, out err))
+            {
+                var env = parsed as Dictionary<string, object>;
+                object storyObj;
+                if (env != null && env.TryGetValue("story", out storyObj) && StoryJson.FormatValue(storyObj) == "days_12_14")
+                {
+                    EnsureDays();
+                    runner = _days;
+                }
+            }
+            var extra = runner.FromSave(text);
+            if (extra == null) return false;
+            _active = runner;
+            _state = runner.State;
+            object rObj, jObj;
+            _rng = extra.TryGetValue("rng", out rObj) ? new Mulberry32(StoryJson.AsLong(rObj)) : new Mulberry32(_seed);
+            if (extra.TryGetValue("journal", out jObj) && jObj is Dictionary<string, object>)
+                _journal.Restore((Dictionary<string, object>)jObj);
             _inSetup = false;
             _pendingRoll = null;
             _pendingProgress = null;
-            if (Stage != null) Stage.SyncStoryState(_state);
-            UpdateSpeakerPortrait();
-            if (Pause != null) Pause.Close();
+            _scroll = Vector2.zero;
+            if (Stage != null) Stage.ResetRoute();
+            SyncAfterStep();
+            return true;
+        }
+
+        /// <summary>True while the right-hand panel (setup or conversation) is showing and owns the arrow keys.</summary>
+        private bool MenuShowing
+        {
+            get
+            {
+                if (_inSetup || _state == null) return true;
+                return Stage == null || Stage.Phase != ShoreStage.StagePhase.Approaching;
+            }
         }
 
         private void Update()
         {
+            bool paused = Pause != null && Pause.IsOpen;
             if (Stage != null)
-                Stage.MovementEnabled = (Pause == null || !Pause.IsOpen);
-
-            if (Pause != null && Pause.IsOpen) return;
-            if (_inSetup || _state == null || _pendingRoll != null || _pendingProgress != null) return;
-
-            var view = _state["view"] as Dictionary<string, object>;
-            if (view == null || StoryJson.FormatValue(view["kind"]) != "choices") return;
-            var choices = view["choices"] as List<object>;
-            if (choices == null) return;
-
-            for (int i = 0; i < choices.Count && i < 9; i++)
             {
-                if (WasDigitPressed(i + 1))
+                Stage.MovementEnabled = !paused;
+                Stage.ArrowsWalk = !MenuShowing;
+            }
+            if (paused) return;
+
+            if (!MenuShowing)
+            {
+                // Walking to someone: Enter / Space / gamepad South take the approach prompt (E talks, in ShoreStage).
+                if (PlayInput.MenuPress() && Stage != null) Stage.Approach();
+                return;
+            }
+
+            if (_nav.Count == 0) return;
+            _focus = Mathf.Clamp(_focus, 0, _nav.Count - 1);
+            if (PlayInput.MenuUp()) _focus = (_focus + _nav.Count - 1) % _nav.Count;
+            if (PlayInput.MenuDown()) _focus = (_focus + 1) % _nav.Count;
+            int side = PlayInput.MenuSideways();
+            if (side != 0 && _nav[_focus].Adjust != null) _nav[_focus].Adjust(side);
+
+            if (PlayInput.MenuPress())
+            {
+                _nav[_focus].Act();
+                return;
+            }
+
+            int digit = PlayInput.DigitPressed();
+            if (digit > 0)
+            {
+                int seen = 0;
+                for (int i = 0; i < _nav.Count; i++)
                 {
-                    _active.Choose(_state, i);
-                    _scroll = Vector2.zero;
-                    SyncAfterStep();
-                    break;
+                    if (!_nav[i].Numbered) continue;
+                    seen++;
+                    if (seen == digit)
+                    {
+                        _focus = i;
+                        _nav[i].Act();
+                        return;
+                    }
                 }
             }
         }
 
-        private static bool WasDigitPressed(int number)
+        /// <summary>
+        /// A button that mouse, keyboard and gamepad can all press. Click runs act at once; keys run it
+        /// from Update, outside OnGUI. adjust (optional) takes Left/Right; numbered buttons answer to 1-9.
+        /// </summary>
+        private void NavButton(string label, Action act, Action<int> adjust = null, bool numbered = false, params GUILayoutOption[] options)
         {
-#if ENABLE_INPUT_SYSTEM
-            var kb = Keyboard.current;
-            if (kb == null) return false;
-            switch (number)
+            int index = _navIndex++;
+            if (_navBuild != null)
+                _navBuild.Add(new NavItem { Act = act, Adjust = adjust, Numbered = numbered });
+            bool focused = MenuShowing && index == Mathf.Clamp(_focus, 0, Mathf.Max(0, _nav.Count - 1));
+            if (GUILayout.Button(focused ? ("▸ " + label) : label, focused ? _focusStyle : _buttonStyle, options))
             {
-                case 1: return kb.digit1Key.wasPressedThisFrame;
-                case 2: return kb.digit2Key.wasPressedThisFrame;
-                case 3: return kb.digit3Key.wasPressedThisFrame;
-                case 4: return kb.digit4Key.wasPressedThisFrame;
-                case 5: return kb.digit5Key.wasPressedThisFrame;
-                case 6: return kb.digit6Key.wasPressedThisFrame;
-                case 7: return kb.digit7Key.wasPressedThisFrame;
-                case 8: return kb.digit8Key.wasPressedThisFrame;
-                case 9: return kb.digit9Key.wasPressedThisFrame;
-                default: return false;
+                _focus = index;
+                act();
             }
-#else
-            return Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + (number - 1)));
-#endif
         }
 
         private void EnsureStyles()
@@ -478,6 +611,16 @@ namespace CommonDream.Unity
                 _buttonStyle.alignment = TextAnchor.MiddleLeft;
                 _buttonStyle.padding = new RectOffset(10, 10, 6, 6);
             }
+            if (_focusStyle == null)
+            {
+                _focusStyle = new GUIStyle(_buttonStyle);
+                _focusStyle.normal = new GUIStyleState
+                {
+                    background = _buttonStyle.hover.background,
+                    textColor = new Color(1.0f, 0.882f, 0.651f, 1f)
+                };
+                _focusStyle.fontStyle = FontStyle.Bold;
+            }
         }
 
         private void OnGUI()
@@ -485,63 +628,147 @@ namespace CommonDream.Unity
             if (Pause != null && Pause.IsOpen) return;
             EnsureStyles();
 
-            string sceneName = SceneManager.GetActiveScene().name;
-            bool inBakery = sceneName == "Bakery";
+            bool layout = Event.current.type == EventType.Layout;
+            _navIndex = 0;
+            _navBuild = layout ? new List<NavItem>() : null;
+
+            bool inBakery = gameObject.scene.name == StageRouting.BakeryScene;
+            bool inStory = !(_inSetup || _state == null || _active == null);
 
             GUILayout.BeginArea(new Rect(14f, 12f, Screen.width - 28f, 40f), _hudStyle);
             GUILayout.BeginHorizontal();
-            if (_inSetup || _state == null)
+            if (!inStory)
             {
-                GUILayout.Label("COMMON DREAM  /  " + (inBakery ? "DREAM BAKERY" : "FISHMARKET QUAY") + "  —  WASD or Click to walk  |  Esc Menu", _bodyStyle);
+                GUILayout.Label("COMMON DREAM  /  " + (inBakery ? "DREAM BAKERY" : "FISHMARKET QUAY") +
+                    "  \u2014  WASD or click to walk  |  Arrows/Tab + Enter for menus  |  Esc Menu", _bodyStyle);
+                GUILayout.FlexibleSpace();
+                // Free roam only: during a night the story decides which scene is showing.
+                if (GUILayout.Button(inBakery ? "Go to Quay" : "Visit Bakery", GUILayout.Width(115f), GUILayout.Height(24f)))
+                    SceneManager.LoadScene(inBakery ? StageRouting.QuayScene : StageRouting.BakeryScene);
             }
             else
             {
                 string mode = _active.Truthy(_state["dreaming"]) ? "DREAMING" : "AWAKE";
+                string place = Stage != null && Stage.HasRoute ? ("  |  " + Stage.Route.Place) : "";
                 GUILayout.Label(
-                    string.Format("COMMON DREAM  |  {0}  |  Spirit {1}  |  Vow {2}  |  Momentum {3}  |  Tokens {4}  |  Bennies {5}",
-                        mode, _state["spirit"], _state["vow"], _state["momentum"], _state["tokens"], _state["bennies"]),
+                    string.Format("COMMON DREAM  |  {0}{6}  |  Spirit {1}  |  Vow {2}  |  Momentum {3}  |  Tokens {4}  |  Bennies {5}",
+                        mode, _state["spirit"], _state["vow"], _state["momentum"], _state["tokens"], _state["bennies"], place),
                     _bodyStyle);
+                GUILayout.FlexibleSpace();
             }
-            GUILayout.FlexibleSpace();
-            string switchLabel = inBakery ? "Go to Quay" : "Visit Bakery";
-            if (GUILayout.Button(switchLabel, GUILayout.Width(115f), GUILayout.Height(24f)))
-                SceneManager.LoadScene(inBakery ? "NightEleven" : "Bakery");
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
 
-            float panelW = Mathf.Clamp(Screen.width * 0.41f, 420f, 560f);
-            float panelH = Screen.height - 76f;
-            var rect = new Rect(Screen.width - panelW - 14f, 60f, panelW, panelH);
-
-            GUILayout.BeginArea(rect, _panelStyle);
-            if (_inSetup || _state == null || _active == null)
-                DrawSetup();
+            if (inStory && !MenuShowing)
+            {
+                DrawApproach();
+            }
             else
-                DrawStory();
+            {
+                float panelW = Mathf.Clamp(Screen.width * 0.41f, 420f, 560f);
+                float panelH = Screen.height - 76f;
+                var rect = new Rect(Screen.width - panelW - 14f, 60f, panelW, panelH);
+
+                GUILayout.BeginArea(rect, _panelStyle);
+                if (inStory) DrawStory();
+                else DrawSetup();
+                GUILayout.EndArea();
+            }
+
+            if (layout)
+            {
+                _nav = _navBuild;
+                _navBuild = null;
+            }
+        }
+
+        /// <summary>The walk prompt (bottom right, as in the Godot build) while Isa approaches someone.</summary>
+        private void DrawApproach()
+        {
+            string prompt = Stage != null ? Stage.ApproachPrompt : "";
+            if (string.IsNullOrEmpty(prompt)) return;
+            string where = Stage.Route != null ? Stage.Route.Place : "";
+            string hint = Stage.IsNearDestination ? "E or Enter to talk" : "Click them, press Enter, or walk to the ring (WASD / arrows)";
+
+            var box = new Rect(Screen.width - 330f, Screen.height - 132f, 306f, 108f);
+            GUILayout.BeginArea(box, _panelStyle);
+            if (!string.IsNullOrEmpty(where)) GUILayout.Label(where, _voiceStyle);
+            if (GUILayout.Button(prompt, _focusStyle, GUILayout.Height(34f))) Stage.Approach();
+            GUILayout.Label(hint, _quietStyle);
             GUILayout.EndArea();
         }
 
         private void DrawSetup()
         {
-            GUILayout.Label("Night Eleven", _titleStyle);
+            EnsureLoaded();
+            var setup = _setup;
+
+            _scroll = GUILayout.BeginScrollView(_scroll);
+            GUILayout.Label("THE COMMON DREAM  \u00B7  NIGHT ELEVEN", _voiceStyle);
+            GUILayout.Label("Arrange Isa", _titleStyle);
+            GUILayout.Label(
+                "Six stats, six dice. Pick one die, then another, to swap them. That is Isa awake. In the dream every die turns over: d20 becomes d4, d12 becomes d6, d10 becomes d8.",
+                _quietStyle);
             GUILayout.Space(6f);
 
-            var card = LoadCard("chapter_11");
-            if (card != null)
+            var stats = setup.Stats;
+            for (int i = 0; i < stats.Count; i++)
             {
-                var cardRect = GUILayoutUtility.GetRect(360f, 185f, GUILayout.ExpandWidth(true));
-                GUI.DrawTexture(cardRect, card, ScaleMode.ScaleAndCrop);
-                GUILayout.Space(8f);
+                string stat = stats[i];
+                string mark = setup.Picked == stat ? "[picked] " : "";
+                NavButton(
+                    string.Format("{0}{1}:  d{2} awake  \u00B7  d{3} in the dream", mark, stat, setup.AwakeDie(stat), setup.DreamDie(stat)),
+                    () => setup.Pick(stat));
+                GUILayout.Label("   " + setup.StatCovers(stat), _quietStyle);
             }
 
+            GUILayout.Space(4f);
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < IsaSetup.PresetNames.Length; i++)
+            {
+                string preset = IsaSetup.PresetNames[i];
+                NavButton(preset, () => setup.ApplyPreset(preset, _shuffleRng));
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(8f);
+            GUILayout.Label("Strengths: pick two", _titleStyle);
+            var names = setup.StrengthNames;
+            for (int i = 0; i < names.Count; i++)
+            {
+                string k = names[i];
+                string tick = setup.HasStrength(k) ? "\u2713 " : "    ";
+                NavButton(tick + k + "  \u2014  " + setup.StrengthText(k), () => { setup.ToggleStrength(k); _beginHint = ""; });
+            }
+
+            GUILayout.Space(6f);
             GUILayout.Label(
-                "Eleven nights since the sleepers stopped waking on their own. Walk the quay or visit the bakery, or begin Night Eleven below.",
-                _bodyStyle);
-            GUILayout.Space(12f);
-            if (GUILayout.Button("Begin Night Eleven (Default Islander Build)", _buttonStyle, GUILayout.Height(38f)))
-                BeginNewNight(1140);
-            if (GUILayout.Button("Begin Night Eleven (Random Seed)", _buttonStyle, GUILayout.Height(34f)))
-                BeginNewNight(Environment.TickCount & 0x7FFFFFFF);
+                "Secret Hindrance: Cast Off Early. When the sirens started, you cast off with people still running for the gangway. You've told no one. Choosing a line that keeps it pays a Benny, up to 3. Telling it to someone awake outgrows it.",
+                _voiceStyle);
+
+            GUILayout.Space(6f);
+            GUILayout.Label("Rules (Enter or Left/Right to change)", _quietStyle);
+            for (int i = 0; i < IsaSetup.RuleOptions.Length; i++)
+            {
+                string key = IsaSetup.RuleOptions[i].Key;
+                NavButton(setup.RuleLabel(key), () => setup.CycleRule(key, 1), d => setup.CycleRule(key, d));
+            }
+            GUILayout.EndScrollView();
+
+            GUILayout.Space(8f);
+            if (!string.IsNullOrEmpty(_beginHint)) GUILayout.Label(_beginHint, _voiceStyle);
+            NavButton("Go down to the fire", TryBegin, null, false, GUILayout.Height(40f));
+            GUILayout.Label("Keys: arrows or Tab to move, Enter or Space to press, 1 to 9 for numbered buttons. Gamepad: D-pad and A.", _quietStyle);
+        }
+
+        private void TryBegin()
+        {
+            if (!_setup.CanBegin)
+            {
+                _beginHint = _setup.Strengths.Count < 2 ? "Pick two strengths first." : "Each die must be used once.";
+                return;
+            }
+            BeginNewNight(Environment.TickCount & 0x7FFFFFFF);
         }
 
         private void DrawStory()
@@ -620,13 +847,8 @@ namespace CommonDream.Unity
                         var c = choices[i] as Dictionary<string, object>;
                         if (c == null) continue;
                         string label = (i + 1) + ". " + StoryJson.FormatValue(c["t"]);
-                        if (GUILayout.Button(label, _buttonStyle))
-                        {
-                            _active.Choose(_state, i);
-                            _scroll = Vector2.zero;
-                            SyncAfterStep();
-                            break;
-                        }
+                        int choice = i;
+                        NavButton(label, () => OnChoice(choice), null, true);
                     }
                 }
             }
@@ -655,11 +877,9 @@ namespace CommonDream.Unity
 
                 if (_active == _night && endId != "sleeper" && endId != "drift")
                 {
-                    if (GUILayout.Button("Continue to Days 12–14", _buttonStyle, GUILayout.Height(36f)))
-                        BeginDays12To14();
+                    NavButton("Continue to Days 12\u201314", BeginDays12To14, null, true, GUILayout.Height(36f));
                 }
-                if (GUILayout.Button("Play Again", _buttonStyle, GUILayout.Height(34f)))
-                    _inSetup = true;
+                NavButton("Play Again", ShowSetup, null, true, GUILayout.Height(34f));
             }
 
             GUILayout.EndScrollView();
@@ -682,21 +902,13 @@ namespace CommonDream.Unity
                         long adds = add != null ? StoryJson.AsLong(add["adds"]) : 0L;
                         string addStr = adds > 0 ? (" +" + adds) : "";
                         string label = o["label"] + "  [" + o["stat"] + " d" + o["die"] + addStr + " vs " + o["diff"] + "]";
-                        if (GUILayout.Button(label, _buttonStyle))
-                        {
-                            _pendingRoll = _active.Roll(_state, i, _rng);
-                            break;
-                        }
+                        int option = i;
+                        NavButton(label, () => OnRollOption(option), null, true);
                     }
                 }
                 if (chk.TryGetValue("secretOpt", out object soObj) && soObj is Dictionary<string, object> so)
                 {
-                    if (GUILayout.Button("[Secret] " + so["t"], _buttonStyle))
-                    {
-                        _active.ChooseSecret(_state);
-                        _scroll = Vector2.zero;
-                        SyncAfterStep();
-                    }
+                    NavButton("[Secret] " + so["t"], OnSecretOption, null, true);
                 }
                 return;
             }
@@ -713,19 +925,12 @@ namespace CommonDream.Unity
             for (int i = 0; i < spends.Count; i++)
             {
                 var sp = spends[i];
-                if (GUILayout.Button(StoryJson.FormatValue(sp["t"]), _buttonStyle))
-                    _active.Spend(_state, _pendingRoll, StoryJson.FormatValue(sp["k"]), _rng);
+                string spendKey = StoryJson.FormatValue(sp["k"]);
+                NavButton(StoryJson.FormatValue(sp["t"]), () => OnSpend(spendKey), null, true);
             }
 
             GUILayout.Space(6f);
-            if (GUILayout.Button("Accept Result (" + res.ToUpperInvariant() + ")", _buttonStyle, GUILayout.Height(34f)))
-            {
-                var r = _pendingRoll;
-                _pendingRoll = null;
-                _active.Accept(_state, r);
-                _scroll = Vector2.zero;
-                SyncAfterStep();
-            }
+            NavButton("Accept Result (" + res.ToUpperInvariant() + ")", OnAcceptRoll, null, true, GUILayout.Height(34f));
         }
 
         private void DrawProgress(Dictionary<string, object> prog)
@@ -734,8 +939,7 @@ namespace CommonDream.Unity
             GUILayout.Label("PROGRESS ROLL: " + prog["name"] + " (" + prog["boxes"] + " boxes)", _titleStyle);
             if (_pendingProgress == null)
             {
-                if (GUILayout.Button("Roll Challenge Dice", _buttonStyle, GUILayout.Height(36f)))
-                    _pendingProgress = _active.ProgressRoll(_state, _rng);
+                NavButton("Roll Challenge Dice", OnProgressRoll, null, true, GUILayout.Height(36f));
                 return;
             }
             string finalRes = StoryJson.FormatValue(_pendingProgress["final"]);
@@ -743,14 +947,73 @@ namespace CommonDream.Unity
                 string.Format("{0} boxes vs {1} & {2}  ->  {3}",
                     _pendingProgress["boxes"], _pendingProgress["c1"], _pendingProgress["c2"], finalRes.ToUpperInvariant()),
                 _voiceStyle);
-            if (GUILayout.Button("Accept Progress Result", _buttonStyle, GUILayout.Height(34f)))
-            {
-                var p = _pendingProgress;
-                _pendingProgress = null;
-                _active.AcceptProgress(_state, p);
-                _scroll = Vector2.zero;
-                SyncAfterStep();
-            }
+            NavButton("Accept Progress Result", OnAcceptProgress, null, true, GUILayout.Height(34f));
+        }
+
+        // ---------------------------------------------------------------- story actions (mouse, keys and gamepad share these)
+
+        private bool CanAct
+        {
+            get { return !_inSetup && _state != null && _active != null && MenuShowing; }
+        }
+
+        private void OnChoice(int i)
+        {
+            if (!CanAct || _pendingRoll != null || _pendingProgress != null) return;
+            var view = _state["view"] as Dictionary<string, object>;
+            var choices = view != null ? view["choices"] as List<object> : null;
+            if (choices == null || i < 0 || i >= choices.Count) return;
+            _active.Choose(_state, i);
+            _scroll = Vector2.zero;
+            SyncAfterStep();
+        }
+
+        private void OnRollOption(int i)
+        {
+            if (!CanAct || _pendingRoll != null) return;
+            _pendingRoll = _active.Roll(_state, i, _rng);
+            _focus = 0;
+        }
+
+        private void OnSecretOption()
+        {
+            if (!CanAct || _pendingRoll != null) return;
+            _active.ChooseSecret(_state);
+            _scroll = Vector2.zero;
+            SyncAfterStep();
+        }
+
+        private void OnSpend(string key)
+        {
+            if (!CanAct || _pendingRoll == null) return;
+            _active.Spend(_state, _pendingRoll, key, _rng);
+        }
+
+        private void OnAcceptRoll()
+        {
+            if (!CanAct || _pendingRoll == null) return;
+            var r = _pendingRoll;
+            _pendingRoll = null;
+            _active.Accept(_state, r);
+            _scroll = Vector2.zero;
+            SyncAfterStep();
+        }
+
+        private void OnProgressRoll()
+        {
+            if (!CanAct || _pendingProgress != null) return;
+            _pendingProgress = _active.ProgressRoll(_state, _rng);
+            _focus = 0;
+        }
+
+        private void OnAcceptProgress()
+        {
+            if (!CanAct || _pendingProgress == null) return;
+            var p = _pendingProgress;
+            _pendingProgress = null;
+            _active.AcceptProgress(_state, p);
+            _scroll = Vector2.zero;
+            SyncAfterStep();
         }
     }
 }

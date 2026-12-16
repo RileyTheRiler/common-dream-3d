@@ -48,7 +48,8 @@ namespace CommonDream.ReplayCheck
 
             int rc1 = RunNightElevenReplay(rules, baselineCsv, limit);
             int rc2 = RunDays12To14(nightJson, daysJson);
-            return (rc1 == 0 && rc2 == 0) ? 0 : 1;
+            int rc3 = SetupRoutingChecks.Run(nightJson, daysJson);
+            return (rc1 == 0 && rc2 == 0 && rc3 == 0) ? 0 : 1;
         }
 
         private static int RunNightElevenReplay(NightElevenRules rules, string baselineCsv, int limit)
