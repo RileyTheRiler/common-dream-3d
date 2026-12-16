@@ -36,12 +36,12 @@ namespace CommonDream.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var lib = new MaterialLibrary();
-            Material quayMat = SaveMaterial("Assets/Materials/QuayWetStone.mat", TuneWetQuay(lib.Get("wet_stone")));
-            Material seawallMat = SaveMaterial("Assets/Materials/QuaySeawall.mat", TuneColor(lib.Get("stone"), "#484546"));
-            Material timberMat = SaveMaterial("Assets/Materials/QuayTimber.mat", TuneColor(lib.Get("wood"), "#5e4332"));
-            Material shedMat = SaveMaterial("Assets/Materials/NetShedWall.mat", TuneColor(lib.Get("wood"), "#43342c"));
+            Material quayMat = SaveMaterial("Assets/Materials/QuayWetStone.mat", TuneWetQuay(LoadPbr(lib, "wet_stone", "cobblestone_floor_04", 0.45f, "#b6babf", 0.95f)));
+            Material seawallMat = SaveMaterial("Assets/Materials/QuaySeawall.mat", LoadPbr(lib, "stone", "cobblestone_floor_04", 0.42f, "#96999c", 0.85f));
+            Material timberMat = SaveMaterial("Assets/Materials/QuayTimber.mat", LoadPbr(lib, "wood", "weathered_brown_planks", 0.55f, "#bda896", 0.85f));
+            Material shedMat = SaveMaterial("Assets/Materials/NetShedWall.mat", LoadPbr(lib, "wood", "weathered_brown_planks", 0.48f, "#99887a", 0.80f));
             Material headlandMat = SaveMaterial("Assets/Materials/Headland.mat", TuneColor(lib.Get("stone"), "#1b2e33"));
-            Material boatHullMat = SaveMaterial("Assets/Materials/LinnetHull.mat", TuneColor(lib.Get("wood"), "#314246"));
+            Material boatHullMat = SaveMaterial("Assets/Materials/LinnetHull.mat", LoadPbr(lib, "wood", "weathered_brown_planks", 0.60f, "#7c9aa0", 0.75f));
             Material ironMat = SaveMaterial("Assets/Materials/HarborIron.mat", TuneColor(lib.Get("metal"), "#2d3238"));
             Material foliageMat = SaveMaterial("Assets/Materials/CoastalGrass.mat", lib.Get("foliage"));
             Material lampCoreMat = SaveMaterial("Assets/Materials/LampCore.mat", CreateWarmAmberLamp(1.55f));
@@ -263,12 +263,12 @@ namespace CommonDream.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var lib = new MaterialLibrary();
-            // Exact Lamplight Bakery palette from docs/art_bible_lamplight.md & bakery_look.gd
-            Material wallTealMat = SaveMaterial("Assets/Materials/BakeryWallTeal.mat", TuneColor(lib.Get("plaster"), "#33504d"));
-            Material wallLowMat = SaveMaterial("Assets/Materials/BakeryWallLow.mat", TuneColor(lib.Get("stone"), "#24393a"));
-            Material floorMat = SaveMaterial("Assets/Materials/BakeryFloor.mat", TuneColor(lib.Get("stone"), "#59554a"));
-            Material woodMat = SaveMaterial("Assets/Materials/BakeryWood.mat", TuneColor(lib.Get("wood"), "#6b4b3a"));
-            Material brickMat = SaveMaterial("Assets/Materials/BakeryBrick.mat", TuneColor(lib.Get("stone"), "#7d5143"));
+            // Exact Lamplight Bakery palette from docs/art_bible_lamplight.md & bakery_look.gd, backed by CC0 PBR maps
+            Material wallTealMat = SaveMaterial("Assets/Materials/BakeryWallTeal.mat", LoadPbr(lib, "plaster", "plastered_wall", 0.45f, "#5b8580", 0.65f));
+            Material wallLowMat = SaveMaterial("Assets/Materials/BakeryWallLow.mat", LoadPbr(lib, "plaster", "plastered_wall", 0.50f, "#405f61", 0.65f));
+            Material floorMat = SaveMaterial("Assets/Materials/BakeryFloor.mat", LoadPbr(lib, "stone", "cobblestone_floor_04", 0.52f, "#9a9488", 0.70f));
+            Material woodMat = SaveMaterial("Assets/Materials/BakeryWood.mat", LoadPbr(lib, "wood", "weathered_brown_planks", 0.65f, "#c8a586", 0.75f));
+            Material brickMat = SaveMaterial("Assets/Materials/BakeryBrick.mat", LoadPbr(lib, "stone", "red_brick", 0.72f, "#b88b7a", 0.90f));
             Material linenMat = SaveMaterial("Assets/Materials/BakeryLinen.mat", TuneColor(lib.Get("plaster"), "#d8ccb2"));
             Material doughMat = SaveMaterial("Assets/Materials/BakeryDough.mat", TuneColor(lib.Get("plaster"), "#e2c08e"));
             Material crustMat = SaveMaterial("Assets/Materials/BakeryCrust.mat", TuneColor(lib.Get("wood"), "#b9773f"));
@@ -468,7 +468,8 @@ namespace CommonDream.Editor
             go.name = name;
             go.transform.position = pos;
             go.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
-            if (isPlayer) go.AddComponent<CharacterRigPlayer>();
+            var rigPlayer = go.AddComponent<CharacterRigPlayer>();
+            rigPlayer.RandomizeStartPhase = !isPlayer;
             return go;
         }
 
@@ -566,11 +567,28 @@ namespace CommonDream.Editor
             return mesh;
         }
 
+        private static Material LoadPbr(MaterialLibrary lib, string preset, string pbrId, float tilesPerMeter, string tintHex, float normalStrength)
+        {
+            string basePath = "Assets/Art/Textures/PBR/" + pbrId;
+            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(basePath + "_diff_1k.jpg");
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(basePath + "_nor_gl_1k.jpg");
+            var orm = AssetDatabase.LoadAssetAtPath<Texture2D>(basePath + "_arm_1k.jpg");
+            Material mat = lib.Get(preset, albedo, normal, orm);
+            if (mat == null) return null;
+            var m = new Material(mat);
+            if (m.HasProperty("_TilesPerMeter")) m.SetFloat("_TilesPerMeter", tilesPerMeter);
+            if (m.HasProperty("_NormalStrength")) m.SetFloat("_NormalStrength", normalStrength);
+            if (m.HasProperty("_Tint")) m.SetColor("_Tint", Hex(tintHex));
+            else if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Hex(tintHex));
+            return m;
+        }
+
         private static Material TuneWetQuay(Material mat)
         {
             if (mat == null) return null;
             var m = new Material(mat);
-            m.SetColor("_Tint", Hex("#525458"));
+            if (!m.HasProperty("_UseAlbedo") || m.GetFloat("_UseAlbedo") < 0.5f)
+                m.SetColor("_Tint", Hex("#525458"));
             m.SetFloat("_Wetness", 0.62f);
             return m;
         }

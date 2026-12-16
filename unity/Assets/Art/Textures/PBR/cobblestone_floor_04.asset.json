@@ -1,0 +1,14 @@
+﻿{
+    "author":  "Rob Tuytel",
+    "license":  "CC0-1.0",
+    "source":  "https://polyhaven.com/a/cobblestone_floor_04",
+    "downloaded_utc":  "2026-12-16T19:00:21Z",
+    "name":  "Cobblestone Floor 04",
+    "asset":  "cobblestone_floor_04",
+    "maps":  [
+                 "cobblestone_floor_04_diff_1k.jpg",
+                 "cobblestone_floor_04_nor_gl_1k.jpg",
+                 "cobblestone_floor_04_arm_1k.jpg"
+             ],
+    "resolution":  "1k"
+}

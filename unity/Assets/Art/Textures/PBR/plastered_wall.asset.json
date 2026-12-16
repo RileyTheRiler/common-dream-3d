@@ -1,0 +1,14 @@
+﻿{
+    "author":  "Amal Kumar",
+    "license":  "CC0-1.0",
+    "source":  "https://polyhaven.com/a/plastered_wall",
+    "downloaded_utc":  "2026-12-16T19:00:25Z",
+    "name":  "Plastered Wall",
+    "asset":  "plastered_wall",
+    "maps":  [
+                 "plastered_wall_diff_1k.jpg",
+                 "plastered_wall_nor_gl_1k.jpg",
+                 "plastered_wall_arm_1k.jpg"
+             ],
+    "resolution":  "1k"
+}

@@ -1,0 +1,14 @@
+﻿{
+    "author":  "Dimitrios Savva, Rico Cilliers",
+    "license":  "CC0-1.0",
+    "source":  "https://polyhaven.com/a/weathered_brown_planks",
+    "downloaded_utc":  "2026-12-16T19:00:22Z",
+    "name":  "Weathered Brown Planks",
+    "asset":  "weathered_brown_planks",
+    "maps":  [
+                 "weathered_brown_planks_diff_1k.jpg",
+                 "weathered_brown_planks_nor_gl_1k.jpg",
+                 "weathered_brown_planks_arm_1k.jpg"
+             ],
+    "resolution":  "1k"
+}

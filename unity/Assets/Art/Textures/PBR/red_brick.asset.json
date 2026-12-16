@@ -1,0 +1,14 @@
+﻿{
+    "author":  "Rob Tuytel",
+    "license":  "CC0-1.0",
+    "source":  "https://polyhaven.com/a/red_brick",
+    "downloaded_utc":  "2026-12-16T19:00:23Z",
+    "name":  "Red Brick",
+    "asset":  "red_brick",
+    "maps":  [
+                 "red_brick_diff_1k.jpg",
+                 "red_brick_nor_gl_1k.jpg",
+                 "red_brick_arm_1k.jpg"
+             ],
+    "resolution":  "1k"
+}

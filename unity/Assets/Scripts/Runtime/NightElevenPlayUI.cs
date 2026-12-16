@@ -35,8 +35,9 @@ namespace CommonDream.Unity
 
         private readonly Dictionary<string, Texture2D> _portraitCache = new Dictionary<string, Texture2D>();
         private readonly Dictionary<string, Texture2D> _cardCache = new Dictionary<string, Texture2D>();
-        private Texture2D _currentPortrait;
-        private string _currentSpeakerLabel = "Isa";
+        private Texture2D _isaPortrait;
+        private Texture2D _partnerPortrait;
+        private string _partnerLabel = "";
 
         private Vector2 _scroll;
         private bool _inSetup = true;
@@ -52,6 +53,54 @@ namespace CommonDream.Unity
         private GUIStyle _quietStyle;
         private GUIStyle _buttonStyle;
 
+        private static readonly Dictionary<string, string> PortraitDefaults = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Isa", "isa_neutral" },
+            { "Tomas", "tomas_neutral" },
+            { "June", "june_neutral" },
+            { "Delphine", "delphine_neutral" },
+            { "Oskar", "oskar_neutral" },
+            { "Rafa", "rafa_neutral" },
+            { "Bram", "bram_neutral" },
+            { "Ilse", "ilse_neutral" },
+            { "Femi", "femi_neutral" },
+            { "Matti", "matti_neutral" },
+            { "Father", "father_neutral" },
+            { "Broadcast", "broadcast_announcement" },
+            { "Okonjo child", "okonjo_a_reading" },
+            { "Okonjo sibling", "okonjo_b_farewell" }
+        };
+
+        private static readonly Dictionary<string, Dictionary<string, string>> PortraitMoods =
+            new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Delphine", new Dictionary<string, string> { { "morning", "delphine_relief" }, { "watchDawn", "delphine_relief" } } },
+            { "Oskar", new Dictionary<string, string> { { "linnetTalk", "oskar_resolve" } } },
+            { "Rafa", new Dictionary<string, string> { { "leantoTalk", "rafa_shame" } } },
+            { "Bram", new Dictionary<string, string> { { "bedsideEnd", "bram_reassuring" } } },
+            { "Ilse", new Dictionary<string, string> { { "dawn", "ilse_dismay" } } },
+            { "Isa", new Dictionary<string, string> { { "dawn", "isa_hesitant_smile" }, { "watchDawn", "isa_hesitant_smile" }, { "morning", "isa_hesitant_smile" } } },
+            { "Tomas", new Dictionary<string, string> { { "tomasChoice", "tomas_hurt" } } },
+            { "Femi", new Dictionary<string, string> { { "cliff", "femi_anxiety" }, { "watch", "femi_relief" } } },
+            { "Matti", new Dictionary<string, string> { { "page", "matti_remembering" }, { "bedside", "matti_reassurance" } } },
+            { "June", new Dictionary<string, string> { { "juneAsk", "june_concerned" }, { "juneAlone", "june_concerned" } } },
+            { "Father", new Dictionary<string, string> { { "bakery", "father_remembering" }, { "tomasChoice", "father_remembering" } } }
+        };
+
+        private static readonly Dictionary<string, string> ArcNodeSpeakers = new Dictionary<string, string>
+        {
+            { "broadcast", "Broadcast" },
+            { "hall", "Okonjo child" },
+            { "crossing", "Okonjo sibling" },
+            { "firelight", "Oskar" },
+            { "bedside", "Femi" },
+            { "page", "Matti" },
+            { "cliff", "Femi" },
+            { "watch", "Femi" },
+            { "vote", "Rafa" },
+            { "last_word", "Rafa" }
+        };
+
         private static readonly string[] KnownSpeakers =
         {
             "Delphine", "Tomas", "Bram", "Ilse", "June", "Father", "Femi", "Matti", "Oskar", "Rafa"
@@ -59,15 +108,7 @@ namespace CommonDream.Unity
 
         private void Start()
         {
-            _journal = new Journal();
-            _journal.Put("The Quay", "night_eleven", "Night Eleven", "Eleven nights since the sleepers stopped waking on their own.");
-
-            _night = new NightElevenRules();
-            if (NightElevenJson != null)
-                _night.LoadNightElevenText(NightElevenJson.text, NightElevenJson.name);
-            else
-                _night.LoadNightElevenFile(Path.Combine(Application.dataPath, "Data", "night_eleven.json"));
-
+            EnsureLoaded();
             if (Pause != null)
             {
                 Pause.JournalProvider = () => _journal;
@@ -75,7 +116,26 @@ namespace CommonDream.Unity
                 Pause.SaveRequested += OnSaveSlot;
                 Pause.LoadRequested += OnLoadSlot;
             }
-            _currentPortrait = LoadPortrait("isa_neutral");
+            _isaPortrait = LoadPortrait("isa_neutral");
+            _partnerPortrait = null;
+            _partnerLabel = "";
+        }
+
+        private void EnsureLoaded()
+        {
+            if (_journal == null)
+            {
+                _journal = new Journal();
+                _journal.Put("The Quay", "night_eleven", "Night Eleven", "Eleven nights since the sleepers stopped waking on their own.");
+            }
+            if (_night == null)
+            {
+                _night = new NightElevenRules();
+                if (NightElevenJson != null)
+                    _night.LoadNightElevenText(NightElevenJson.text, NightElevenJson.name);
+                else
+                    _night.LoadNightElevenFile(Path.Combine(Application.dataPath, "Data", "night_eleven.json"));
+            }
         }
 
         private void OnDestroy()
@@ -89,6 +149,7 @@ namespace CommonDream.Unity
 
         public void BeginNewNight(int seed)
         {
+            EnsureLoaded();
             _seed = seed;
             _rng = new Mulberry32(_seed);
             _active = _night;
@@ -144,24 +205,40 @@ namespace CommonDream.Unity
 
         private void UpdateSpeakerPortrait()
         {
-            string speaker = "Isa";
-            string portraitKey = "isa_neutral";
+            string node = (_state != null && _state.TryGetValue("node", out object nObj) && nObj != null)
+                ? StoryJson.FormatValue(nObj)
+                : "";
 
+            _isaPortrait = LoadPortraitFor("Isa", node) ?? LoadPortrait("isa_neutral");
+
+            string partner = "";
             if (_state != null)
             {
-                // Prefer active caller or first companion in state["with"]
-                if (_state.TryGetValue("caller", out object callObj) && callObj != null)
+                if (_active is Days12To14Rules && ArcNodeSpeakers.TryGetValue(node, out string arcSpeaker))
                 {
-                    string c = StoryJson.FormatValue(callObj);
-                    if (TryPortraitKeyFor(c, out string pk)) { speaker = c; portraitKey = pk; }
+                    partner = arcSpeaker;
+                }
+                else if (node == "bakery" || node == "tomasChoice")
+                {
+                    partner = "Tomas";
                 }
                 else if (_state.TryGetValue("with", out object withObj) && withObj is List<object> withList && withList.Count > 0)
                 {
                     for (int i = 0; i < withList.Count; i++)
                     {
                         string w = StoryJson.FormatValue(withList[i]);
-                        if (TryPortraitKeyFor(w, out string pk)) { speaker = w; portraitKey = pk; break; }
+                        if (PortraitDefaults.ContainsKey(w) && !string.Equals(w, "Isa", StringComparison.OrdinalIgnoreCase))
+                        {
+                            partner = w;
+                            break;
+                        }
                     }
+                }
+                else if (_state.TryGetValue("caller", out object callObj) && callObj != null)
+                {
+                    string c = StoryJson.FormatValue(callObj);
+                    if (PortraitDefaults.ContainsKey(c) && !string.Equals(c, "Isa", StringComparison.OrdinalIgnoreCase))
+                        partner = c;
                 }
                 else if (_state.TryGetValue("view", out object vObj) && vObj is Dictionary<string, object> view &&
                          view.TryGetValue("paras", out object pObj) && pObj is List<object> paras && paras.Count > 0)
@@ -169,34 +246,32 @@ namespace CommonDream.Unity
                     string text = StoryJson.FormatValue(paras[0]);
                     for (int i = 0; i < KnownSpeakers.Length; i++)
                     {
-                        if (text.IndexOf(KnownSpeakers[i], StringComparison.OrdinalIgnoreCase) >= 0 &&
-                            TryPortraitKeyFor(KnownSpeakers[i], out string pk))
+                        if (text.IndexOf(KnownSpeakers[i], StringComparison.OrdinalIgnoreCase) >= 0)
                         {
-                            speaker = KnownSpeakers[i];
-                            portraitKey = pk;
+                            partner = KnownSpeakers[i];
                             break;
                         }
                     }
                 }
             }
 
-            _currentSpeakerLabel = speaker;
-            _currentPortrait = LoadPortrait(portraitKey) ?? LoadPortrait("isa_neutral");
+            _partnerLabel = partner;
+            _partnerPortrait = string.IsNullOrEmpty(partner) ? null : LoadPortraitFor(partner, node);
         }
 
-        private bool TryPortraitKeyFor(string name, out string portraitKey)
+        private Texture2D LoadPortraitFor(string speaker, string node)
         {
-            portraitKey = null;
-            if (string.IsNullOrEmpty(name)) return false;
-            string low = name.ToLowerInvariant().Trim();
-            if (low == "isa" || low == "delphine" || low == "tomas" || low == "bram" ||
-                low == "ilse" || low == "june" || low == "father" || low == "femi" ||
-                low == "matti" || low == "oskar" || low == "rafa")
+            if (string.IsNullOrEmpty(speaker)) return null;
+            if (!string.IsNullOrEmpty(node) &&
+                PortraitMoods.TryGetValue(speaker, out Dictionary<string, string> moods) &&
+                moods.TryGetValue(node, out string moodKey))
             {
-                portraitKey = low + "_neutral";
-                return true;
+                var moodTex = LoadPortrait(moodKey);
+                if (moodTex != null) return moodTex;
             }
-            return false;
+            if (PortraitDefaults.TryGetValue(speaker, out string defKey))
+                return LoadPortrait(defKey);
+            return null;
         }
 
         private Texture2D LoadPortrait(string key)
@@ -439,7 +514,7 @@ namespace CommonDream.Unity
             var rect = new Rect(Screen.width - panelW - 14f, 60f, panelW, panelH);
 
             GUILayout.BeginArea(rect, _panelStyle);
-            if (_inSetup)
+            if (_inSetup || _state == null || _active == null)
                 DrawSetup();
             else
                 DrawStory();
@@ -471,21 +546,33 @@ namespace CommonDream.Unity
 
         private void DrawStory()
         {
+            if (_state == null || _active == null) return;
             var view = _state["view"] as Dictionary<string, object>;
             if (view == null) return;
 
-            // Speaker portrait header
-            if (_currentPortrait != null)
+            // Dual Lamplight speaker portrait header (Isa left + active partner right with node moods)
+            if (_isaPortrait != null || _partnerPortrait != null)
             {
                 GUILayout.BeginHorizontal();
-                var pRect = GUILayoutUtility.GetRect(88f, 88f, GUILayout.Width(88f), GUILayout.Height(88f));
-                GUI.DrawTexture(pRect, _currentPortrait, ScaleMode.ScaleToFit);
-                GUILayout.Space(10f);
+                if (_isaPortrait != null)
+                {
+                    var leftRect = GUILayoutUtility.GetRect(78f, 78f, GUILayout.Width(78f), GUILayout.Height(78f));
+                    GUI.DrawTexture(leftRect, _isaPortrait, ScaleMode.ScaleToFit);
+                    GUILayout.Space(8f);
+                }
                 GUILayout.BeginVertical();
-                GUILayout.Label(_currentSpeakerLabel, _titleStyle);
+                string heading = string.IsNullOrEmpty(_partnerLabel) ? "Isa" : ("Isa  &  " + _partnerLabel);
+                GUILayout.Label(heading, _titleStyle);
                 if (view.TryGetValue("scene", out object scObj) && scObj is string sc && sc.Length > 0)
                     GUILayout.Label(sc, _voiceStyle);
                 GUILayout.EndVertical();
+                GUILayout.FlexibleSpace();
+                if (_partnerPortrait != null)
+                {
+                    GUILayout.Space(8f);
+                    var rightRect = GUILayoutUtility.GetRect(78f, 78f, GUILayout.Width(78f), GUILayout.Height(78f));
+                    GUI.DrawTexture(rightRect, _partnerPortrait, ScaleMode.ScaleToFit);
+                }
                 GUILayout.EndHorizontal();
                 GUILayout.Space(8f);
             }
