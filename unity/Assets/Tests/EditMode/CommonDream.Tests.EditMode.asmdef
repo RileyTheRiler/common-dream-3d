@@ -3,7 +3,11 @@
   "rootNamespace": "CommonDream.Tests",
   "references": [
     "GameKit.Core",
+    "GameKit.Runtime",
+    "GameKit.Editor",
     "CommonDream.Story",
+    "CommonDream.Runtime",
+    "CommonDream.Editor",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

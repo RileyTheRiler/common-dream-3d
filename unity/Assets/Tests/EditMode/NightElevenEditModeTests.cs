@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using CommonDream.Story;
 using GameKit.Core;
+using GameKit.Editor;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -82,6 +83,33 @@ namespace CommonDream.Tests
 
             prior["ending"] = "sleeper";
             Assert.AreEqual(0, arc.ContinueFrom(prior).Count, "terminal ending should not continue");
+        }
+
+        [Test]
+        public void CharacterRigs_PassGameKitAssetCheck()
+        {
+            string[] cast =
+            {
+                "Assets/Art/Characters/isa_mixamo_v2.glb",
+                "Assets/Art/Characters/delphine_rigged_v1.glb",
+                "Assets/Art/Characters/bram_rigged_v1.glb",
+                "Assets/Art/Characters/ilse_rigged_v1.glb",
+                "Assets/Art/Characters/june_rigged_v1.glb",
+                "Assets/Art/Characters/tomas_rigged_v1.glb"
+            };
+            var rules = new AssetCheck.Rules
+            {
+                MaxTriangles = 25000,
+                MaxFloorOffset = 0.12f,
+                RequiredClips = new[] { "idle", "walk" }
+            };
+            for (int i = 0; i < cast.Length; i++)
+            {
+                var rep = AssetCheck.CheckAsset(cast[i], rules);
+                Debug.Log(string.Format("AssetCheck {0}: passed={1} tris={2} h={3:F2}m minY={4:F3}m errors=[{5}]",
+                    cast[i], rep.Passed, rep.Triangles, rep.Height, rep.MinY, string.Join("; ", rep.Errors)));
+                Assert.IsTrue(rep.Passed, cast[i] + " failed AssetCheck: " + string.Join("; ", rep.Errors));
+            }
         }
     }
 }
