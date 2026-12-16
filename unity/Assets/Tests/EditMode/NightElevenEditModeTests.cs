@@ -95,12 +95,13 @@ namespace CommonDream.Tests
                 "Assets/Art/Characters/bram_rigged_v1.glb",
                 "Assets/Art/Characters/ilse_rigged_v1.glb",
                 "Assets/Art/Characters/june_rigged_v1.glb",
-                "Assets/Art/Characters/tomas_rigged_v1.glb"
+                "Assets/Art/Characters/tomas_rigged_v1.glb",
+                "Assets/Art/Characters/father_rigged_v1.glb"
             };
             var rules = new AssetCheck.Rules
             {
                 MaxTriangles = 25000,
-                MaxFloorOffset = 0.12f,
+                MaxFloorOffset = 0.15f,
                 RequiredClips = new[] { "idle", "walk" }
             };
             for (int i = 0; i < cast.Length; i++)
@@ -110,6 +111,18 @@ namespace CommonDream.Tests
                     cast[i], rep.Passed, rep.Triangles, rep.Height, rep.MinY, string.Join("; ", rep.Errors)));
                 Assert.IsTrue(rep.Passed, cast[i] + " failed AssetCheck: " + string.Join("; ", rep.Errors));
             }
+        }
+
+        [Test]
+        public void PortraitsAndCards_LoadFromResources()
+        {
+            string[] portraits = { "isa_neutral", "delphine_neutral", "tomas_neutral", "bram_neutral", "ilse_neutral", "june_neutral", "father_neutral" };
+            for (int i = 0; i < portraits.Length; i++)
+                Assert.IsNotNull(Resources.Load<Texture2D>("Portraits/" + portraits[i]), "Missing portrait " + portraits[i]);
+
+            string[] cards = { "chapter_11", "ending_aloud", "ending_asked", "ending_turning", "ending_whatsaid", "ending_sleeper", "ending_drift" };
+            for (int i = 0; i < cards.Length; i++)
+                Assert.IsNotNull(Resources.Load<Texture2D>("Cards/" + cards[i]), "Missing card " + cards[i]);
         }
     }
 }

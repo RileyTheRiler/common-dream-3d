@@ -23,7 +23,7 @@ $buildLog = Join-Path $outDir 'build_scene.log'
 $p1 = Start-Process -FilePath $UnityExe -ArgumentList @(
     '-batchmode', '-nographics', '-quit',
     '-projectPath', $proj,
-    '-executeMethod', 'CommonDream.Editor.CommonDreamSceneBuilder.BuildNightElevenScene',
+    '-executeMethod', 'CommonDream.Editor.CommonDreamSceneBuilder.BuildAllScenes',
     '-logFile', $buildLog
 ) -Wait -PassThru -NoNewWindow
 Write-Output "BuildNightElevenScene exit: $($p1.ExitCode)"

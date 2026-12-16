@@ -5,6 +5,7 @@ using CommonDream.Story;
 using GameKit.Core;
 using GameKit.Unity;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -13,8 +14,8 @@ namespace CommonDream.Unity
 {
     /// <summary>
     /// Full playable Night Eleven (+ Days 12-14 continuation) UI styled in Common Dream's Lamplight palette.
-    /// Drives NightElevenRules + Days12To14Rules, dice rolls + spends, voices, Journal, rotating SaveSlots,
-    /// and synchronizes the live 3D ShoreStage backdrop.
+    /// Displays Lamplight speaker portraits, chapter/ending art cards, voices, dice checks + spends,
+    /// Journal, rotating SaveSlots, and lets the player switch between Fishmarket Quay and the Dream Bakery.
     /// </summary>
     public sealed class NightElevenPlayUI : MonoBehaviour
     {
@@ -32,11 +33,15 @@ namespace CommonDream.Unity
         private Mulberry32 _rng;
         private Journal _journal;
 
+        private readonly Dictionary<string, Texture2D> _portraitCache = new Dictionary<string, Texture2D>();
+        private readonly Dictionary<string, Texture2D> _cardCache = new Dictionary<string, Texture2D>();
+        private Texture2D _currentPortrait;
+        private string _currentSpeakerLabel = "Isa";
+
         private Vector2 _scroll;
         private bool _inSetup = true;
         private int _seed = 1140;
 
-        // Styles (Lamplight palette: #182D35 deep water, #385955 teal, #E7A45D amber, #FFE1A6 lamp core, #C1B8A3 salt linen)
         private Texture2D _panelTex;
         private Texture2D _hudTex;
         private GUIStyle _panelStyle;
@@ -46,6 +51,11 @@ namespace CommonDream.Unity
         private GUIStyle _voiceStyle;
         private GUIStyle _quietStyle;
         private GUIStyle _buttonStyle;
+
+        private static readonly string[] KnownSpeakers =
+        {
+            "Delphine", "Tomas", "Bram", "Ilse", "June", "Father", "Femi", "Matti", "Oskar", "Rafa"
+        };
 
         private void Start()
         {
@@ -65,6 +75,7 @@ namespace CommonDream.Unity
                 Pause.SaveRequested += OnSaveSlot;
                 Pause.LoadRequested += OnLoadSlot;
             }
+            _currentPortrait = LoadPortrait("isa_neutral");
         }
 
         private void OnDestroy()
@@ -116,6 +127,8 @@ namespace CommonDream.Unity
         private void SyncAfterStep()
         {
             if (Stage != null) Stage.SyncStoryState(_state);
+            UpdateSpeakerPortrait();
+
             if (_state != null && _state.TryGetValue("frags", out object fObj) && fObj is List<object> frags &&
                 _active != null && _active.Data.TryGetValue("frags", out object fdObj) && fdObj is Dictionary<string, object> fragDefs)
             {
@@ -127,6 +140,81 @@ namespace CommonDream.Unity
                 }
             }
             SaveToSlot(0);
+        }
+
+        private void UpdateSpeakerPortrait()
+        {
+            string speaker = "Isa";
+            string portraitKey = "isa_neutral";
+
+            if (_state != null)
+            {
+                // Prefer active caller or first companion in state["with"]
+                if (_state.TryGetValue("caller", out object callObj) && callObj != null)
+                {
+                    string c = StoryJson.FormatValue(callObj);
+                    if (TryPortraitKeyFor(c, out string pk)) { speaker = c; portraitKey = pk; }
+                }
+                else if (_state.TryGetValue("with", out object withObj) && withObj is List<object> withList && withList.Count > 0)
+                {
+                    for (int i = 0; i < withList.Count; i++)
+                    {
+                        string w = StoryJson.FormatValue(withList[i]);
+                        if (TryPortraitKeyFor(w, out string pk)) { speaker = w; portraitKey = pk; break; }
+                    }
+                }
+                else if (_state.TryGetValue("view", out object vObj) && vObj is Dictionary<string, object> view &&
+                         view.TryGetValue("paras", out object pObj) && pObj is List<object> paras && paras.Count > 0)
+                {
+                    string text = StoryJson.FormatValue(paras[0]);
+                    for (int i = 0; i < KnownSpeakers.Length; i++)
+                    {
+                        if (text.IndexOf(KnownSpeakers[i], StringComparison.OrdinalIgnoreCase) >= 0 &&
+                            TryPortraitKeyFor(KnownSpeakers[i], out string pk))
+                        {
+                            speaker = KnownSpeakers[i];
+                            portraitKey = pk;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            _currentSpeakerLabel = speaker;
+            _currentPortrait = LoadPortrait(portraitKey) ?? LoadPortrait("isa_neutral");
+        }
+
+        private bool TryPortraitKeyFor(string name, out string portraitKey)
+        {
+            portraitKey = null;
+            if (string.IsNullOrEmpty(name)) return false;
+            string low = name.ToLowerInvariant().Trim();
+            if (low == "isa" || low == "delphine" || low == "tomas" || low == "bram" ||
+                low == "ilse" || low == "june" || low == "father" || low == "femi" ||
+                low == "matti" || low == "oskar" || low == "rafa")
+            {
+                portraitKey = low + "_neutral";
+                return true;
+            }
+            return false;
+        }
+
+        private Texture2D LoadPortrait(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (_portraitCache.TryGetValue(key, out Texture2D cached)) return cached;
+            var tex = Resources.Load<Texture2D>("Portraits/" + key);
+            _portraitCache[key] = tex;
+            return tex;
+        }
+
+        private Texture2D LoadCard(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (_cardCache.TryGetValue(key, out Texture2D cached)) return cached;
+            var tex = Resources.Load<Texture2D>("Cards/" + key);
+            _cardCache[key] = tex;
+            return tex;
         }
 
         private SaveSlot SlotFor(int index)
@@ -198,6 +286,7 @@ namespace CommonDream.Unity
             _pendingRoll = null;
             _pendingProgress = null;
             if (Stage != null) Stage.SyncStoryState(_state);
+            UpdateSpeakerPortrait();
             if (Pause != null) Pause.Close();
         }
 
@@ -254,7 +343,7 @@ namespace CommonDream.Unity
             if (_panelTex == null)
             {
                 _panelTex = new Texture2D(1, 1);
-                _panelTex.SetPixel(0, 0, new Color(0.094f, 0.176f, 0.208f, 0.90f)); // #182D35 deep water
+                _panelTex.SetPixel(0, 0, new Color(0.094f, 0.176f, 0.208f, 0.90f));
                 _panelTex.Apply();
             }
             if (_hudTex == null)
@@ -273,7 +362,7 @@ namespace CommonDream.Unity
             {
                 _hudStyle = new GUIStyle(GUI.skin.box);
                 _hudStyle.normal.background = _hudTex;
-                _hudStyle.padding = new RectOffset(14, 14, 8, 8);
+                _hudStyle.padding = new RectOffset(14, 14, 6, 6);
             }
             if (_titleStyle == null)
             {
@@ -281,7 +370,7 @@ namespace CommonDream.Unity
                 _titleStyle.fontSize = 19;
                 _titleStyle.fontStyle = FontStyle.Bold;
                 _titleStyle.wordWrap = true;
-                _titleStyle.normal.textColor = new Color(1.0f, 0.882f, 0.651f, 1f); // #FFE1A6 lamp core
+                _titleStyle.normal.textColor = new Color(1.0f, 0.882f, 0.651f, 1f);
             }
             if (_bodyStyle == null)
             {
@@ -296,7 +385,7 @@ namespace CommonDream.Unity
                 _voiceStyle.fontSize = 14;
                 _voiceStyle.fontStyle = FontStyle.Italic;
                 _voiceStyle.wordWrap = true;
-                _voiceStyle.normal.textColor = new Color(0.906f, 0.643f, 0.365f, 1f); // #E7A45D fire amber
+                _voiceStyle.normal.textColor = new Color(0.906f, 0.643f, 0.365f, 1f);
             }
             if (_quietStyle == null)
             {
@@ -321,23 +410,30 @@ namespace CommonDream.Unity
             if (Pause != null && Pause.IsOpen) return;
             EnsureStyles();
 
-            // Top HUD bar
+            string sceneName = SceneManager.GetActiveScene().name;
+            bool inBakery = sceneName == "Bakery";
+
             GUILayout.BeginArea(new Rect(14f, 12f, Screen.width - 28f, 40f), _hudStyle);
+            GUILayout.BeginHorizontal();
             if (_inSetup || _state == null)
             {
-                GUILayout.Label("COMMON DREAM  /  NIGHT ELEVEN  —  WASD or Click Quay to walk  |  Esc Pause / Save / Journal", _titleStyle);
+                GUILayout.Label("COMMON DREAM  /  " + (inBakery ? "DREAM BAKERY" : "FISHMARKET QUAY") + "  —  WASD or Click to walk  |  Esc Menu", _bodyStyle);
             }
             else
             {
                 string mode = _active.Truthy(_state["dreaming"]) ? "DREAMING" : "AWAKE";
                 GUILayout.Label(
-                    string.Format("COMMON DREAM  |  {0}  |  Spirit {1}  |  Vow {2}  |  Momentum {3}  |  Tokens {4}  |  Bennies {5}  |  Esc Menu",
+                    string.Format("COMMON DREAM  |  {0}  |  Spirit {1}  |  Vow {2}  |  Momentum {3}  |  Tokens {4}  |  Bennies {5}",
                         mode, _state["spirit"], _state["vow"], _state["momentum"], _state["tokens"], _state["bennies"]),
                     _bodyStyle);
             }
+            GUILayout.FlexibleSpace();
+            string switchLabel = inBakery ? "Go to Quay" : "Visit Bakery";
+            if (GUILayout.Button(switchLabel, GUILayout.Width(115f), GUILayout.Height(24f)))
+                SceneManager.LoadScene(inBakery ? "NightEleven" : "Bakery");
+            GUILayout.EndHorizontal();
             GUILayout.EndArea();
 
-            // Right-hand story panel (leaves the left 56% open to view Isa, the cast, and Fishmarket Quay)
             float panelW = Mathf.Clamp(Screen.width * 0.41f, 420f, 560f);
             float panelH = Screen.height - 76f;
             var rect = new Rect(Screen.width - panelW - 14f, 60f, panelW, panelH);
@@ -354,8 +450,17 @@ namespace CommonDream.Unity
         {
             GUILayout.Label("Night Eleven", _titleStyle);
             GUILayout.Space(6f);
+
+            var card = LoadCard("chapter_11");
+            if (card != null)
+            {
+                var cardRect = GUILayoutUtility.GetRect(360f, 185f, GUILayout.ExpandWidth(true));
+                GUI.DrawTexture(cardRect, card, ScaleMode.ScaleAndCrop);
+                GUILayout.Space(8f);
+            }
+
             GUILayout.Label(
-                "Eleven nights since the sleepers stopped waking on their own. Walk Fishmarket Quay on the left with WASD or mouse clicks, or step straight into Night Eleven.",
+                "Eleven nights since the sleepers stopped waking on their own. Walk the quay or visit the bakery, or begin Night Eleven below.",
                 _bodyStyle);
             GUILayout.Space(12f);
             if (GUILayout.Button("Begin Night Eleven (Default Islander Build)", _buttonStyle, GUILayout.Height(38f)))
@@ -369,13 +474,23 @@ namespace CommonDream.Unity
             var view = _state["view"] as Dictionary<string, object>;
             if (view == null) return;
 
-            _scroll = GUILayout.BeginScrollView(_scroll);
-
-            if (view.TryGetValue("scene", out object scObj) && scObj is string sc && sc.Length > 0)
+            // Speaker portrait header
+            if (_currentPortrait != null)
             {
-                GUILayout.Label(sc, _titleStyle);
-                GUILayout.Space(4f);
+                GUILayout.BeginHorizontal();
+                var pRect = GUILayoutUtility.GetRect(88f, 88f, GUILayout.Width(88f), GUILayout.Height(88f));
+                GUI.DrawTexture(pRect, _currentPortrait, ScaleMode.ScaleToFit);
+                GUILayout.Space(10f);
+                GUILayout.BeginVertical();
+                GUILayout.Label(_currentSpeakerLabel, _titleStyle);
+                if (view.TryGetValue("scene", out object scObj) && scObj is string sc && sc.Length > 0)
+                    GUILayout.Label(sc, _voiceStyle);
+                GUILayout.EndVertical();
+                GUILayout.EndHorizontal();
+                GUILayout.Space(8f);
             }
+
+            _scroll = GUILayout.BeginScrollView(_scroll);
 
             if (view.TryGetValue("paras", out object pObj) && pObj is List<object> paras)
             {
@@ -438,12 +553,19 @@ namespace CommonDream.Unity
             }
             else if (kind == "ending")
             {
+                string endId = StoryJson.FormatValue(_state["ending"]);
+                var endCard = LoadCard("ending_" + endId);
+                if (endCard != null)
+                {
+                    var cardRect = GUILayoutUtility.GetRect(360f, 180f, GUILayout.ExpandWidth(true));
+                    GUI.DrawTexture(cardRect, endCard, ScaleMode.ScaleAndCrop);
+                    GUILayout.Space(8f);
+                }
                 GUILayout.Label("ENDING: " + StoryJson.FormatValue(view["name"]), _titleStyle);
                 if (view.TryGetValue("growth", out object gObj) && !string.IsNullOrEmpty(StoryJson.FormatValue(gObj)))
                     GUILayout.Label(StoryJson.FormatValue(gObj), _voiceStyle);
                 GUILayout.Space(10f);
 
-                string endId = StoryJson.FormatValue(_state["ending"]);
                 if (_active == _night && endId != "sleeper" && endId != "drift")
                 {
                     if (GUILayout.Button("Continue to Days 12–14", _buttonStyle, GUILayout.Height(36f)))
