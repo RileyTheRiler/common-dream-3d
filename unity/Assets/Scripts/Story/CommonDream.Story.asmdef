@@ -1,0 +1,16 @@
+{
+  "name": "CommonDream.Story",
+  "rootNamespace": "CommonDream.Story",
+  "references": [
+    "GameKit.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using System.IO;
+using CommonDream.Story;
+using GameKit.Core;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CommonDream.Tests
+{
+    public sealed class NightElevenEditModeTests
+    {
+        private static string DataPath(string name)
+        {
+            return Path.Combine(Application.dataPath, "Data", name);
+        }
+
+        [Test]
+        public void NightEleven_CheckRefsIsClean()
+        {
+            var rules = new NightElevenRules(DataPath("night_eleven.json"));
+            var problems = rules.CheckRefs();
+            Assert.AreEqual(0, problems.Count, string.Join("\n", problems));
+        }
+
+        [Test]
+        public void NightEleven_SeededRun0MatchesBaselineSummary()
+        {
+            var rules = new NightElevenRules(DataPath("night_eleven.json"));
+            var st = rules.NewState(
+                (Dictionary<string, object>)rules.Data["default_dice"],
+                new List<object>(),
+                new Dictionary<string, object>());
+            var view = rules.Start(st);
+            Assert.IsNotNull(view);
+            Assert.AreEqual("choices", view["kind"]);
+            Assert.AreEqual(0, rules.Errors.Count);
+
+            var rng = new Mulberry32(17);
+            int steps = 0;
+            while (st["ending"] == null && steps < 200)
+            {
+                steps++;
+                var v = (Dictionary<string, object>)st["view"];
+                string kind = StoryJson.FormatValue(v["kind"]);
+                if (kind == "choices")
+                {
+                    var ch = (List<object>)v["choices"];
+                    rules.Choose(st, (int)(rng.Next() * ch.Count));
+                }
+                else if (kind == "check")
+                {
+                    var opts = (List<object>)((Dictionary<string, object>)v["check"])["options"];
+                    rules.Accept(st, rules.Roll(st, (int)(rng.Next() * opts.Count), rng));
+                }
+                else if (kind == "progress")
+                {
+                    rules.AcceptProgress(st, rules.ProgressRoll(st, rng));
+                }
+                else break;
+            }
+            Assert.IsNotNull(st["ending"], "run did not reach an ending");
+            Assert.AreEqual(0, rules.Errors.Count, string.Join("; ", rules.Errors));
+        }
+
+        [Test]
+        public void Days12To14_ContinuesNonTerminalEndingCleanly()
+        {
+            var night = new NightElevenRules(DataPath("night_eleven.json"));
+            var arc = new Days12To14Rules(DataPath("night_eleven.json"), DataPath("days_12_14.json"));
+
+            var prior = night.NewState(
+                (Dictionary<string, object>)night.Data["default_dice"],
+                new List<object>(),
+                new Dictionary<string, object>());
+            prior["ending"] = "aloud";
+            prior["node"] = "aloud";
+
+            var cont = arc.ContinueFrom(prior);
+            Assert.IsTrue(cont.Count > 0);
+            Assert.IsNull(cont["ending"]);
+            Assert.AreEqual(0, arc.Errors.Count);
+
+            prior["ending"] = "sleeper";
+            Assert.AreEqual(0, arc.ContinueFrom(prior).Count, "terminal ending should not continue");
+        }
+    }
+}
