@@ -1,4 +1,5 @@
-# Compiles Common Dream's NightElevenRules + Days12To14Rules against GameKit.Core and runs all 27,000 + 4,096 replays.
+# Compiles Common Dream's story code (rules, setup, stage routing) against GameKit.Core, runs all 27,000 + 4,096 replays,
+# then the deterministic Arrange Isa setup and stage-routing checks.
 param(
     [int]$Limit = 27000,
     [string]$GameKitDir = 'C:\Users\riley\Documents\gamekit'
@@ -11,7 +12,7 @@ $outExe = Join-Path $outDir 'common_dream_replay.exe'
 
 $sources = @(Get-ChildItem (Join-Path $GameKitDir 'unity\Packages\com.riley.gamekit\Runtime\Core\*.cs') | ForEach-Object { $_.FullName })
 $sources += @(Get-ChildItem (Join-Path $PSScriptRoot 'Assets\Scripts\Story\*.cs') | ForEach-Object { $_.FullName })
-$sources += (Join-Path $PSScriptRoot 'ReplayCheck\Program.cs')
+$sources += @(Get-ChildItem (Join-Path $PSScriptRoot 'ReplayCheck\*.cs') | ForEach-Object { $_.FullName })
 
 $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 & $csc /nologo /optimize+ /warnaserror /out:$outExe $sources
