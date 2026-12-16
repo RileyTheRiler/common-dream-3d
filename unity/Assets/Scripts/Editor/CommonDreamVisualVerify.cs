@@ -23,7 +23,7 @@ namespace CommonDream.Editor
             // 1. Fishmarket Quay across moods
             EditorSceneManager.OpenScene("Assets/Scenes/NightEleven.unity", OpenSceneMode.Single);
             var cam = Camera.main;
-            var stage = UnityEngine.Object.FindFirstObjectByType<ShoreStage>();
+            var stage = UnityEngine.Object.FindAnyObjectByType<ShoreStage>();
             if (cam != null && stage != null)
             {
                 stage.ApplyMood("moonlit_night", 0.0f, 0f);
